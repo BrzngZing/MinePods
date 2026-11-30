@@ -47,7 +47,7 @@ fun NavigationRoot(
 
     val title = when (currentScreen) {
         Screen.Onboarding -> ""
-        Screen.AirPodsSettings -> if (state.isLocallyConnected) state.deviceName else stringResource(R.string.app_name)
+        Screen.AirPodsSettings -> state.deviceName
         Screen.Accessibility -> stringResource(R.string.more_features)
         Screen.AppSettings -> stringResource(R.string.settings)
         Screen.AboutAirPods -> stringResource(R.string.about_airpods)

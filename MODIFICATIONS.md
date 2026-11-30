@@ -205,6 +205,18 @@ git diff upstream/main...HEAD
   compatibility notice only appears on unsupported devices.
 - **Dead code cleanup.** Deleted the unused `CameraControlScreen`, `ControlCenterButton`,
   `RadareOffsetFinder`, the unused packet-detection helpers and the Linux client.
+- **Removed the home-screen widgets.** Deleted `BatteryWidget`, `NoiseControlWidget`, their
+  layouts, provider XML, preview image, widget drawables/colours/styles/attrs/dimens, the manifest
+  receivers, the widget strings in every locale, the `updateBatteryWidget()` /
+  `updateNoiseControlWidget()` service code and the "widget" toggle from the app settings page.
+- **Main-screen title follows the earphone name.** The top bar now always shows the connected
+  device name instead of `MinePods` when disconnected.
+- **Bluetooth name sync.** The displayed name is read from the system Bluetooth alias (falling
+  back to the saved name), so renaming the earphones in the system Bluetooth settings updates the
+  app title immediately. Changing the name inside the app also writes the system Bluetooth alias
+  (`BluetoothDevice.setAlias`) and refreshes the status notification. The service now keeps its
+  `device` reference when it connects to an already-paired device at startup, which is required for
+  the alias update to work.
 
 ## License notice
 

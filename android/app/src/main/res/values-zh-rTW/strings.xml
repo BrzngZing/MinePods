@@ -1,7 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name" translatable="false">MinePods</string>
     <string name="app_description">讓你的 AirPods 擺脫 Apple 生態系統的束縛。</string>
-    <string name="app_widget_description">直接從主畫面查看 AirPods 電池狀態！</string>
     <string name="accessibility">輔助使用</string>
     <string name="tone_volume">提示音音量</string>
     <string name="audio">音訊</string>
@@ -32,9 +31,6 @@
     <string name="relative_conversation_awareness_volume">相對音量</string>
     <string name="relative_conversation_awareness_volume_description">降低至當前音量的百分比，而不是最大音量。</string>
     <string name="conversation_awareness_pause_music">暫停音樂</string>
-    <string name="appwidget_text">範例</string>
-    <string name="add_widget">新增小工具</string>
-    <string name="listening_mode_widget_description">直接從主畫面控制聽覺模式。</string>
     <string name="island_connected_text">已連線</string>
     <string name="island_connected_remote_text">已連線至 Linux</string>
     <string name="island_taking_over_text">已連線</string>
@@ -125,8 +121,6 @@
     <string name="media_assist_description">AirPods Pro 可以使用聽力測試的結果進行調整，以改善音樂、影片和通話的清晰度。</string>
     <string name="adjust_media">調整音樂與影片</string>
     <string name="adjust_calls">調整通話</string>
-    <string name="widget">小工具</string>
-    <string name="show_phone_battery_in_widget">在小工具中顯示手機電量</string>
     <string name="conversation_awareness_volume">對話感知音量</string>
     <string name="quick_settings_tile">快速設定方塊</string>
     <string name="open_dialog_for_controlling">開啟控制對話方塊</string>
@@ -204,7 +198,6 @@
     <string name="advanced_device_settings_description">自訂個人化音量、自適應音訊、入睡時暫停媒體及其他輔助使用設定等功能。</string>
     <string name="automatic_connection">自動連線</string>
     <string name="automatic_connection_description">啟用並自訂自動連接至 AirPods 的功能。</string>
-    <string name="customizations_description">存取應用程式自訂功能，包括小工具中的手機電量、對話感知音量，以及更多即將推出的自訂功能。</string>
     <string name="support_the_development">支援開發</string>
     <string name="support_development_description">MinePods 由單一開發者開發。升級有助於維持應用程式的運作。</string>
     <string name="feature_availability_disclaimer">功能的可用性取決於你的 AirPods 型號與韌體版本。</string>

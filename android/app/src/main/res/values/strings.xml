@@ -1,7 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name" translatable="false">MinePods</string>
     <string name="app_description">Liberate your AirPods from Apple\'s ecosystem.</string>
-    <string name="app_widget_description">See your AirPods battery status right from your home screen!</string>
     <string name="accessibility">Accessibility</string>
     <string name="more_features">More Features</string>
     <string name="features">Features</string>
@@ -48,9 +47,6 @@
     <string name="relative_conversation_awareness_volume">Relative volume</string>
     <string name="relative_conversation_awareness_volume_description">Reduces to a percentage of the current volume instead of the maximum volume.</string>
     <string name="conversation_awareness_pause_music">Pause Music</string>
-    <string name="appwidget_text">EXAMPLE</string>
-    <string name="add_widget">Add widget</string>
-    <string name="listening_mode_widget_description">Control Noise Control Mode directly from your Home Screen.</string>
     <string name="island_connected_text">Connected</string>
     <string name="island_connected_remote_text">Connected to Linux</string>
     <string name="island_taking_over_text">Connected</string>
@@ -139,8 +135,6 @@
     <string name="media_assist_description">AirPods Pro can use the results of a hearing test to make adjustments that improve the clarity of music, video, and calls.</string>
     <string name="adjust_media">Adjust Music and Video</string>
     <string name="adjust_calls">Adjust Calls</string>
-    <string name="widget">Widget</string>
-    <string name="show_phone_battery_in_widget">Show phone battery in widget</string>
     <string name="popup_animations">Popup Animations</string>
     <string name="show_bottom_sheet_popup">Bottom sheet popup</string>
     <string name="show_bottom_sheet_popup_description">Show the iOS-style modal popup at the bottom when AirPods connect.</string>
@@ -223,7 +217,6 @@
     <string name="advanced_device_settings_description">Customize settings like Personalized Volume, Adaptive Audio, Pause media when falling asleep, and other Accessibility settings.</string>
     <string name="automatic_connection">Automatic Connection</string>
     <string name="automatic_connection_description">Enable and customize automatic connection to AirPods.</string>
-    <string name="customizations_description">Get access to app customizations, including phone battery in widget, conversation awareness volume, and many more upcoming customization features.</string>
     <string name="support_the_development">Support the development</string>
     <string name="support_development_description">MinePods is developed by a single developer. Upgrading helps keep the app alive.</string>
     <string name="feature_availability_disclaimer">Feature availability depends on your AirPods model and firmware version.</string>

@@ -18,6 +18,7 @@
 
 package me.kavishdevar.librepods.presentation.viewmodel
 
+import android.bluetooth.BluetoothManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -255,15 +256,29 @@ class AirPodsViewModel(
         }
         service.aacpManager.customEqCallback = null
         appContext.unregisterReceiver(broadcastReceiver)
+        sharedPreferences.unregisterOnSharedPreferenceChangeListener(sharedPreferencesListener)
     }
 
     private fun loadName() {
-        val name = sharedPreferences.getString("name", "AirPods Pro")!!
+        val savedName = sharedPreferences.getString("name", "AirPods Pro") ?: "AirPods Pro"
+        var name = savedName
+        val mac = sharedPreferences.getString("mac_address", "") ?: ""
+        if (mac.isNotEmpty()) {
+            try {
+                val adapter =
+                    (appContext.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
+                val bluetoothDevice = adapter?.getRemoteDevice(mac)
+                val bluetoothName = bluetoothDevice?.alias ?: bluetoothDevice?.name
+                if (!bluetoothName.isNullOrBlank()) name = bluetoothName
+            } catch (_: Exception) {
+                // Permission missing or adapter unavailable, fall back to the saved name
+            }
+        }
         _uiState.update { it.copy(deviceName = name) }
     }
 
-    private fun observeSharedPreferences() {
-        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+    private val sharedPreferencesListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             when (key) {
                 "name" -> loadName()
                 "off_listening_mode", "automatic_ear_detection", "automatic_connection_ctrl_cmd",
@@ -271,7 +286,9 @@ class AirPodsViewModel(
                 "dynamic_end_of_charge" -> loadSharedPreferences()
             }
         }
-        sharedPreferences.registerOnSharedPreferenceChangeListener(listener)
+
+    private fun observeSharedPreferences() {
+        sharedPreferences.registerOnSharedPreferenceChangeListener(sharedPreferencesListener)
     }
 
     private fun observeBroadcasts() {
@@ -308,6 +325,15 @@ class AirPodsViewModel(
                     AirPodsNotifications.AIRPODS_INFORMATION_UPDATED -> {
                         loadInstance()
                     }
+
+                    AirPodsNotifications.AIRPODS_NAME_CHANGED -> {
+                        val newName = intent.getStringExtra("name")
+                        if (!newName.isNullOrBlank()) {
+                            _uiState.update { it.copy(deviceName = newName) }
+                        } else {
+                            loadName()
+                        }
+                    }
                 }
             }
         }
@@ -318,6 +344,7 @@ class AirPodsViewModel(
             addAction(AirPodsNotifications.BATTERY_DATA)
             addAction(AirPodsNotifications.EQ_DATA)
             addAction(AirPodsNotifications.AIRPODS_INFORMATION_UPDATED)
+            addAction(AirPodsNotifications.AIRPODS_NAME_CHANGED)
         }
 
         appContext.registerReceiver(
@@ -536,6 +563,9 @@ class AirPodsViewModel(
 
     fun setName(name: String) {
         service.setName(name)
+        // Update immediately so the title reflects the change without waiting for the
+        // system alias broadcast.
+        _uiState.update { it.copy(deviceName = name) }
     }
 
     fun startHeadTracking() {

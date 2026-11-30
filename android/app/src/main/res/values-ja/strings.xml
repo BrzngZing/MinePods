@@ -1,7 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name" translatable="false">MinePods</string>
     <string name="app_description">AirPodsをAppleのエコシステムから解放します。</string>
-    <string name="app_widget_description">ホーム画面から直接AirPodsのバッテリー状況を確認できます！</string>
     <string name="accessibility">アクセシビリティ</string>
     <string name="tone_volume">トーン音量</string>
     <string name="audio">オーディオ</string>
@@ -32,9 +31,6 @@
     <string name="relative_conversation_awareness_volume">相対的な音量</string>
     <string name="relative_conversation_awareness_volume_description">最大音量ではなく、現在の音量に対する割合（％）で音量を下げます。</string>
     <string name="conversation_awareness_pause_music">音楽を一時停止</string>
-    <string name="appwidget_text">サンプル</string>
-    <string name="add_widget">ウィジェットを追加</string>
-    <string name="listening_mode_widget_description">ホーム画面から直接リスニングモードを操作します。</string>
     <string name="island_connected_text">接続済み</string>
     <string name="island_connected_remote_text">Linuxに接続済み</string>
     <string name="island_taking_over_text">接続済み</string>
@@ -123,8 +119,6 @@
     <string name="media_assist_description">AirPods Proはヒアリングチェックの結果を使用して、音楽、ビデオ、通話の明瞭度を向上させる調整を行うことができます。</string>
     <string name="adjust_media">音楽とビデオを調整</string>
     <string name="adjust_calls">通話を調整</string>
-    <string name="widget">ウィジェット</string>
-    <string name="show_phone_battery_in_widget">ウィジェットにスマートフォンのバッテリーを表示</string>
     <string name="popup_animations">ポップアップアニメーション</string>
     <string name="show_bottom_sheet_popup">ボトムシートポップアップ</string>
     <string name="show_bottom_sheet_popup_description">AirPodsの接続時に画面下部にiOSスタイルのモーダルポップアップを表示します。</string>
@@ -207,7 +201,6 @@
     <string name="advanced_device_settings_description">パーソナライズされた音量、適応型オーディオ、入眠時にメディアを一時停止、その他のアクセシビリティ設定などをカスタマイズできます。</string>
     <string name="automatic_connection">自動接続</string>
     <string name="automatic_connection_description">AirPodsへの自動接続を有効化およびカスタマイズします。</string>
-    <string name="customizations_description">ウィジェット内のスマートフォンバッテリー表示、会話感知の音量調整、今後追加される機能など、アプリのカスタマイズ機能にアクセスできます。</string>
     <string name="support_the_development">開発を支援する</string>
     <string name="support_development_description">MinePodsは個人開発者によって開発されています。アップグレードすることでアプリの継続的な開発を支援できます。</string>
     <string name="feature_availability_disclaimer">利用できる機能は、お使いのAirPodsのモデルおよびファームウェアのバージョンによって異なります。</string>

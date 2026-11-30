@@ -26,13 +26,4 @@
         <item name="android:windowBlurBehindEnabled" tools:targetApi="s">true</item>
         <item name="android:windowBlurBehindRadius" tools:targetApi="s">32dp</item> <!-- Optional: Adjust radius -->
     </style>
-
-  <style name="Theme.LibrePods.AppWidgetContainerParent" parent="@android:style/Theme.DeviceDefault">
-    <item name="appWidgetRadius">32dp</item>
-    <item name="appWidgetPadding">0dp</item>
-  </style>
-
-  <style name="Theme.LibrePods.AppWidgetContainer" parent="Theme.LibrePods.AppWidgetContainerParent">
-    <item name="appWidgetPadding">0dp</item>
-  </style>
 </resources>

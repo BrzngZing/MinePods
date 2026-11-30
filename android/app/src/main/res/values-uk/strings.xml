@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_description">Звільніть ваші AirPods від екосистеми Apple</string>
-    <string name="app_widget_description">Перегляньте статус батареї ваших AirPods прямо з головного екрана!</string>
     <string name="accessibility">Доступність</string>
     <string name="tone_volume">Гучність Тону</string>
     <string name="audio">Аудіо</string>
@@ -31,9 +30,6 @@
     <string name="relative_conversation_awareness_volume">Відносна гучність</string>
     <string name="relative_conversation_awareness_volume_description">Зменшує до відсотка від поточної гучності, а не від максимальної.</string>
     <string name="conversation_awareness_pause_music">Призупинити Музику</string>
-    <string name="appwidget_text">ПРИКЛАД</string>
-    <string name="add_widget">Додати віджет</string>
-    <string name="listening_mode_widget_description">Керуйте режимом шумоконтролю прямо з головного екрана.</string>
     <string name="island_connected_text">Підключено</string>
     <string name="island_connected_remote_text">Підключено до Linux</string>
     <string name="island_taking_over_text">Підключено</string>
@@ -122,8 +118,6 @@
     <string name="media_assist_description">AirPods Pro можуть використовувати результати тесту слуху для налаштувань, які покращують чіткість музики, відео та дзвінків.</string>
     <string name="adjust_media">Налаштувати музику та відео</string>
     <string name="adjust_calls">Налаштувати дзвінки</string>
-    <string name="widget">Віджет</string>
-    <string name="show_phone_battery_in_widget">Показати заряд телефону у віджеті</string>
     <string name="conversation_awareness_volume">Гучність Усвідомлення Розмови</string>
     <string name="quick_settings_tile">Плитка Швидких Налаштувань</string>
     <string name="open_dialog_for_controlling">Відкрити діалог для керування</string>

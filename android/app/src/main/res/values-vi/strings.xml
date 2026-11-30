@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_description">Sử dụng AirPods của bạn mà không cần hệ sinh thái của Apple.</string>
-    <string name="app_widget_description">Xem trạng thái pin AirPods trên màn hình chính!</string>
     <string name="accessibility">Trợ năng</string>
     <string name="tone_volume">Âm lượng âm báo</string>
     <string name="audio">Âm thanh</string>
@@ -31,9 +30,6 @@
     <string name="relative_conversation_awareness_volume">Âm lượng tương đối</string>
     <string name="relative_conversation_awareness_volume_description">Giảm xuống phần trăm của âm lượng hiện tại thay vì âm lượng tối đa.</string>
     <string name="conversation_awareness_pause_music">Tạm dừng nhạc</string>
-    <string name="appwidget_text">EXAMPLE</string>
-    <string name="add_widget">Thêm widget</string>
-    <string name="listening_mode_widget_description">Điều khiển chế độ chống ồn trực tiếp từ màn hình chính.</string>
     <string name="island_connected_text">Đã kết nối</string>
     <string name="island_connected_remote_text">Đã kết nối với Linux</string>
     <string name="island_taking_over_text">Đã kết nối</string>
@@ -122,8 +118,6 @@
     <string name="media_assist_description">AirPods có thể sử dụng kết quả của bài kiểm tra thính lực để thực hiện điều chỉnh cải thiện độ rõ của âm nhạc, video và cuộc gọi.</string>
     <string name="adjust_media">Điều chỉnh Media</string>
     <string name="adjust_calls">Điều chỉnh cuộc gọi</string>
-    <string name="widget">Widget</string>
-    <string name="show_phone_battery_in_widget">Hiển thị pin điện thoại trong widget</string>
     <string name="conversation_awareness_volume">Âm lượng nhận biết hội thoại</string>
     <string name="quick_settings_tile">Ô cài đặt nhanh</string>
     <string name="open_dialog_for_controlling">Mở hộp thoại để điều khiển</string>

@@ -84,6 +84,7 @@ class AirPodsNotifications {
         const val DISCONNECT_RECEIVERS = "me.kavishdevar.librepods.DISCONNECT_RECEIVERS"
         const val EQ_DATA = "me.kavishdevar.librepods.HEADPHONE_ACCOMMODATION"
         const val AIRPODS_INFORMATION_UPDATED = "me.kavishdevar.librepods.AIRPODS_INFORMATION_UPDATED"
+        const val AIRPODS_NAME_CHANGED = "me.kavishdevar.librepods.AIRPODS_NAME_CHANGED"
     }
 
     class EarDetection {

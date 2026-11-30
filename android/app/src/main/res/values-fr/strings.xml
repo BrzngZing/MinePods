@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_description">Libérez vos AirPods de l\'écosystème Apple.</string>
-    <string name="app_widget_description">Voyez l\'état de la batterie de vos AirPods directement depuis votre écran d\'accueil !</string>
     <string name="accessibility">Accessibilité</string>
     <string name="tone_volume">Volume de la tonalité</string>
     <string name="audio">Audio</string>
@@ -31,9 +30,6 @@
     <string name="relative_conversation_awareness_volume">Volume relatif</string>
     <string name="relative_conversation_awareness_volume_description">Réduit à un pourcentage du volume actuel plutôt qu\'au volume maximum.</string>
     <string name="conversation_awareness_pause_music">Mettre la musique en pause</string>
-    <string name="appwidget_text">EXEMPLE</string>
-    <string name="add_widget">Ajouter le widget</string>
-    <string name="listening_mode_widget_description">Contrôlez le mode de réduction de bruit directement depuis votre écran d\'accueil.</string>
     <string name="island_connected_text">Connecté</string>
     <string name="island_connected_remote_text">Connecté à Linux</string>
     <string name="island_taking_over_text">Connecté</string>
@@ -122,8 +118,6 @@
     <string name="media_assist_description">Les AirPods Pro peuvent utiliser les résultats d\'un test auditif pour améliorer la clarté de la musique, des vidéos et des appels.</string>
     <string name="adjust_media">Ajuster la musique et les vidéos</string>
     <string name="adjust_calls">Ajuster les appels</string>
-    <string name="widget">Widget</string>
-    <string name="show_phone_battery_in_widget">Afficher la batterie du téléphone dans le widget</string>
     <string name="conversation_awareness_volume">Volume de détection des conversations</string>
     <string name="quick_settings_tile">Tuile des réglages rapides</string>
     <string name="open_dialog_for_controlling">Ouvrir le dialogue de contrôle</string>

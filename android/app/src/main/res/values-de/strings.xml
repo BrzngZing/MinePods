@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_description">Befreie deine AirPods aus Apples Ökosystem.</string>
-    <string name="app_widget_description">Sieh den Akkustand deiner AirPods direkt vom Homescreen!</string>
     <string name="accessibility">Bedienungshilfen</string>
     <string name="tone_volume">Tonlautstärke</string>
     <string name="audio">Audio</string>
@@ -31,9 +30,6 @@
     <string name="relative_conversation_awareness_volume">Relative Lautstärke</string>
     <string name="relative_conversation_awareness_volume_description">Reduziert auf einen Prozentsatz der aktuellen Lautstärke statt auf die maximale.</string>
     <string name="conversation_awareness_pause_music">Musik pausieren</string>
-    <string name="appwidget_text">BEISPIEL</string>
-    <string name="add_widget">Widget hinzufügen</string>
-    <string name="listening_mode_widget_description">Steuere den Hörmodus direkt vom Homescreen.</string>
     <string name="island_connected_text">Verbunden</string>
     <string name="island_connected_remote_text">Mit Linux verbunden</string>
     <string name="island_taking_over_text">Verbunden</string>
@@ -122,8 +118,6 @@
     <string name="media_assist_description">AirPods Pro können die Ergebnisse eines Hörtests nutzen, um Musik, Videos und Anrufe klarer wiederzugeben.</string>
     <string name="adjust_media">Musik und Video anpassen</string>
     <string name="adjust_calls">Anrufe anpassen</string>
-    <string name="widget">Widget</string>
-    <string name="show_phone_battery_in_widget">Telefonakku im Widget anzeigen</string>
     <string name="conversation_awareness_volume">Lautstärke der Sprecherkennung</string>
     <string name="quick_settings_tile">Schnelleinstellungs-Kachel</string>
     <string name="open_dialog_for_controlling">Dialog zum Steuern öffnen</string>
@@ -201,7 +195,6 @@
     <string name="advanced_device_settings_description">Einstellungen wie Personalisierte Lautstärke, Adaptives Audio, Medien beim Einschlafen pausieren und weitere Bedienungshilfen anpassen.</string>
     <string name="automatic_connection">Automatische Verbindung</string>
     <string name="automatic_connection_description">Automatische Verbindung mit AirPods aktivieren und anpassen.</string>
-    <string name="customizations_description">Zugriff auf App-Anpassungen, darunter Telefonakku im Widget, Lautstärke der Sprecherkennung und viele weitere kommende Anpassungsfunktionen.</string>
     <string name="support_the_development">Entwicklung unterstützen</string>
     <string name="support_development_description">MinePods wird von einem einzelnen Entwickler entwickelt. Ein Upgrade hilft, die App am Leben zu halten.</string>
     <string name="feature_availability_disclaimer">Die Verfügbarkeit von Funktionen hängt vom AirPods-Modell und der Firmware-Version ab.</string>

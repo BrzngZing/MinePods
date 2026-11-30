@@ -27,7 +27,6 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
-import android.appwidget.AppWidgetManager
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothHeadset
@@ -35,7 +34,6 @@ import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.bluetooth.BluetoothSocket
 import android.content.BroadcastReceiver
-import android.content.ComponentName
 import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
@@ -46,7 +44,6 @@ import android.content.res.Resources
 import android.graphics.Color
 import android.media.AudioManager
 import android.net.Uri
-import android.os.BatteryManager
 import android.os.Binder
 import android.os.Build
 import android.os.Handler
@@ -58,9 +55,7 @@ import android.telecom.TelecomManager
 import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
 import android.util.Log
-import android.util.TypedValue
 import android.view.View
-import android.widget.RemoteViews
 import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.annotation.RequiresPermission
@@ -98,8 +93,6 @@ import me.kavishdevar.librepods.data.CustomEq
 import me.kavishdevar.librepods.data.StemAction
 import me.kavishdevar.librepods.data.XposedRemotePrefProvider
 import me.kavishdevar.librepods.data.isHeadTrackingData
-import me.kavishdevar.librepods.presentation.widgets.BatteryWidget
-import me.kavishdevar.librepods.presentation.widgets.NoiseControlWidget
 import me.kavishdevar.librepods.utils.GestureDetector
 import me.kavishdevar.librepods.utils.HeadTracking
 import me.kavishdevar.librepods.utils.MediaController
@@ -158,7 +151,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         var deviceName: String = "AirPods",
         var earDetectionEnabled: Boolean = true,
         var conversationAwarenessPauseMusic: Boolean = false,
-        var showPhoneBatteryInWidget: Boolean = true,
         var relativeConversationAwarenessVolume: Boolean = true,
         var headGestures: Boolean = true,
         var disconnectWhenNotWearing: Boolean = false,
@@ -436,9 +428,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                     "automatic_ear_detection", true
                 )
                 if (!contains("long_press_nc")) putBoolean("long_press_nc", true)
-                if (!contains("show_phone_battery_in_widget")) putBoolean(
-                    "show_phone_battery_in_widget", true
-                )
                 if (!contains("single_anc")) putBoolean("single_anc", true)
                 if (!contains("long_press_transparency")) putBoolean(
                     "long_press_transparency", true
@@ -617,25 +606,12 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             telephonyManager.registerTelephonyCallback(mainExecutor, phoneStateListener)
         }
 
-        if (config.showPhoneBatteryInWidget) {
-            widgetMobileBatteryEnabled = true
-            val batteryChangedIntentFilter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
-            batteryChangedIntentFilter.addAction(AirPodsNotifications.DISCONNECT_RECEIVERS)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                registerReceiver(
-                    BatteryChangedIntentReceiver, batteryChangedIntentFilter, RECEIVER_EXPORTED
-                )
-            } else {
-                @Suppress("UnspecifiedRegisterReceiverFlag") registerReceiver(
-                    BatteryChangedIntentReceiver, batteryChangedIntentFilter
-                )
-            }
-        }
         val serviceIntentFilter = IntentFilter().apply {
             addAction("android.bluetooth.device.action.ACL_CONNECTED")
             addAction("android.bluetooth.device.action.ACL_DISCONNECTED")
             addAction("android.bluetooth.device.action.BOND_STATE_CHANGED")
             addAction("android.bluetooth.device.action.NAME_CHANGED")
+            addAction("android.bluetooth.device.action.ALIAS_CHANGED")
             addAction("android.bluetooth.adapter.action.CONNECTION_STATE_CHANGED")
             addAction("android.bluetooth.adapter.action.STATE_CHANGED")
             addAction("android.bluetooth.headset.profile.action.CONNECTION_STATE_CHANGED")
@@ -654,9 +630,14 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                         intent.getParcelableExtra("device") as BluetoothDevice?
                     }
 
-                    if (config.deviceName == "AirPods" && device?.name != null) {
-                        config.deviceName = device?.name ?: "AirPods"
-                        sharedPreferences.edit { putString("name", config.deviceName) }
+                    val bluetoothName = try {
+                        device?.alias ?: device?.name
+                    } catch (_: SecurityException) {
+                        null
+                    }
+                    if (!bluetoothName.isNullOrBlank() && config.deviceName != bluetoothName) {
+                        config.deviceName = bluetoothName
+                        sharedPreferences.edit { putString("name", bluetoothName) }
                     }
 
                     Log.d(TAG, "${config.deviceName} connected")
@@ -708,6 +689,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                                 if (profile == BluetoothProfile.A2DP) {
                                     val connectedDevices = proxy.connectedDevices
                                     if (connectedDevices.isNotEmpty()) {
+                                        this@AirPodsService.device = device
                                         CoroutineScope(Dispatchers.IO).launch {
                                             connectToSocket(bluetoothAdapter, device)
                                         }
@@ -867,7 +849,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                     ancNotification.setStatus(byteArrayOf(command.value.takeIf { it.isNotEmpty() }
                         ?.get(0) ?: 0x00.toByte()))
                     sendANCBroadcast()
-                    updateNoiseControlWidget()
                 }
             }
 
@@ -918,9 +899,16 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                     "AirPodsParser",
                     "Device Information: name: ${deviceInformation.name}, modelNumber: ${deviceInformation.modelNumber}, manufacturer: ${deviceInformation.manufacturer}, serialNumber: ${deviceInformation.serialNumber}, version1: ${deviceInformation.version1}, version2: ${deviceInformation.version2}, hardwareRevision: ${deviceInformation.hardwareRevision}, updaterIdentifier: ${deviceInformation.updaterIdentifier}, leftSerialNumber: ${deviceInformation.leftSerialNumber}, rightSerialNumber: ${deviceInformation.rightSerialNumber}, version3: ${deviceInformation.version3}"
                 )
-                // Store in SharedPreferences
+                // Store in SharedPreferences.
+                // The Bluetooth (system) name is authoritative for the UI, so only fall
+                // back to the AirPods-reported name when the system name is unavailable.
+                val bluetoothName = try {
+                    device?.alias ?: device?.name
+                } catch (_: SecurityException) {
+                    null
+                }
                 sharedPreferences.edit {
-                    putString("name", deviceInformation.name)
+                    if (bluetoothName.isNullOrBlank()) putString("name", deviceInformation.name)
                     putString("airpods_model_number", deviceInformation.modelNumber)
                     putString("airpods_manufacturer", deviceInformation.manufacturer)
                     putString("airpods_serial_number", deviceInformation.serialNumber)
@@ -1231,9 +1219,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             conversationAwarenessPauseMusic = sharedPreferences.getBoolean(
                 "conversation_awareness_pause_music", false
             ),
-            showPhoneBatteryInWidget = sharedPreferences.getBoolean(
-                "show_phone_battery_in_widget", true
-            ),
             relativeConversationAwarenessVolume = sharedPreferences.getBoolean(
                 "relative_conversation_awareness_volume", true
             ),
@@ -1336,19 +1321,20 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         if (preferences == null || key == null) return
 
         when (key) {
-            "name" -> config.deviceName = preferences.getString(key, "AirPods") ?: "AirPods"
+            "name" -> {
+                config.deviceName = preferences.getString(key, "AirPods") ?: "AirPods"
+                if (BluetoothConnectionManager.aacpSocket?.isConnected == true) {
+                    updateNotificationContent(
+                        true, config.deviceName, batteryNotification.getBattery()
+                    )
+                }
+            }
             "mac_address" -> macAddress = preferences.getString(key, "") ?: ""
             "automatic_ear_detection" -> config.earDetectionEnabled =
                 preferences.getBoolean(key, true)
 
             "conversation_awareness_pause_music" -> config.conversationAwarenessPauseMusic =
                 preferences.getBoolean(key, false)
-
-            "show_phone_battery_in_widget" -> {
-                config.showPhoneBatteryInWidget = preferences.getBoolean(key, true)
-                widgetMobileBatteryEnabled = config.showPhoneBatteryInWidget
-                updateBattery()
-            }
 
             "persistent_notification" -> updateNotificationContent(
                 BluetoothConnectionManager.aacpSocket?.isConnected == true,
@@ -1534,21 +1520,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     var device: BluetoothDevice? = null
 
     private lateinit var earReceiver: BroadcastReceiver
-    var widgetMobileBatteryEnabled = false
-
-    object BatteryChangedIntentReceiver : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent) {
-            if (intent.action == Intent.ACTION_BATTERY_CHANGED) {
-                ServiceManager.getService()?.updateBattery()
-            } else if (intent.action == AirPodsNotifications.DISCONNECT_RECEIVERS) {
-                try {
-                    context?.unregisterReceiver(this)
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
-            }
-        }
-    }
 
     @OptIn(ExperimentalMaterial3Api::class)
     fun startForegroundNotification() {
@@ -1756,146 +1727,12 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         }
     }
 
-    @OptIn(ExperimentalMaterial3Api::class)
-    fun updateBatteryWidget() {
-        val appWidgetManager = AppWidgetManager.getInstance(this)
-        val componentName = ComponentName(this, BatteryWidget::class.java)
-        val widgetIds = appWidgetManager.getAppWidgetIds(componentName)
-
-        val remoteViews = RemoteViews(packageName, R.layout.battery_widget).also { it ->
-            val openActivityIntent = PendingIntent.getActivity(
-                this,
-                0,
-                Intent(this, MainActivity::class.java),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            it.setOnClickPendingIntent(R.id.battery_widget, openActivityIntent)
-
-            val leftBattery =
-                batteryNotification.getBattery().find { it.component == BatteryComponent.LEFT }
-            val rightBattery =
-                batteryNotification.getBattery().find { it.component == BatteryComponent.RIGHT }
-            val caseBattery =
-                batteryNotification.getBattery().find { it.component == BatteryComponent.CASE }
-
-            it.setTextViewText(R.id.left_battery_widget, leftBattery?.let {
-                "${it.level}%"
-            } ?: "")
-            it.setProgressBar(
-                R.id.left_battery_progress, 100, leftBattery?.level ?: 0, false
-            )
-            it.setViewVisibility(
-                R.id.left_charging_icon,
-                if (leftBattery?.status == BatteryStatus.CHARGING || leftBattery?.status == BatteryStatus.OPTIMIZED_CHARGING) View.VISIBLE else View.GONE
-            )
-
-            it.setTextViewText(R.id.right_battery_widget, rightBattery?.let {
-                "${it.level}%"
-            } ?: "")
-            it.setProgressBar(
-                R.id.right_battery_progress, 100, rightBattery?.level ?: 0, false
-            )
-            it.setViewVisibility(
-                R.id.right_charging_icon,
-                if (rightBattery?.status == BatteryStatus.CHARGING || rightBattery?.status == BatteryStatus.OPTIMIZED_CHARGING ) View.VISIBLE else View.GONE
-            )
-
-            it.setTextViewText(R.id.case_battery_widget, caseBattery?.let {
-                "${it.level}%"
-            } ?: "")
-            it.setProgressBar(
-                R.id.case_battery_progress, 100, caseBattery?.level ?: 0, false
-            )
-            it.setViewVisibility(
-                R.id.case_charging_icon,
-                if (caseBattery?.status == BatteryStatus.CHARGING || caseBattery?.status == BatteryStatus.OPTIMIZED_CHARGING ) View.VISIBLE else View.GONE
-            )
-
-            it.setViewVisibility(
-                R.id.phone_battery_widget_container,
-                if (widgetMobileBatteryEnabled) View.VISIBLE else View.GONE
-            )
-            if (widgetMobileBatteryEnabled) {
-                val batteryManager = getSystemService(BatteryManager::class.java)
-                val batteryLevel =
-                    batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-                val charging =
-                    batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATUS) == BatteryManager.BATTERY_STATUS_CHARGING
-                it.setTextViewText(
-                    R.id.phone_battery_widget, "$batteryLevel%"
-                )
-                it.setViewVisibility(
-                    R.id.phone_charging_icon, if (charging) View.VISIBLE else View.GONE
-                )
-                it.setProgressBar(
-                    R.id.phone_battery_progress, 100, batteryLevel, false
-                )
-            }
-        }
-        appWidgetManager.updateAppWidget(widgetIds, remoteViews)
-    }
-
     @SuppressLint("MissingPermission")
     @OptIn(ExperimentalMaterial3Api::class)
     fun updateBattery() {
         setBatteryMetadata()
-        updateBatteryWidget()
         sendBatteryBroadcast()
         sendBatteryNotification()
-    }
-
-    fun updateNoiseControlWidget() {
-        val appWidgetManager = AppWidgetManager.getInstance(this)
-        val componentName = ComponentName(this, NoiseControlWidget::class.java)
-        val widgetIds = appWidgetManager.getAppWidgetIds(componentName)
-        val remoteViews = RemoteViews(packageName, R.layout.listening_mode_widget).also { it ->
-            val ancStatus = ancNotification.status
-            val allowOffModeValue =
-                aacpManager.controlCommandStatusList.find { it.identifier == AACPManager.Companion.ControlCommandIdentifiers.ALLOW_OFF_OPTION }
-            val allowOffMode =
-                allowOffModeValue?.value?.takeIf { it.isNotEmpty() }?.get(0) == 0x01.toByte() || sharedPreferences.getBoolean("off_listening_mode", true)
-            it.setInt(
-                R.id.widget_off_button,
-                "setBackgroundResource",
-                if (ancStatus == 1) R.drawable.widget_button_checked_shape_start else R.drawable.widget_button_shape_start
-            )
-            it.setInt(
-                R.id.widget_transparency_button,
-                "setBackgroundResource",
-                if (ancStatus == 3) (if (allowOffMode) R.drawable.widget_button_checked_shape_middle else R.drawable.widget_button_checked_shape_start) else (if (allowOffMode) R.drawable.widget_button_shape_middle else R.drawable.widget_button_shape_start)
-            )
-            it.setInt(
-                R.id.widget_adaptive_button,
-                "setBackgroundResource",
-                if (ancStatus == 4) R.drawable.widget_button_checked_shape_middle else R.drawable.widget_button_shape_middle
-            )
-            it.setInt(
-                R.id.widget_anc_button,
-                "setBackgroundResource",
-                if (ancStatus == 2) R.drawable.widget_button_checked_shape_end else R.drawable.widget_button_shape_end
-            )
-            it.setViewVisibility(
-                R.id.widget_off_button, if (allowOffMode) View.VISIBLE else View.GONE
-            )
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                it.setViewLayoutMargin(
-                    R.id.widget_transparency_button,
-                    RemoteViews.MARGIN_START,
-                    if (allowOffMode) 2f else 12f,
-                    TypedValue.COMPLEX_UNIT_DIP
-                )
-            } else {
-                it.setViewPadding(
-                    R.id.widget_transparency_button,
-                    if (allowOffMode) 2.dpToPx() else 12.dpToPx(),
-                    12.dpToPx(),
-                    2.dpToPx(),
-                    12.dpToPx()
-                )
-            }
-        }
-
-        appWidgetManager.updateAppWidget(widgetIds, remoteViews)
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
@@ -2237,6 +2074,34 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                     } /* else {
                         bluetoothDevice.fetchUuidsWithSdp()
                     } */
+                } else if (BluetoothDevice.ACTION_NAME_CHANGED == action ||
+                    BluetoothDevice.ACTION_ALIAS_CHANGED == action
+                ) {
+                    // Keep the in-app device name in sync with the system Bluetooth name.
+                    val prefs = context?.getSharedPreferences("settings", MODE_PRIVATE) ?: return
+                    val savedMac = prefs.getString("mac_address", "") ?: ""
+                    if (savedMac.isNotEmpty() && bluetoothDevice.address == savedMac) {
+                        val newName = intent.getStringExtra(BluetoothDevice.EXTRA_NAME)
+                            ?: try {
+                                bluetoothDevice.alias ?: bluetoothDevice.name
+                            } catch (_: SecurityException) {
+                                null
+                            }
+                        if (!newName.isNullOrBlank() && newName != prefs.getString("name", null)) {
+                            Log.d(TAG, "Bluetooth name changed to $newName")
+                            prefs.edit { putString("name", newName) }
+                        }
+                        // Always notify the UI, even when the saved value already matches:
+                        // an in-app rename writes the preference before the alias is applied.
+                        if (!newName.isNullOrBlank()) {
+                            context?.sendBroadcast(
+                                Intent(AirPodsNotifications.AIRPODS_NAME_CHANGED).apply {
+                                    putExtra("name", newName)
+                                    setPackage(context.packageName)
+                                }
+                            )
+                        }
+                    }
                 } /* else if ("android.bluetooth.device.action.UUID" == action) {
                     val savedMac = context?.getSharedPreferences("settings", MODE_PRIVATE)
                         ?.getString("mac_address", "") ?: ""
@@ -2827,17 +2692,26 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         }, BluetoothProfile.HEADSET)
     }
 
-    fun setName(name: String) {
+    fun setName(name: String): Int? {
         aacpManager.sendRename(name)
 
         if (config.deviceName != name) {
             config.deviceName = name
-            device?.alias = name
             sharedPreferences.edit { putString("name", name) }
+        }
+        // Keep the system Bluetooth alias in sync with the name set in the app.
+        val aliasResult = try {
+            device?.setAlias(name)
+        } catch (e: SecurityException) {
+            // BLUETOOTH_PRIVILEGED is missing and the app is not associated
+            // with the device through the Companion Device Manager.
+            Log.w(TAG, "setAlias not permitted: ${e.message}")
+            null
         }
 
         updateNotificationContent(true, name, batteryNotification.getBattery())
-        Log.d(TAG, "setName: $name")
+        Log.d(TAG, "setName: $name, setAlias result: $aliasResult")
+        return aliasResult
     }
 
     @SuppressLint("MissingPermission")
@@ -2927,11 +2801,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             }
         }
     }
-}
-
-private fun Int.dpToPx(): Int {
-    val density = Resources.getSystem().displayMetrics.density
-    return (this * density).toInt()
 }
 
 fun getNextMode(currentMode: Int, configByte: Int, offmodeEnabled: Boolean): Int {

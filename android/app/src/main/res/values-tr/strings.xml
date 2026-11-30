@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_description">AirPods\'unuzu Apple\'ın ekosisteminden kurtarın</string>
-    <string name="app_widget_description">Ana ekranınızdan doğrudan AirPods pil durumunuzu görün!</string>
     <string name="accessibility">Erişilebilirlik</string>
     <string name="tone_volume">Ton Seviyesi</string>
     <string name="audio">Ses</string>
@@ -31,9 +30,6 @@
     <string name="relative_conversation_awareness_volume">Göreceli ses</string>
     <string name="relative_conversation_awareness_volume_description">Maksimum ses yerine mevcut sesin yüzdesine göre azaltır.</string>
     <string name="conversation_awareness_pause_music">Müziği Duraklat</string>
-    <string name="appwidget_text">ÖRNEK</string>
-    <string name="add_widget">Widget ekle</string>
-    <string name="listening_mode_widget_description">Gürültü Kontrol Modunu doğrudan Ana Ekranınızdan kontrol edin.</string>
     <string name="island_connected_text">Bağlı</string>
     <string name="island_connected_remote_text">Linux\'a bağlı</string>
     <string name="island_taking_over_text">Bağlı</string>
@@ -122,8 +118,6 @@
     <string name="media_assist_description">AirPods Pro, müzik, video ve aramaların netliğini artıran ayarlamalar yapmak için bir işitme testinin sonuçlarını kullanabilir.</string>
     <string name="adjust_media">Müzik ve Videoyu Ayarla</string>
     <string name="adjust_calls">Aramaları Ayarla</string>
-    <string name="widget">Widget</string>
-    <string name="show_phone_battery_in_widget">Widget\'ta telefon pilini göster</string>
     <string name="conversation_awareness_volume">Konuşma Farkındalığı Sesi</string>
     <string name="quick_settings_tile">Hızlı Ayarlar Döşemesi</string>
     <string name="open_dialog_for_controlling">Kontrol için iletişim kutusunu aç</string>

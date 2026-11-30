@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_description">Libere seus AirPods do ecossistema da Apple.</string>
-    <string name="app_widget_description">Veja o status da bateria dos seus AirPods diretamente na tela inicial!</string>
     <string name="accessibility">Acessibilidade</string>
     <string name="tone_volume">Volume do Tom</string>
     <string name="audio">Áudio</string>
@@ -31,9 +30,6 @@
     <string name="relative_conversation_awareness_volume">Volume relativo</string>
     <string name="relative_conversation_awareness_volume_description">Reduz para uma porcentagem do volume atual em vez do volume máximo.</string>
     <string name="conversation_awareness_pause_music">Pausar Música</string>
-    <string name="appwidget_text">EXEMPLO</string>
-    <string name="add_widget">Adicionar widget</string>
-    <string name="listening_mode_widget_description">Controle o Modo de Controle de Ruído diretamente da sua Tela Inicial.</string>
     <string name="island_connected_text">Conectado</string>
     <string name="island_connected_remote_text">Conectado ao Linux</string>
     <string name="island_taking_over_text">Conectado</string>
@@ -122,8 +118,6 @@
     <string name="media_assist_description">Os AirPods Pro podem usar os resultados de um teste auditivo para fazer ajustes que melhoram a clareza de música, vídeo e chamadas.</string>
     <string name="adjust_media">Ajustar Música e Vídeo</string>
     <string name="adjust_calls">Ajustar Chamadas</string>
-    <string name="widget">Widget</string>
-    <string name="show_phone_battery_in_widget">Mostrar bateria do telefone no widget</string>
     <string name="conversation_awareness_volume">Volume de Consciência Conversacional</string>
     <string name="quick_settings_tile">Bloco de Configurações Rápidas</string>
     <string name="open_dialog_for_controlling">Abrir diálogo para controlar</string>

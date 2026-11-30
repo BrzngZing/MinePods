@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_description">让你的 AirPods 摆脱苹果的生态系统。</string>
-    <string name="app_widget_description">在主屏幕上即可查看 AirPods 的电池状态！</string>
     <string name="accessibility">辅助功能</string>
     <string name="more_features">更多功能</string>
     <string name="features">功能</string>
@@ -47,9 +46,6 @@
     <string name="relative_conversation_awareness_volume">相对音量</string>
     <string name="relative_conversation_awareness_volume_description">降低到当前音量的百分比，而不是最大音量。</string>
     <string name="conversation_awareness_pause_music">暂停音乐</string>
-    <string name="appwidget_text">示例</string>
-    <string name="add_widget">添加小组件</string>
-    <string name="listening_mode_widget_description">直接在主屏幕上控制聆听模式。</string>
     <string name="island_connected_text">已连接</string>
     <string name="island_connected_remote_text">已连接到 Linux</string>
     <string name="island_taking_over_text">已连接</string>
@@ -140,8 +136,6 @@
     <string name="media_assist_description">AirPods Pro 可以使用听力测试的结果进行调整，以提高音乐、视频和通话的清晰度。</string>
     <string name="adjust_media">调整音乐和视频</string>
     <string name="adjust_calls">调整通话</string>
-    <string name="widget">小组件</string>
-    <string name="show_phone_battery_in_widget">在小组件中显示手机电量</string>
     <string name="popup_animations">弹窗动画</string>
     <string name="show_bottom_sheet_popup">底部弹窗</string>
     <string name="show_bottom_sheet_popup_description">连接 AirPods 时在底部显示 iOS 风格的弹窗。</string>
@@ -224,7 +218,6 @@
     <string name="advanced_device_settings_description">自定义个性化音量、自适应音频、入睡时暂停媒体等设置，以及其他辅助功能设置。</string>
     <string name="automatic_connection">自动连接</string>
     <string name="automatic_connection_description">启用并自定义自动连接到 AirPods。</string>
-    <string name="customizations_description">解锁应用的个性化设置，包括小组件中的手机电量、对话感知音量，以及更多即将推出的个性化功能。</string>
     <string name="support_the_development">支持开发</string>
     <string name="support_development_description">MinePods 由一位开发者独立开发。升级有助于让这款应用持续维护下去。</string>
     <string name="feature_availability_disclaimer">功能是否可用取决于你的 AirPods 型号和固件版本。</string>

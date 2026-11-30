@@ -144,14 +144,6 @@ fun AppSettingsScreen(
             )
 
             StyledToggle(
-                title = stringResource(R.string.widget),
-                label = stringResource(R.string.show_phone_battery_in_widget),
-                checked = state.showPhoneBatteryInWidget,
-                onCheckedChange = viewModel::setShowPhoneBatteryInWidget,
-                verticalPadding = 0.dp,
-            )
-
-            StyledToggle(
                 title = stringResource(R.string.background),
                 label = stringResource(R.string.hide_from_recents),
                 description = stringResource(R.string.hide_from_recents_description),
