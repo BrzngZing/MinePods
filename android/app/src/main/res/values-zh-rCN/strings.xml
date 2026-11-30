@@ -373,7 +373,7 @@
     <string name="grant_all">全部授予</string>
 
     <!-- 隐私政策 -->
-    <string name="privacy_last_updated">最后更新：2026 年 6 月 20 日</string>
+    <string name="privacy_last_updated">最后更新：2026 年 11 月 30 日</string>
     <string name="privacy_overview_title">概述</string>
     <string name="privacy_overview_body">MinePods 不会出于广告、分析、跟踪或用户画像目的收集、存储、出售或共享个人信息。本应用不包含分析、崩溃报告、遥测、广告 SDK 或跟踪服务。</string>
     <string name="privacy_overview_body2">除非你明确选择联系我，或通过应用创建 GitHub 问题，否则所有信息都保留在你的设备上。</string>
