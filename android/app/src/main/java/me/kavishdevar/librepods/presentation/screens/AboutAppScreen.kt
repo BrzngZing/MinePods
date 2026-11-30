@@ -94,7 +94,7 @@ fun AboutAppScreen(
             )
             StyledListItem(
                 name = stringResource(R.string.fork_github),
-                onClick = { openUrl("https://github.com/BrzngZing/librepods-mine") },
+                onClick = { openUrl("https://github.com/BrzngZing/MinePods") },
             )
             StyledListItem(
                 name = stringResource(R.string.support_original_author),

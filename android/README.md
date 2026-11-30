@@ -24,7 +24,7 @@
 
 ## 安装
 
-从 [GitHub Releases](https://github.com/BrzngZing/librepods-mine/releases/latest) 下载 APK。需要 Xposed 或 root 模块时，也可以下载同一发布中的 zip。
+从 [GitHub Releases](https://github.com/BrzngZing/MinePods/releases/latest) 下载 APK。需要 Xposed 或 root 模块时，也可以下载同一发布中的 zip。
 
 ### 作为系统应用（root 模块）
 

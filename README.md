@@ -8,7 +8,7 @@ MinePods 是 [LibrePods](https://github.com/librepods-org/librepods) 的非官�
 > - 上游项目：<https://github.com/librepods-org/librepods>
 > - 原作者：Kavish Devar
 > - 基于版本：LibrePods `v1.0.4`（`89356c08cea3db0b6b54792d9329d09a87cc85fa`）
-> - 本仓库：<https://github.com/BrzngZing/librepods-mine>
+> - 本仓库：<https://github.com/BrzngZing/MinePods>
 > - 许可证：[GPL-3.0](./LICENSE)，修改记录见 [MODIFICATIONS.md](./MODIFICATIONS.md)
 
 ## 功能
