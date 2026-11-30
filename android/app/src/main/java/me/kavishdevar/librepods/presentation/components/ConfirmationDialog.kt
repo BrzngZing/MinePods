@@ -52,6 +52,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -72,8 +73,8 @@ fun ConfirmationDialog(
     showDialog: MutableState<Boolean>,
     title: String,
     message: String,
-    confirmText: String = "Enable",
-    dismissText: String = "Cancel",
+    confirmText: String? = null,
+    dismissText: String? = null,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit = { showDialog.value = false },
     backdrop: LayerBackdrop,
@@ -143,7 +144,7 @@ fun ConfirmationDialog(
                                         modifier = Modifier.weight(1f),
                                     ) {
                                         Text(
-                                            text = dismissText,
+                                            text = dismissText ?: stringResource(R.string.cancel),
                                             style = MaterialTheme.typography.bodyMedium
                                         )
                                     }
@@ -154,7 +155,7 @@ fun ConfirmationDialog(
                                         surfaceColor = MaterialTheme.colorScheme.primary
                                     ) {
                                         Text(
-                                            text = confirmText,
+                                            text = confirmText ?: stringResource(R.string.enable),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onPrimary
                                         )

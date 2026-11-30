@@ -38,9 +38,13 @@ fun AudioSettings(
 
     navigateToEqualizer: () -> Unit,
 
+    headGesturesCapability: Boolean,
+    headGesturesEnabled: Boolean,
+    navigateToHeadTracking: () -> Unit,
+
     vendorIdHook: Boolean
 ) {
-    StyledList(title = stringResource(R.string.audio)) {
+    StyledList(title = stringResource(R.string.features)) {
         if (conversationAwarenessCapability) {
             StyledListItem(
                 name = stringResource(R.string.conversation_awareness),
@@ -61,6 +65,18 @@ fun AudioSettings(
             StyledListItem(
                 name = stringResource(R.string.equalizer),
                 onClick = navigateToEqualizer,
+            )
+        }
+
+        if (headGesturesCapability) {
+            StyledListItem(
+                name = stringResource(R.string.head_gestures),
+                description = if (headGesturesEnabled) {
+                    stringResource(R.string.on)
+                } else {
+                    stringResource(R.string.off)
+                },
+                onClick = navigateToHeadTracking,
             )
         }
     }

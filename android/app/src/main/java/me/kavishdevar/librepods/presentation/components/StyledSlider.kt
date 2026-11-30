@@ -72,11 +72,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastCoerceIn
 import androidx.compose.ui.util.fastRoundToInt
-import androidx.compose.ui.util.lerp
 import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.presentation.theme.LibrePodsTheme
 import kotlin.math.abs
-import kotlin.math.roundToInt
 
 @SuppressLint("UnrememberedMutableState")
 @Composable
@@ -87,6 +85,7 @@ fun StyledSlider(
     valueRange: ClosedFloatingPointRange<Float>,
     snapPoints: List<Float> = emptyList(),
     snapThreshold: Float = 0.05f,
+    showSnapDots: Boolean = true,
     startIcon: String? = null,
     endIcon: String? = null,
     startLabel: String? = null,
@@ -120,6 +119,9 @@ fun StyledSlider(
             val trackWidthState = remember { mutableFloatStateOf(0f) }
             val trackPositionState = remember { mutableFloatStateOf(0f) }
             val startIconWidthState = remember { mutableFloatStateOf(0f) }
+            val contentWidthState = remember { mutableFloatStateOf(0f) }
+            val bubbleWidthState = remember { mutableFloatStateOf(0f) }
+            val bubbleHeightState = remember { mutableFloatStateOf(0f) }
             val density = LocalDensity.current
             val haptics = LocalHapticFeedback.current
             var lastDragValue by remember { mutableFloatStateOf(value) }
@@ -135,6 +137,7 @@ fun StyledSlider(
                 Box(
                     Modifier
                         .fillMaxWidth(if (startIcon == null && endIcon == null) 0.95f else 1f)
+                        .onSizeChanged { contentWidthState.floatValue = it.width.toFloat() }
                 ) {
                     Box(
                         Modifier
@@ -252,14 +255,10 @@ fun StyledSlider(
                                             ),
                                             modifier = Modifier
                                                 .padding(horizontal = 12.dp)
-                                                .onGloballyPositioned {
-                                                    startIconWidthState.floatValue =
-                                                        it.size.width.toFloat()
-                                                }
                                         )
                                     }
                                 }
-                                if (snapPoints.isNotEmpty() && startLabel != null && endLabel != null) Spacer(
+                                if (showSnapDots && snapPoints.isNotEmpty() && startLabel != null && endLabel != null) Spacer(
                                     modifier = Modifier.height(4.dp)
                                 )
                                 Row(
@@ -267,17 +266,12 @@ fun StyledSlider(
                                         .fillMaxWidth(),
                                     horizontalArrangement = Arrangement.Center
                                 ) {
-                                    if (snapPoints.isNotEmpty()) {
-                                        val trackWidth =
-                                            if (startIcon != null && endIcon != null) trackWidthState.floatValue - with(
-                                                density
-                                            ) { 6.dp.toPx() } * 2 else trackWidthState.floatValue - with(
-                                                density
-                                            ) { 22.dp.toPx() }
+                                    if (showSnapDots && snapPoints.isNotEmpty()) {
+                                        val trackWidth = trackWidthState.floatValue
                                         val startOffset =
-                                            if (startIcon != null) startIconWidthState.floatValue + with(
+                                            if (startIcon != null) startIconWidthState.floatValue else with(
                                                 density
-                                            ) { 34.dp.toPx() } else with(density) { 14.dp.toPx() }
+                                            ) { 8.dp.toPx() }
                                         Box(
                                             Modifier
                                                 .fillMaxWidth()
@@ -337,14 +331,8 @@ fun StyledSlider(
                                             rememberDraggableState { delta ->
                                                 val trackWidth = trackWidthState.floatValue
                                                 if (trackWidth > 0f) {
-                                                    val targetFraction =
-                                                        fraction + delta / trackWidth
                                                     val targetValue =
-                                                        lerp(
-                                                            valueRange.start,
-                                                            valueRange.endInclusive,
-                                                            targetFraction
-                                                        )
+                                                        (lastDragValue + delta / trackWidth * (valueRange.endInclusive - valueRange.start))
                                                             .fastCoerceIn(
                                                                 valueRange.start,
                                                                 valueRange.endInclusive
@@ -376,7 +364,6 @@ fun StyledSlider(
                                             },
                                             onDragStopped = {
                                                 isPressed = false
-                                                onValueChange((value * 100).roundToInt() / 100f)
                                             }
                                         )
                                 } else {
@@ -393,6 +380,67 @@ fun StyledSlider(
                             .clip(RoundedCornerShape(28.dp))
                             .background(if (enabled) Color.White else trackColor)
                     )
+
+                    if (isPressed && enabled) {
+                        val thumbWidth = with(density) { 40.dp.toPx() }
+                        val sliderStart =
+                            if (startIcon != null)
+                                startIconWidthState.floatValue + with(density) { 24.dp.toPx() }
+                            else with(density) { 8.dp.toPx() }
+                        val thumbCenter =
+                            (sliderStart + fraction * trackWidthState.floatValue).fastCoerceIn(
+                                sliderStart + thumbWidth / 4f,
+                                sliderStart + trackWidthState.floatValue - thumbWidth / 4f
+                            )
+                        val thumbTop =
+                            if (startLabel != null || endLabel != null)
+                                trackPositionState.floatValue + with(density) { 26.dp.toPx() } +
+                                    with(density) { 12.dp.toPx() }
+                            else
+                                trackPositionState.floatValue + with(density) { 8.dp.toPx() }
+
+                        Box(
+                            modifier = Modifier
+                                .onSizeChanged {
+                                    bubbleWidthState.floatValue = it.width.toFloat()
+                                    bubbleHeightState.floatValue = it.height.toFloat()
+                                }
+                                .graphicsLayer {
+                                    val edge = with(density) { 4.dp.toPx() }
+                                    translationX =
+                                        (thumbCenter - bubbleWidthState.floatValue / 2f)
+                                            .coerceIn(
+                                                edge,
+                                                (contentWidthState.floatValue
+                                                    - bubbleWidthState.floatValue - edge)
+                                                    .coerceAtLeast(edge)
+                                            )
+                                    translationY =
+                                        thumbTop - bubbleHeightState.floatValue - with(density) { 10.dp.toPx() }
+                                }
+                                .shadow(
+                                    elevation = 3.dp,
+                                    shape = RoundedCornerShape(12.dp),
+                                    ambientColor = Color.Black.copy(0.2f),
+                                    spotColor = Color.Black.copy(0.2f)
+                                )
+                                .background(
+                                    if (isDarkTheme) Color(0xFF1C1C1E) else Color(0xFFE3E3E8),
+                                    RoundedCornerShape(12.dp)
+                                )
+                                .padding(horizontal = 9.dp, vertical = 4.dp)
+                        ) {
+                            Text(
+                                text = "${(fraction * 100).fastRoundToInt()}%",
+                                style = TextStyle(
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = if (isDarkTheme) Color.White else Color.Black,
+                                    fontFamily = FontFamily(Font(R.font.sf_pro))
+                                )
+                            )
+                        }
+                    }
                 }
             }
 

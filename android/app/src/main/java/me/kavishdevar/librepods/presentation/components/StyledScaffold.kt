@@ -74,7 +74,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import dev.chrisbanes.haze.HazeTint
@@ -94,7 +93,7 @@ fun StyledScaffold(
     showBackButton: Boolean = false,
     onNavigateBack: () -> Unit = {},
     onTitleClick: (() -> Unit)? = null,
-    actionButtons: List<@Composable (backdrop: LayerBackdrop) -> Unit> = emptyList(),
+    actionButtons: List<@Composable () -> Unit> = emptyList(),
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     content: @Composable () -> Unit
 ) {
@@ -145,7 +144,6 @@ fun StyledScaffold(
                         StyledIconButton(
                             onClick = onNavigateBack,
                             icon = "􀯶",
-                            backdrop = backdrop
                         )
                     }
 
@@ -235,7 +233,7 @@ fun StyledScaffold(
                     ) {
                         Row{
                             actionButtons.forEach { actionButton ->
-                                actionButton(backdrop)
+                                actionButton()
                             }
                         }
                     }

@@ -151,6 +151,42 @@ git diff upstream/main...HEAD
   the 聆听模式 segmented control: black/white tint at 36 dp instead of blue at 42 dp.
 - **Snap is proportional.** The slider's snap threshold now scales with its range
   (`snapThreshold * (end - start)`) instead of using an absolute value.
+- **辅助功能 is now 更多功能.** The main-page row and the page title use the new 更多功能 string.
+  头部动作 moved out of that page into the device page's 功能 card, below 均衡器 (the 音频 section
+  header was renamed 功能). The listening-mode options page title now uses 左耳 / 右耳.
+- **Icon buttons are flat and solid.** `StyledIconButton` no longer draws a backdrop, blur, lens or
+  press-grow animation; it uses the same solid colour as the listening-mode track
+  (`#E3E3E8` light, `#1C1C1E` dark) with rounded corners. The 设置, 返回 and 头部动作 buttons use it,
+  and the contact bottom-sheet buttons keep the same style.
+- **Hide from recents.** New 设置 → 后台 → 从最近任务中隐藏 toggle (`hide_from_recents`, default off).
+  `MainActivity` applies it with `ActivityManager.AppTask.setExcludeFromRecents()` on start and when
+  the preference changes, so the app disappears from the recents list while its foreground service
+  keeps running.
+- **Slider polish:**
+  - Dragging now accumulates from the last drag value instead of the last composed value, so the
+    thumb and fill no longer lose movement between frames. The drag-stop value rounding that could
+    snap the thumb back on release was removed.
+  - Sliders with start/end icons position the thumb and snap dots from the icon edge instead of
+    adding an extra 24 dp offset; the end icon no longer overwrites the start-icon width.
+  - While pressed, a small percentage bubble is shown above the thumb. It is clamped inside the
+    slider and hidden on release. Its background matches the listening-mode track (light grey in
+    light mode, dark grey in dark mode) with contrasting text, and it now shares the thumb's
+    start-icon offset so it sits directly above the thumb on icon sliders such as 提示声音量.
+  - New `showSnapDots` flag hides the snap dots without disabling snapping. It is used by the
+    自适应音频 slider and by 提示声音量.
+- **自适应音频 slider.** The inline slider is now labelled 自适应音频, hides its snap dots, and its
+  info dot explains that moving left reduces ambient sound and moving right lets more through. The
+  old 自定义自适应音频 strings were removed.
+- **Segmented control press feedback.** The selected pill in the listening-mode selector shrinks to
+  92% while pressed or dragged, then springs back on release.
+- **Full Chinese localisation.** Every remaining user-visible string moved into resources and was
+  translated: troubleshooting flow, hearing-aid confirmation, onboarding permissions and privacy
+  policy, Quick Settings dialog and tile labels, notifications, head-gesture toasts, widget labels,
+  and the quick-settings tile manifest label. The unused `compatibility_check_bypassed` and
+  `use_material3e` strings were removed.
+- **Consistent settings spacing.** The 设置 page now uses the same 8 dp vertical rhythm as 更多功能.
+  Standalone `StyledToggle` cards in that page no longer add their own 12 dp vertical padding
+  (`verticalPadding` parameter), so 通知, 小组件, 后台 and the following sections are evenly spaced.
 
 ## License notice
 

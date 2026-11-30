@@ -81,7 +81,6 @@ private var phoneMediaDebounceJob: Job? = null
 fun AccessibilitySettingsScreen(
     viewModel: AirPodsViewModel,
     navigateToTransparencyCustomization: () -> Unit,
-    navigateToHeadTracking: () -> Unit,
     navigateToCallControl: () -> Unit,
     navigateToMicrophoneSettings: () -> Unit,
 ) {
@@ -304,18 +303,6 @@ fun AccessibilitySettingsScreen(
         }
 
         StyledList {
-            if (state.capabilities.contains(Capability.HEAD_GESTURES)) {
-                StyledListItem(
-                    name = stringResource(R.string.head_gestures),
-                    description = if (state.headGesturesEnabled) {
-                        stringResource(R.string.on)
-                    } else {
-                        stringResource(R.string.off)
-                    },
-                    onClick = navigateToHeadTracking,
-                )
-            }
-
             StyledListItem(
                 name = stringResource(R.string.call_controls),
                 onClick = navigateToCallControl,
@@ -359,6 +346,7 @@ fun AccessibilitySettingsScreen(
             },
             valueRange = 0f..100f,
             snapPoints = listOf(75f),
+            showSnapDots = false,
             startIcon = "\uDBC0\uDEA1",
             endIcon = "\uDBC0\uDEA9",
             independent = true,

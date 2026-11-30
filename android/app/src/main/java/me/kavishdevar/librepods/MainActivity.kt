@@ -25,6 +25,7 @@ package me.kavishdevar.librepods
 //import dagger.hilt.android.AndroidEntryPoint
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.ActivityManager
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -73,6 +74,21 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private val recentsPreferenceListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { preferences, key ->
+            if (key == "hide_from_recents") applyHideFromRecents(preferences)
+        }
+
+    private fun applyHideFromRecents(
+        preferences: SharedPreferences = getSharedPreferences("settings", MODE_PRIVATE)
+    ) {
+        val hide = preferences.getBoolean("hide_from_recents", false)
+        getSystemService(ActivityManager::class.java)
+            ?.appTasks
+            ?.firstOrNull()
+            ?.setExcludeFromRecents(hide)
+    }
+
     @ExperimentalHazeMaterialsApi
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -107,7 +123,16 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
+    override fun onStart() {
+        super.onStart()
+        val preferences = getSharedPreferences("settings", MODE_PRIVATE)
+        preferences.registerOnSharedPreferenceChangeListener(recentsPreferenceListener)
+        applyHideFromRecents(preferences)
+    }
+
     override fun onStop() {
+        getSharedPreferences("settings", MODE_PRIVATE)
+            .unregisterOnSharedPreferenceChangeListener(recentsPreferenceListener)
         try {
             unbindService(serviceConnection)
             Log.d("MainActivity", "Unbound service")

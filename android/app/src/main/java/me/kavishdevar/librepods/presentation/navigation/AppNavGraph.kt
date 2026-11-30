@@ -96,6 +96,7 @@ fun AppNavGraph(
                                     )
                                 },
                                 navigateToEqualizer = { navigate(Screen.Equalizer) },
+                                navigateToHeadTracking = { navigate(Screen.HeadTracking) },
                                 navigateToAccessibility = { navigate(Screen.Accessibility) },
                                 navigateToTroubleshooting = { navigate(Screen.Troubleshooting) },
                                 navigateToConversationAwareness = { navigate(Screen.ConversationAwareness) },
@@ -139,7 +140,6 @@ fun AppNavGraph(
                             AccessibilitySettingsScreen(
                                 viewModel = airPodsViewModel,
                                 navigateToTransparencyCustomization = { navigate(Screen.TransparencyCustomization) },
-                                navigateToHeadTracking = { navigate(Screen.HeadTracking) },
                                 navigateToCallControl = { navigate(Screen.CallControlOverview) },
                                 navigateToMicrophoneSettings = { navigate(Screen.MicrophoneSettings) },
                             )

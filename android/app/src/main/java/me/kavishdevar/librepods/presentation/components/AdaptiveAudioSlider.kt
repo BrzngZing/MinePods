@@ -50,7 +50,7 @@ fun AdaptiveAudioSlider(
     val scope = rememberCoroutineScope()
 
     StyledSlider(
-        label = stringResource(R.string.customize_adaptive_audio),
+        label = stringResource(R.string.adaptive_audio),
         value = sliderValue.floatValue,
         onValueChange = {
             sliderValue.floatValue = it
@@ -62,7 +62,8 @@ fun AdaptiveAudioSlider(
         },
         valueRange = 0f..100f,
         snapPoints = listOf(0f, 50f, 100f),
+        showSnapDots = false,
         independent = true,
-        description = stringResource(R.string.adaptive_audio_description),
+        description = stringResource(R.string.adaptive_audio_slider_description),
     )
 }

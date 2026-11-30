@@ -17,7 +17,6 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.kyant.backdrop.backdrops.LayerBackdrop
 import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.presentation.MaterialIcons
 import me.kavishdevar.librepods.presentation.components.StyledIconButton
@@ -49,7 +48,7 @@ fun NavigationRoot(
     val title = when (currentScreen) {
         Screen.Onboarding -> ""
         Screen.AirPodsSettings -> if (state.isLocallyConnected) state.deviceName else stringResource(R.string.app_name)
-        Screen.Accessibility -> stringResource(R.string.accessibility)
+        Screen.Accessibility -> stringResource(R.string.more_features)
         Screen.AppSettings -> stringResource(R.string.settings)
         Screen.AboutAirPods -> stringResource(R.string.about_airpods)
         Screen.AboutApp -> stringResource(R.string.about_app)
@@ -78,17 +77,16 @@ fun NavigationRoot(
 
     // is this a bad idea? probably. I can't think of a better way without having to pass around a shouldShowBackButton to each screen to pass to each scaffold
     val actionButtons = when (currentScreen) {
-        Screen.AirPodsSettings -> listOf<@Composable (backdrop: LayerBackdrop) -> Unit>(
-                { scaffoldBackdrop ->
+        Screen.AirPodsSettings -> listOf<@Composable () -> Unit>(
+                {
                     StyledIconButton(
                         onClick = { backStack.add(Screen.AppSettings) },
                         icon = "􀍟",
-                        backdrop = scaffoldBackdrop
                     )
                 }
             )
-        Screen.HeadTracking -> listOf<@Composable (backdrop: LayerBackdrop) -> Unit>(
-            { scaffoldBackdrop ->
+        Screen.HeadTracking -> listOf<@Composable () -> Unit>(
+            {
                 StyledIconButton(
                     onClick = {
                         if (!state.headTrackingActive) {
@@ -100,7 +98,6 @@ fun NavigationRoot(
                         }
                     },
                     icon = if (state.headTrackingActive) "􀊅" else "􀊃",
-                    backdrop = scaffoldBackdrop
                 )
             }
         )

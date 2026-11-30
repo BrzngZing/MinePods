@@ -137,7 +137,7 @@ fun LongPress(viewModel: AirPodsViewModel, name: String) {
                         leadingContent = {
                             Icon(
                                 painter = painterResource(R.drawable.noise_cancellation),
-                                contentDescription = "Icon",
+                                contentDescription = null,
                                 tint = iconTint,
                                 modifier = Modifier.size(36.dp)
                             )

@@ -14,6 +14,7 @@ import kotlin.math.roundToInt
 data class AppSettingsUiState(
     val showPhoneBatteryInWidget: Boolean = false,
     val persistentNotification: Boolean = true,
+    val hideFromRecents: Boolean = false,
     val conversationAwarenessPauseMusicEnabled: Boolean = false,
     val relativeConversationAwarenessVolumeEnabled: Boolean = true,
     val disconnectWhenNotWearing: Boolean = false,
@@ -61,6 +62,7 @@ class AppSettingsViewModel(application: Application) : AndroidViewModel(applicat
             currentState.copy(
                 showPhoneBatteryInWidget = sharedPreferences.getBoolean("show_phone_battery_in_widget", false),
                 persistentNotification = sharedPreferences.getBoolean("persistent_notification", true),
+                hideFromRecents = sharedPreferences.getBoolean("hide_from_recents", false),
                 conversationAwarenessPauseMusicEnabled = sharedPreferences.getBoolean("conversation_awareness_pause_music", false),
                 relativeConversationAwarenessVolumeEnabled = sharedPreferences.getBoolean("relative_conversation_awareness_volume", true),
                 disconnectWhenNotWearing = sharedPreferences.getBoolean("disconnect_when_not_wearing", false),
@@ -87,6 +89,11 @@ class AppSettingsViewModel(application: Application) : AndroidViewModel(applicat
     fun setPersistentNotification(enabled: Boolean) {
         sharedPreferences.edit { putBoolean("persistent_notification", enabled) }
         _uiState.update { it.copy(persistentNotification = enabled) }
+    }
+
+    fun setHideFromRecents(enabled: Boolean) {
+        sharedPreferences.edit { putBoolean("hide_from_recents", enabled) }
+        _uiState.update { it.copy(hideFromRecents = enabled) }
     }
 
     fun setConversationAwarenessPauseMusicEnabled(enabled: Boolean) {

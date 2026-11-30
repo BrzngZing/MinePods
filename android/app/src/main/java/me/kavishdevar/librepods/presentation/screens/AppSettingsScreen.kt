@@ -126,7 +126,8 @@ fun AppSettingsScreen(
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .layerBackdrop(backdrop)
             .verticalScroll(scrollState)
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Spacer(modifier = Modifier.height(topPadding))
 
@@ -139,18 +140,25 @@ fun AppSettingsScreen(
                 description = stringResource(R.string.persistent_notification_description),
                 checked = state.persistentNotification,
                 onCheckedChange = viewModel::setPersistentNotification,
+                verticalPadding = 0.dp,
             )
-
-            Spacer(modifier = Modifier.height(8.dp))
 
             StyledToggle(
                 title = stringResource(R.string.widget),
                 label = stringResource(R.string.show_phone_battery_in_widget),
                 checked = state.showPhoneBatteryInWidget,
                 onCheckedChange = viewModel::setShowPhoneBatteryInWidget,
+                verticalPadding = 0.dp,
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            StyledToggle(
+                title = stringResource(R.string.background),
+                label = stringResource(R.string.hide_from_recents),
+                description = stringResource(R.string.hide_from_recents_description),
+                checked = state.hideFromRecents,
+                onCheckedChange = viewModel::setHideFromRecents,
+                verticalPadding = 0.dp,
+            )
 
             if (context.checkSelfPermission("android.permission.BLUETOOTH_PRIVILEGED") == PackageManager.PERMISSION_GRANTED) {
                 StyledToggle(
@@ -159,6 +167,7 @@ fun AppSettingsScreen(
                     description = stringResource(R.string.disconnect_when_not_wearing_description),
                     checked = state.disconnectWhenNotWearing,
                     onCheckedChange = viewModel::setDisconnectWhenNotWearing,
+                    verticalPadding = 0.dp,
                 )
             }
 
@@ -187,8 +196,6 @@ fun AppSettingsScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
             StyledList(title = stringResource(R.string.takeover_phone_state)) {
                 StyledToggle(
                     label = stringResource(R.string.takeover_ringing_call),
@@ -208,16 +215,16 @@ fun AppSettingsScreen(
                 description = stringResource(R.string.use_alternate_head_tracking_packets_description),
                 checked = state.useAlternateHeadTrackingPackets,
                 onCheckedChange = viewModel::setUseAlternateHeadTrackingPackets,
+                verticalPadding = 0.dp,
             )
-            Spacer(modifier = Modifier.height(8.dp))
 
             StyledToggle(
                 label = stringResource(R.string.automatically_connect),
                 description = stringResource(R.string.automatically_connect_description),
                 checked = airPodsState.automaticConnectionEnabled,
                 onCheckedChange = airPodsViewModel::setAutomaticConnectionEnabled,
+                verticalPadding = 0.dp,
             )
-            Spacer(modifier = Modifier.height(8.dp))
         } else {
             Box(
                 modifier = Modifier
@@ -247,12 +254,12 @@ fun AppSettingsScreen(
                 onCheckedChange = { enabled ->
                     Toast.makeText(context, restartBluetoothText, Toast.LENGTH_SHORT).show()
                     viewModel.setVendorIdHook(enabled)
-                }
+                },
+                verticalPadding = 0.dp
             )
         }
 
         if (!BuildConfig.PLAY_BUILD) {
-            Spacer(modifier = Modifier.height(8.dp))
             StyledList {
                 StyledListItem(
                     name = stringResource(R.string.troubleshooting),
@@ -260,8 +267,6 @@ fun AppSettingsScreen(
                 )
             }
         }
-
-        Spacer(modifier = Modifier.height(8.dp))
 
         StyledList(title = stringResource(R.string.contact)) {
             StyledListItem(
@@ -304,7 +309,6 @@ fun AppSettingsScreen(
             )
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
         StyledList {
             StyledListItem(
                 name = stringResource(R.string.about_airpods),
@@ -321,8 +325,6 @@ fun AppSettingsScreen(
                 onClick = navigateToDeviceInfo,
             )
         }
-
-        Spacer(modifier = Modifier.height(8.dp))
 
         StyledListItem(
             name = stringResource(R.string.open_source_licenses),
@@ -382,7 +384,7 @@ fun AppSettingsScreen(
                         Toast.makeText(context, successText, Toast.LENGTH_SHORT).show()
                     }) {
                     Text(
-                        "Save",
+                        stringResource(R.string.save),
                         fontFamily = FontFamily(Font(R.font.sf_pro)),
                         fontWeight = FontWeight.Medium
                     )
@@ -391,7 +393,7 @@ fun AppSettingsScreen(
                 TextButton(
                     onClick = { viewModel.setShowCameraDialog(false) }) {
                     Text(
-                        "Cancel",
+                        stringResource(R.string.cancel),
                         fontFamily = FontFamily(Font(R.font.sf_pro)),
                         fontWeight = FontWeight.Medium
                     )
@@ -404,7 +406,7 @@ fun AppSettingsScreen(
         visible = contactBottomSheet.value,
         onDismiss = { contactBottomSheet.value = false },
         backdrop = backdrop
-    ) { innerBackdrop, progress ->
+    ) { _, progress ->
         val animatedPadding = lerp(16.dp, 2.dp, progress)
 
         Column(
@@ -422,7 +424,6 @@ fun AppSettingsScreen(
            ) {
                StyledIconButton(
                    icon = "\uDBC0\uDD84",
-                   backdrop = innerBackdrop,
                    onClick = { contactBottomSheet.value = false }
                )
                Text (
@@ -437,7 +438,6 @@ fun AppSettingsScreen(
                )
                StyledIconButton(
                    icon = "\uDBC0\uDE1F",
-                   backdrop = innerBackdrop,
                    surfaceColor = if (isSystemInDarkTheme()) Color(0xFF0091FF) else Color(0xFF0088FF),
                    iconTint = if (subjectState.text.isNotEmpty() && descriptionState.text.isNotEmpty()) Color.White else Color.Gray,
                    enabled = subjectState.text.isNotEmpty() && descriptionState.text.isNotEmpty(),

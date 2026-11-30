@@ -128,6 +128,7 @@ fun AirPodsSettingsRoute(
     navigateToLeftLongPress: () -> Unit,
     navigateToRightLongPress: () -> Unit,
     navigateToEqualizer: () -> Unit,
+    navigateToHeadTracking: () -> Unit,
     navigateToAccessibility: () -> Unit,
     navigateToTroubleshooting: () -> Unit,
     navigateToConversationAwareness: () -> Unit
@@ -163,6 +164,7 @@ fun AirPodsSettingsRoute(
             navigateToLeftLongPress = navigateToLeftLongPress,
             navigateToRightLongPress = navigateToRightLongPress,
             navigateToEqualizer = navigateToEqualizer,
+            navigateToHeadTracking = navigateToHeadTracking,
             navigateToAccessibility = navigateToAccessibility,
             navigateToTroubleshooting = navigateToTroubleshooting,
             navigateToConversationAwareness = navigateToConversationAwareness,
@@ -196,6 +198,7 @@ fun AirPodsSettingsScreen(
         navigateToLeftLongPress: () -> Unit,
         navigateToRightLongPress: () -> Unit,
         navigateToEqualizer: () -> Unit,
+        navigateToHeadTracking: () -> Unit,
         navigateToAccessibility: () -> Unit,
         navigateToTroubleshooting: () -> Unit,
         navigateToConversationAwareness: () -> Unit,
@@ -333,6 +336,9 @@ fun AirPodsSettingsScreen(
                         )
                     },
                     navigateToEqualizer = navigateToEqualizer,
+                    headGesturesCapability = capabilities.contains(Capability.HEAD_GESTURES),
+                    headGesturesEnabled = state.headGesturesEnabled,
+                    navigateToHeadTracking = navigateToHeadTracking,
                     vendorIdHook = state.vendorIdHook
                 )
             }
@@ -340,7 +346,7 @@ fun AirPodsSettingsScreen(
             item(key = "spacer_accessibility") { Spacer(modifier = Modifier.height(16.dp)) }
             item(key = "accessibility") {
                 StyledListItem(
-                    name = stringResource(R.string.accessibility), onClick = navigateToAccessibility
+                    name = stringResource(R.string.more_features), onClick = navigateToAccessibility
                 )
             }
 
@@ -513,6 +519,7 @@ fun AirPodsSettingsScreenPreviewApple() {
                 navigateToLeftLongPress = {},
                 navigateToRightLongPress = {},
                 navigateToEqualizer = {},
+                navigateToHeadTracking = {},
                 navigateToAccessibility = {},
                 navigateToTroubleshooting = {},
                 navigateToConversationAwareness = {},

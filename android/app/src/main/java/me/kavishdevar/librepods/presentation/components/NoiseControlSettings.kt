@@ -25,6 +25,7 @@ import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -62,6 +63,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -203,6 +205,12 @@ fun NoiseControlSettings(
                     label = "selector"
                 )
 
+                val selectorScale by animateFloatAsState(
+                    targetValue = if (isDragging.value) 0.92f else 1f,
+                    animationSpec = tween(durationMillis = 120),
+                    label = "selectorScale"
+                )
+
                 Column(
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -324,6 +332,10 @@ fun NoiseControlSettings(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .padding(3.dp)
+                                    .graphicsLayer {
+                                        scaleX = selectorScale
+                                        scaleY = selectorScale
+                                    }
                                     .background(selectedBackground, RoundedCornerShape(26.dp))
                             )
                         }
