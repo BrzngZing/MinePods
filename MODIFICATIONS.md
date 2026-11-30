@@ -41,6 +41,18 @@ git diff upstream/main...HEAD
 - Updated the root-module `privapp-permissions` package to `com.brzngzing.librepods`.
 - Updated in-app links (`AppSettingsScreen` bug report, `ReleaseNotesScreen`) from the upstream
   repository to this fork.
+- **Removed the two overlay popups** (dynamic-island style window and the full-width bottom sheet
+  shown when the case lid opens):
+  - Deleted `presentation/overlays/IslandWindow.kt` and `presentation/overlays/PopupWindow.kt`,
+    plus their layouts (`res/layout/island_window.xml`, `res/layout/popup_window.xml`), the
+    `popup_shape` drawable and the `island.mp4` / `connected.mp4` video assets (~600 KB).
+  - `AirPodsService.kt`: dropped `showIsland()`/`showPopup()`, the `cross_device_island` broadcast
+    receiver, all call sites (lid open, ear detection, takeover, nearby-UI, disconnect-for-CD,
+    head-gesture call handling) and the `islandWindow`/`islandOpen`/`popupShown` state.
+  - Removed the "Popup animations" settings section (`show_bottom_sheet_popup`,
+    `show_island_popup` prefs and their ViewModel setters).
+  - Removed the "Display over other apps" onboarding permission card and the
+    `SYSTEM_ALERT_WINDOW` manifest permission, since no overlay windows remain.
 - No UI or notification behaviour changes yet.
 
 ## License notice
