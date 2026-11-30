@@ -18,9 +18,12 @@ import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import me.kavishdevar.librepods.bluetooth.AACPManager
 import me.kavishdevar.librepods.data.updates.updates
 import me.kavishdevar.librepods.presentation.screens.AccessibilitySettingsScreen
+import me.kavishdevar.librepods.presentation.screens.AboutAirPodsScreen
+import me.kavishdevar.librepods.presentation.screens.AboutAppScreen
 import me.kavishdevar.librepods.presentation.screens.AirPodsSettingsRoute
 import me.kavishdevar.librepods.presentation.screens.AppSettingsScreen
 import me.kavishdevar.librepods.presentation.screens.CallControlScreen
+import me.kavishdevar.librepods.presentation.screens.CallControlSettingsScreen
 import me.kavishdevar.librepods.presentation.screens.EqualizerRoute
 import me.kavishdevar.librepods.presentation.screens.HeadTrackingScreen
 import me.kavishdevar.librepods.presentation.screens.HearingAidAdjustmentsScreen
@@ -95,8 +98,7 @@ fun AppNavGraph(
                                 navigateToHeadTracking = { navigate(Screen.HeadTracking) },
                                 navigateToAccessibility = { navigate(Screen.Accessibility) },
                                 navigateToTroubleshooting = { navigate(Screen.Troubleshooting) },
-                                navigateToCallControlScreen = { navigate(Screen.CallControl(it)) },
-                                navigateToMicrophoneSettings = { navigate(Screen.MicrophoneSettings) },
+                                navigateToCallControl = { navigate(Screen.CallControlOverview) },
                             )
                         }
 
@@ -112,10 +114,11 @@ fun AppNavGraph(
                             AppSettingsScreen(
                                 viewModel = vm,
                                 airPodsViewModel = airPodsViewModel,
-                                navigateToVersion = { navigate(Screen.VersionInfo) },
+                                navigateToMicrophoneSettings = { navigate(Screen.MicrophoneSettings) },
+                                navigateToAboutAirPods = { navigate(Screen.AboutAirPods) },
+                                navigateToAboutApp = { navigate(Screen.AboutApp) },
                                 navigateToTroubleshooting = { navigate(Screen.Troubleshooting) },
-                                navigateToOpenSourceLicenses = { navigate(Screen.OpenSourceLicenses) },
-                                navigateToReleaseNotesScreen = { navigate(Screen.ReleaseNotes) }
+                                navigateToOpenSourceLicenses = { navigate(Screen.OpenSourceLicenses) }
                             )
                         }
 
@@ -202,6 +205,31 @@ fun AppNavGraph(
                             LongPress(
                                 viewModel = airPodsViewModel,
                                 name = screen.bud
+                            )
+                        }
+
+                    Screen.AboutAirPods ->
+                        NavEntry(screen) {
+                            if (!airPodsViewModel.isReady) LoadingScreen()
+                            AboutAirPodsScreen(
+                                viewModel = airPodsViewModel,
+                                navigateToVersion = { navigate(Screen.VersionInfo) }
+                            )
+                        }
+
+                    Screen.AboutApp ->
+                        NavEntry(screen) {
+                            AboutAppScreen(
+                                navigateToReleaseNotesScreen = { navigate(Screen.ReleaseNotes) }
+                            )
+                        }
+
+                    Screen.CallControlOverview ->
+                        NavEntry(screen) {
+                            if (!airPodsViewModel.isReady) LoadingScreen()
+                            CallControlSettingsScreen(
+                                viewModel = airPodsViewModel,
+                                navigateToCallControlScreen = { navigate(Screen.CallControl(it)) }
                             )
                         }
 

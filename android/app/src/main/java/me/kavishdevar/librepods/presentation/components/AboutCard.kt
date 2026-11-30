@@ -34,8 +34,7 @@ fun AboutCard(
     serialNumbers: List<String>,
     version: String?,
     navigateToVersion: () -> Unit,
-    titleRes: Int = R.string.about,
-    collapsible: Boolean = false
+    titleRes: Int? = R.string.about
 ) {
     val displaySerials = remember(serialNumbers) {
         if (serialNumbers.size >= 3) {
@@ -52,11 +51,7 @@ fun AboutCard(
     val serialNumber = remember { mutableIntStateOf(0) }
     val serialValue = displaySerials.getOrNull(serialNumber.intValue) ?: "—"
 
-    StyledList(
-        title = stringResource(titleRes),
-        collapsible = collapsible,
-        initiallyExpanded = !collapsible
-    ) {
+    StyledList(title = titleRes?.let { stringResource(it) }) {
         StyledListItem(
             name = stringResource(R.string.model_name),
             description = modelName.ifBlank { "—" }

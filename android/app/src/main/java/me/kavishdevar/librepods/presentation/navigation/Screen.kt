@@ -23,6 +23,15 @@ sealed interface Screen: NavKey {
     data object AppSettings: Screen
 
     @Serializable
+    data object AboutAirPods: Screen
+
+    @Serializable
+    data object AboutApp: Screen
+
+    @Serializable
+    data object CallControlOverview: Screen
+
+    @Serializable
     data object Troubleshooting: Screen
 
     @Serializable

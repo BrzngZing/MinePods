@@ -109,12 +109,12 @@ import me.kavishdevar.librepods.presentation.MaterialIcons
 import me.kavishdevar.librepods.presentation.components.AdaptiveAudioSlider
 import me.kavishdevar.librepods.presentation.components.AudioSettings
 import me.kavishdevar.librepods.presentation.components.BatteryView
-import me.kavishdevar.librepods.presentation.components.CallControlSettings
 import me.kavishdevar.librepods.presentation.components.ConnectionSettings
 import me.kavishdevar.librepods.presentation.components.HearingHealthSettings
 import me.kavishdevar.librepods.presentation.components.NoiseControlSettings
 import me.kavishdevar.librepods.presentation.components.PressAndHoldSettings
 import me.kavishdevar.librepods.presentation.components.StyledButton
+import me.kavishdevar.librepods.presentation.components.StyledList
 import me.kavishdevar.librepods.presentation.components.StyledListItem
 import me.kavishdevar.librepods.presentation.components.StyledToggle
 import me.kavishdevar.librepods.presentation.theme.LibrePodsTheme
@@ -138,8 +138,7 @@ fun AirPodsSettingsRoute(
     navigateToHeadTracking: () -> Unit,
     navigateToAccessibility: () -> Unit,
     navigateToTroubleshooting: () -> Unit,
-    navigateToCallControlScreen: (action: String) -> Unit,
-    navigateToMicrophoneSettings: () -> Unit
+    navigateToCallControl: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsState()
 
@@ -179,8 +178,7 @@ fun AirPodsSettingsRoute(
             navigateToHeadTracking = navigateToHeadTracking,
             navigateToAccessibility = navigateToAccessibility,
             navigateToTroubleshooting = navigateToTroubleshooting,
-            navigateToCallControlScreen = navigateToCallControlScreen,
-            navigateToMicrophoneSettings = navigateToMicrophoneSettings,
+            navigateToCallControl = navigateToCallControl,
 
             activateDemoMode = viewModel::activateDemoMode,
             reconnectFromSavedMac = viewModel::reconnectFromSavedMac
@@ -218,8 +216,7 @@ fun AirPodsSettingsScreen(
         navigateToHeadTracking: () -> Unit,
         navigateToAccessibility: () -> Unit,
         navigateToTroubleshooting: () -> Unit,
-        navigateToCallControlScreen: (action: String) -> Unit,
-        navigateToMicrophoneSettings: () -> Unit,
+        navigateToCallControl: () -> Unit,
 
         activateDemoMode: () -> Unit,
         reconnectFromSavedMac: () -> Unit,
@@ -357,19 +354,12 @@ fun AirPodsSettingsScreen(
                 Spacer(modifier = Modifier.height(16.dp))
             }
             item(key = "call_control") {
-                val bytes =
-                    state.controlStates[AACPManager.Companion.ControlCommandIdentifiers.CALL_MANAGEMENT_CONFIG]?.take(
-                        2
-                    )?.toByteArray() ?: byteArrayOf(0x00, 0x00)
-                val flipped = try {
-                    bytes[1] == 0x02.toByte()
-                } catch (_: Exception) {
-                    false
+                StyledList {
+                    StyledListItem(
+                        name = stringResource(R.string.call_controls),
+                        onClick = navigateToCallControl
+                    )
                 }
-                CallControlSettings(
-                    flipped = flipped,
-                    navigateToCallControlScreen = navigateToCallControlScreen
-                )
             }
 
 //                if (capabilities.contains(Capability.STEM_CONFIG) && !BuildConfig.PLAY_BUILD) {
@@ -445,24 +435,6 @@ fun AirPodsSettingsScreen(
                     onAutomaticEarDetectionChanged = onAutomaticEarDetectionChanged,
                     automaticConnectionEnabled = state.automaticConnectionEnabled,
                     onAutomaticConnectionChanged = onAutomaticConnectionChanged
-                )
-            }
-
-            item(key = "spacer_microphone") { Spacer(modifier = Modifier.height(16.dp)) }
-            item(key = "microphone") {
-                val id = AACPManager.Companion.ControlCommandIdentifiers.MIC_MODE
-
-                val selectedModeText = when (state.controlStates[id]?.getOrNull(0) ?: 0x00.toByte()) {
-                    0x00.toByte() -> stringResource(R.string.microphone_automatic)
-                    0x01.toByte() -> stringResource(R.string.microphone_always_right)
-                    0x02.toByte() -> stringResource(R.string.microphone_always_left)
-                    else -> stringResource(R.string.microphone_automatic)
-                }
-
-                StyledListItem(
-                    name = stringResource(R.string.microphone_mode),
-                    description = selectedModeText,
-                    onClick = navigateToMicrophoneSettings
                 )
             }
 
@@ -685,8 +657,7 @@ fun AirPodsSettingsScreenPreviewApple() {
                 navigateToHeadTracking = {},
                 navigateToAccessibility = {},
                 navigateToTroubleshooting = {},
-                navigateToCallControlScreen = {},
-                navigateToMicrophoneSettings = {},
+                navigateToCallControl = {},
 
                 activateDemoMode = {},
                 reconnectFromSavedMac = {}

@@ -81,8 +81,7 @@ import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import me.kavishdevar.librepods.BuildConfig
 import me.kavishdevar.librepods.R
-import me.kavishdevar.librepods.presentation.components.AboutCard
-import me.kavishdevar.librepods.presentation.components.AppInfoCard
+import me.kavishdevar.librepods.bluetooth.AACPManager
 import me.kavishdevar.librepods.presentation.components.DeviceInfoCard
 import me.kavishdevar.librepods.presentation.components.StyledBottomSheet
 import me.kavishdevar.librepods.presentation.components.StyledButton
@@ -102,10 +101,11 @@ import java.util.concurrent.TimeUnit
 fun AppSettingsScreen(
     viewModel: AppSettingsViewModel = viewModel(),
     airPodsViewModel: AirPodsViewModel,
-    navigateToVersion: () -> Unit,
+    navigateToMicrophoneSettings: () -> Unit,
+    navigateToAboutAirPods: () -> Unit,
+    navigateToAboutApp: () -> Unit,
     navigateToTroubleshooting: () -> Unit,
-    navigateToOpenSourceLicenses: () -> Unit,
-    navigateToReleaseNotesScreen: () -> Unit
+    navigateToOpenSourceLicenses: () -> Unit
 ) {
     val context = LocalContext.current
     val scrollState = rememberScrollState()
@@ -258,6 +258,22 @@ fun AppSettingsScreen(
                 onCheckedChange = viewModel::setUseAlternateHeadTrackingPackets,
             )
             Spacer(modifier = Modifier.height(16.dp))
+
+            val microphoneModeId = AACPManager.Companion.ControlCommandIdentifiers.MIC_MODE
+            val selectedMicrophoneModeText = when (airPodsState.controlStates[microphoneModeId]?.getOrNull(0) ?: 0x00.toByte()) {
+                0x00.toByte() -> stringResource(R.string.microphone_automatic)
+                0x01.toByte() -> stringResource(R.string.microphone_always_right)
+                0x02.toByte() -> stringResource(R.string.microphone_always_left)
+                else -> stringResource(R.string.microphone_automatic)
+            }
+            StyledList {
+                StyledListItem(
+                    name = stringResource(R.string.microphone_mode),
+                    description = selectedMicrophoneModeText,
+                    onClick = navigateToMicrophoneSettings,
+                )
+            }
+            Spacer(modifier = Modifier.height(16.dp))
         } else {
             Box(
                 modifier = Modifier
@@ -347,21 +363,19 @@ fun AppSettingsScreen(
         Spacer(modifier = Modifier.height(20.dp))
         DeviceInfoCard()
         Spacer(modifier = Modifier.height(16.dp))
-        AboutCard(
-            modelName = airPodsState.modelName,
-            actualModel = airPodsState.actualModel,
-            serialNumbers = airPodsState.serialNumbers,
-            version = airPodsState.version3,
-            navigateToVersion = navigateToVersion,
-            titleRes = R.string.about_airpods,
-            collapsible = true
-        )
+        StyledList {
+            StyledListItem(
+                name = stringResource(R.string.about_airpods),
+                onClick = navigateToAboutAirPods,
+            )
+        }
         Spacer(modifier = Modifier.height(16.dp))
-        AppInfoCard(
-            navigateToReleaseNotesScreen = navigateToReleaseNotesScreen,
-            titleRes = R.string.about_app,
-            collapsible = true
-        )
+        StyledList {
+            StyledListItem(
+                name = stringResource(R.string.about_app),
+                onClick = navigateToAboutApp,
+            )
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 

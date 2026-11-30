@@ -90,12 +90,12 @@ git diff upstream/main...HEAD
     when disconnected (English fallbacks in `values/`). Charging no longer adds a ⚡ glyph.
   - Added a `常驻通知` toggle (`persistent_notification`, default on) under 设置 → 通知. When on the
     notification stays visible while disconnected; when off it is only shown while connected.
-- **Settings layout.** Moved the AirPods "About" card off the device page into 设置:
-  - 设置 now has two collapsed-by-default sections, 关于耳机 (model, serial, firmware) and 关于应用
-    (app version, version code, flavor, build type).
-  - 通话控制 is collapsed by default as well.
-  - `StyledList` gained `collapsible` / `initiallyExpanded` parameters (animated expand/collapse with
-    a rotating chevron), used by `AboutCard`, `AppInfoCard` and `CallControlSettings`.
+- **Settings layout.** Device detail pages now follow the same 辅助功能-style row: a white row with a
+  chevron that opens a dedicated page.
+  - 关于耳机 and 关于应用 are 设置 rows that open `AboutAirPodsScreen` and `AboutAppScreen`; the
+    AirPods info (model, serial, firmware) moved there from the device page.
+  - 通话控制 is a row on the device page that opens `CallControlSettingsScreen`.
+  - 麦克风模式 moved from the device page to 设置 (its row still shows the current mode).
 - **Moved the adaptive audio slider inline.** The 自定义自适应音频 slider now appears directly under
   聆听模式 on the device page, and only while the listening mode is 自适应:
   - Removed the "自适应音频" row from the 音频 section and the separate `AdaptiveStrengthScreen`,
