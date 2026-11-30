@@ -33,7 +33,8 @@ git diff upstream/main...HEAD
   application id changed:
   - `AirPodsService.kt`: `android.resource://` authority in `resToUri()` and the
     `METADATA_COMPANION_APP` value now use the runtime package name.
-  - `PopupWindow.kt`, `IslandWindow.kt`: `android.resource://` video URIs now use the runtime package name.
+  - `PopupWindow.kt`, `IslandWindow.kt`: `android.resource://` video URIs now use the runtime package name
+    (both files are deleted later in this log).
   - `KotlinModule.kt`, `XposedRemotePrefImpl.kt`: Xposed remote-preferences group and the resource-URI
     filter now use `BuildConfig.APPLICATION_ID`.
 - Pointed the update channel at this fork instead of upstream: root `update_nonpatch.json`,
