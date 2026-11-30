@@ -20,9 +20,6 @@
 
 package me.kavishdevar.librepods
 
-// import me.kavishdevar.librepods.screens.Onboarding
-// import me.kavishdevar.librepods.utils.RadareOffsetFinder
-//import dagger.hilt.android.AndroidEntryPoint
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.ActivityManager
@@ -63,7 +60,6 @@ lateinit var serviceConnection: ServiceConnection
 lateinit var connectionStatusReceiver: BroadcastReceiver
 lateinit var testReviewReceiver: BroadcastReceiver
 
-//@AndroidEntryPoint
 @ExperimentalMaterial3Api
 class MainActivity : ComponentActivity() {
     companion object {
@@ -96,10 +92,6 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             LibrePodsTheme {
-//                For demo screenshots
-//                val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
-//                windowInsetsController.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-//                windowInsetsController.hide(WindowInsetsCompat.Type.statusBars())
 
                 Main()
             }
@@ -229,8 +221,6 @@ fun Main() {
     }
 
     NavigationRoot(
-//        showReleaseNotes = !releaseNotesShown,
-//        updatesShown = { sharedPreferences.edit { putBoolean(releaseNotesShownPrefKey, true) } },
         showOnboarding = !onboardingComplete,
         onboardingComplete = {
             sharedPreferences.edit { putBoolean("onboarding_complete", true) }

@@ -52,10 +52,10 @@ fun NavigationRoot(
         Screen.AppSettings -> stringResource(R.string.settings)
         Screen.AboutAirPods -> stringResource(R.string.about_airpods)
         Screen.AboutApp -> stringResource(R.string.about_app)
+        Screen.SupportOriginalAuthor -> stringResource(R.string.support_original_author)
         Screen.DeviceInfo -> stringResource(R.string.device_info)
         Screen.CallControlOverview -> stringResource(R.string.call_controls)
         Screen.ConversationAwareness -> stringResource(R.string.conversation_awareness)
-//        Screen.CameraControl -> stringResource(R.string.camera_control)
         Screen.Equalizer -> stringResource(R.string.equalizer)
         Screen.HeadTracking -> stringResource(R.string.head_tracking)
         Screen.HearingAid -> stringResource(R.string.hearing_aid)
@@ -75,7 +75,6 @@ fun NavigationRoot(
         Screen.ReleaseNotes -> ""
     }
 
-    // is this a bad idea? probably. I can't think of a better way without having to pass around a shouldShowBackButton to each screen to pass to each scaffold
     val actionButtons = when (currentScreen) {
         Screen.AirPodsSettings -> listOf<@Composable () -> Unit>(
                 {

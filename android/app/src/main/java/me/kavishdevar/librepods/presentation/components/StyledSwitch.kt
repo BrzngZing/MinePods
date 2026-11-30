@@ -307,11 +307,5 @@ fun StyledSwitchPreview() {
             },
             enabled = true,
         )
-//        LaunchedEffect(Unit) {
-//            delay(1000)
-//            checked.value = false
-//            delay(1000)
-//            checked.value = true
-//        }
     }
 }

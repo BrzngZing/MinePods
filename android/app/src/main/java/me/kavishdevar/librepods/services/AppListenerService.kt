@@ -87,7 +87,6 @@ class AppListenerService: AccessibilityService() {
                         Log.d(TAG, "ignoring")
                     }
                 }
-                // Log.d(TAG, "Opened: $pkg")
             }
         } catch(e: Exception) {
             Log.e(TAG, "Error in onAccessibilityEvent: ${e.message}")

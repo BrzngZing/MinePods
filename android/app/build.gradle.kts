@@ -48,7 +48,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.brzngzing.librepods"
+        applicationId = "com.brzngzing.minepods"
         targetSdk = 37
         versionCode = appVersionCode
         versionName = appVersionName
@@ -189,13 +189,13 @@ fun registerRootModuleZipTask(
     duplicatesStrategy = DuplicatesStrategy.WARN
 
     from(layout.buildDirectory.file(apkPath)) {
-        into("system/priv-app/LibrePods")
-        rename { "LibrePods.apk" }
+        into("system/priv-app/MinePods")
+        rename { "MinePods.apk" }
     }
 
     delete(layout.buildDirectory.dir("outputs/rootModuleZips"))
 
-    archiveFileName.set("LibrePods-FOSS-v$appVersionName-$appVersionCode-$buildType.zip")
+    archiveFileName.set("MinePods-FOSS-v$appVersionName-$appVersionCode-$buildType.zip")
     destinationDirectory.set(layout.buildDirectory.dir("outputs/rootModuleZips"))
 }
 
@@ -224,12 +224,12 @@ val collect = tasks.register<Copy>("collectReleaseArtifacts") {
 
     from(layout.buildDirectory.dir("outputs/apk/foss/release")) {
         include("*.apk")
-        rename(".*", "LibrePods-FOSS-v$appVersionName-$appVersionCode-release.apk")
+        rename(".*", "MinePods-FOSS-v$appVersionName-$appVersionCode-release.apk")
     }
 
     from(layout.buildDirectory.dir("outputs/apk/foss/debug")) {
         include("*.apk")
-        rename(".*", "LibrePods-FOSS-v$appVersionName-$appVersionCode-debug.apk")
+        rename(".*", "MinePods-FOSS-v$appVersionName-$appVersionCode-debug.apk")
     }
 
     from(layout.buildDirectory.dir("outputs/bundle/playRelease")) {

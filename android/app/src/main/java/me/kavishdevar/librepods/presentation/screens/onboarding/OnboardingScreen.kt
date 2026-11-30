@@ -106,7 +106,7 @@ fun OnboardingScreen(
                         .clip(RoundedCornerShape(52.dp))
                 ) {
                     Column(
-                        modifier = Modifier,
+                        modifier = Modifier.padding(top = 16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {

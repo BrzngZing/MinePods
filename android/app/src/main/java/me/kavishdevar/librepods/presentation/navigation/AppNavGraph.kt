@@ -36,6 +36,7 @@ import me.kavishdevar.librepods.presentation.screens.LongPress
 import me.kavishdevar.librepods.presentation.screens.MicrophoneSettingsRoute
 import me.kavishdevar.librepods.presentation.screens.OpenSourceLicensesScreen
 import me.kavishdevar.librepods.presentation.screens.ReleaseNotesScreen
+import me.kavishdevar.librepods.presentation.screens.SupportOriginalAuthorScreen
 import me.kavishdevar.librepods.presentation.screens.RenameScreen
 import me.kavishdevar.librepods.presentation.screens.TransparencySettingsScreen
 import me.kavishdevar.librepods.presentation.screens.TroubleshootingScreen
@@ -167,10 +168,6 @@ fun AppNavGraph(
                             HearingAidAdjustmentsScreen(airPodsViewModel)
                         }
 
-//                Screen.CameraControl ->
-//                    NavEntry(screen) {
-//                        CameraControlScreen(airPodsViewModel)
-//                    }
 
                     Screen.OpenSourceLicenses ->
                         NavEntry(screen) {
@@ -223,8 +220,14 @@ fun AppNavGraph(
                     Screen.AboutApp ->
                         NavEntry(screen) {
                             AboutAppScreen(
-                                navigateToReleaseNotesScreen = { navigate(Screen.ReleaseNotes) }
+                                navigateToReleaseNotesScreen = { navigate(Screen.ReleaseNotes) },
+                                navigateToSupportOriginalAuthor = { navigate(Screen.SupportOriginalAuthor) }
                             )
+                        }
+
+                    Screen.SupportOriginalAuthor ->
+                        NavEntry(screen) {
+                            SupportOriginalAuthorScreen()
                         }
 
                     Screen.DeviceInfo ->

@@ -29,6 +29,9 @@ sealed interface Screen: NavKey {
     data object AboutApp: Screen
 
     @Serializable
+    data object SupportOriginalAuthor: Screen
+
+    @Serializable
     data object DeviceInfo: Screen
 
     @Serializable
@@ -55,8 +58,6 @@ sealed interface Screen: NavKey {
     @Serializable
     data object HearingAidAdjustments: Screen
 
-//    @Serializable
-//    data object CameraControl: Screen
 
     @Serializable
     data object OpenSourceLicenses: Screen

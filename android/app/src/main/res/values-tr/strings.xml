@@ -5,8 +5,6 @@
     <string name="tone_volume">Ton Seviyesi</string>
     <string name="audio">Ses</string>
     <string name="adaptive_audio">Uyarlanabilir Ses</string>
-    <string name="customize_adaptive_audio">Uyarlanabilir Sesi Özelleştir</string>
-    <string name="adaptive_audio_description">Uyarlanabilir ses, ortamınıza dinamik olarak tepki verir ve dış gürültüyü engeller veya geçirir. Uyarlanabilir Sesi daha fazla veya daha az gürültü geçirecek şekilde özelleştirebilirsiniz.</string>
     <string name="buds">Kulaklıklar</string>
     <string name="case_alt">Kılıf</string>
     <string name="name">İsim</string>
@@ -167,7 +165,7 @@
     <string name="custom_camera_package">Özel Kamera uygulama kimliği</string>
     <string name="custom_camera_package_set_success">Özel kamera uygulama kimliği başarıyla ayarlandı</string>
     <string name="app_listener_service_label">Kamera dinleyicisi</string>
-    <string name="app_listener_service_description">Kamera aktif olduğunda algılamak ve AirPods\'ta kamera kontrolünü etkinleştirmek için LibrePods dinleyici servisi.</string>
+    <string name="app_listener_service_description">Kamera aktif olduğunda algılamak ve AirPods\'ta kamera kontrolünü etkinleştirmek için MinePods dinleyici servisi.</string>
     <string name="open_source_licenses">Açık Kaynak Lisansları</string>
     <string name="hearing_test">İşitme Testini Güncelle</string>
     <string name="update_hearing_test">İşitme Testi Sonucunu Güncelle</string>

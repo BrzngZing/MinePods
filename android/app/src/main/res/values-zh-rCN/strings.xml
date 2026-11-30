@@ -188,7 +188,7 @@
     <string name="custom_camera_package">自定义相机应用 ID</string>
     <string name="custom_camera_package_set_success">自定义相机应用 ID 设置成功</string>
     <string name="app_listener_service_label">相机监听器</string>
-    <string name="app_listener_service_description">LibrePods 的监听服务，用于检测相机何时处于活动状态，以激活 AirPods 上的相机控制。</string>
+    <string name="app_listener_service_description">MinePods 的监听服务，用于检测相机何时处于活动状态，以激活 AirPods 上的相机控制。</string>
     <string name="open_source_licenses">开源许可证</string>
     <string name="hearing_test">更新听力测试</string>
     <string name="update_hearing_test">更新听力测试结果</string>
@@ -226,7 +226,7 @@
     <string name="automatic_connection_description">启用并自定义自动连接到 AirPods。</string>
     <string name="customizations_description">解锁应用的个性化设置，包括小组件中的手机电量、对话感知音量，以及更多即将推出的个性化功能。</string>
     <string name="support_the_development">支持开发</string>
-    <string name="support_development_description">LibrePods 由一位开发者独立开发。升级有助于让这款应用持续维护下去。</string>
+    <string name="support_development_description">MinePods 由一位开发者独立开发。升级有助于让这款应用持续维护下去。</string>
     <string name="feature_availability_disclaimer">功能是否可用取决于你的 AirPods 型号和固件版本。</string>
     <string name="contact">联系方式</string>
     <string name="email">电子邮件</string>
@@ -261,13 +261,13 @@
     <string name="describe_your_issue">描述你遇到的问题</string>
     <string name="optimized_charging">优化充电上限</string>
     <string name="optimized_charging_description">AirPods 可学习你的每日用量，并决定何时充电至优化上限以及何时允许完全充电。此上限根据你的每日用量调整，并可在长期内延长电池寿命。\n此设置可能对不受支持的 AirPods 或固件版本较旧的 AirPods 无效。</string>
-    <string name="enable_app_in_xposed_or_update_device">请更新你的设备，或在 Xposed 中启用 LibrePods 并重新打开应用以继续。</string>
+    <string name="enable_app_in_xposed_or_update_device">请更新你的设备，或在 Xposed 中启用 MinePods 并重新打开应用以继续。</string>
     <string name="play_foss_premium_banner">您的应用已更新为 Google Play 版本，高级功能将在 %1$d 天后停用。请从您的原始安装源更新以继续使用 FOSS 版本，或等待此期限结束后直接购买升级；如果您已是支持者，请点按此处申请促销代码。</string>
     <string name="custom">自定义</string>
     <string name="recommended">推荐</string>
     <string name="appearance">外观</string>
     <string name="material3e">Material 3 Expressive</string>
-    <string name="update_m3e_description">LibrePods 现已支持基于 Material 3 Expressive 的全新外观，包括更新的字体排版和自适应配色方案。\n你可以在应用设置中切换回 Apple 外观。</string>
+    <string name="update_m3e_description">MinePods 现已支持基于 Material 3 Expressive 的全新外观，包括更新的字体排版和自适应配色方案。\n你可以在应用设置中切换回 Apple 外观。</string>
     <string name="update_equalizer_description">仅在最新的 AirPods Beta 固件上可用。安装 Beta 固件需要一台运行 OS 27 版本的 Apple 设备。</string>
     <string name="what_s_new">新功能</string>
     <string name="reconnecting">正在重新连接</string>
@@ -289,9 +289,26 @@
     <!-- 关于 -->
     <string name="about_airpods">关于耳机</string>
     <string name="about_app">关于应用</string>
+    <string name="project_info">项目信息</string>
+    <string name="original_project">原项目</string>
+    <string name="original_project_value" translatable="false">LibrePods</string>
+    <string name="original_author">原作者</string>
+    <string name="original_author_value" translatable="false">Kavish Devar</string>
+    <string name="maintainer">本分支维护者</string>
+    <string name="maintainer_value" translatable="false">BrzngZing</string>
+    <string name="based_on_version">基于版本</string>
+    <string name="based_on_version_value" translatable="false">v1.0.4 (89356c0)</string>
+    <string name="original_project_github">原项目 GitHub</string>
+    <string name="fork_github">本软件 GitHub</string>
+    <string name="support_original_author">支持原作者</string>
+    <string name="support_original_author_intro">MinePods 基于 Kavish Devar 与 LibrePods 贡献者的工作。如需支持原作者，请使用原作者提供的渠道。</string>
+    <string name="support_original_author_step_1">1. 通过 GitHub 下载原作者发布的官方应用。</string>
+    <string name="support_original_author_step_2">2. 在该应用内找到并使用原作者提供的支持入口。</string>
+    <string name="support_original_author_step_3">3. 也可以直接在 GitHub 上查找原作者的支持页面。</string>
+    <string name="support_original_author_note">本应用不提供捐赠按钮，也不会跳转到任何支付页面。</string>
 
     <string name="not_compatible_update">你的设备当前不兼容。请更新设备以继续。</string>
-    <string name="not_compatitble_description">由于 Android 的限制，使用 LibrePods 需要更新版本的 Android。
+    <string name="not_compatitble_description">由于 Android 的限制，使用 MinePods 需要更新版本的 Android。
         \n• Google Pixel 设备需要 2026 年 3 月更新或更高版本，并安装最新的 Google Play 系统更新
         \n• OnePlus 和 Oppo 设备需要 Android 16
         \n• 其他所有设备需要 Android 17（OneUI 9、MagicOS 11、Nothing OS 5.0 等）
@@ -359,34 +376,27 @@
     <!-- 隐私政策 -->
     <string name="privacy_last_updated">最后更新：2026 年 6 月 20 日</string>
     <string name="privacy_overview_title">概述</string>
-    <string name="privacy_overview_body">LibrePods 不会出于广告、分析、跟踪或用户画像目的收集、存储、出售或共享个人信息。本应用不包含分析、崩溃报告、遥测、广告 SDK 或跟踪服务。</string>
+    <string name="privacy_overview_body">MinePods 不会出于广告、分析、跟踪或用户画像目的收集、存储、出售或共享个人信息。本应用不包含分析、崩溃报告、遥测、广告 SDK 或跟踪服务。</string>
     <string name="privacy_overview_body2">除非你明确选择联系我、通过应用创建 GitHub 问题，或通过第三方平台购买或赞助，否则所有信息都保留在你的设备上。</string>
     <string name="privacy_third_party_title">第三方服务</string>
-    <string name="privacy_third_party_body">LibrePods 提供多种联系我的方式，包括电子邮件和 GitHub Issues。</string>
+    <string name="privacy_third_party_body">MinePods 提供多种联系我的方式，包括电子邮件和 GitHub Issues。</string>
     <string name="privacy_email_title">电子邮件</string>
-    <string name="privacy_email_body">如果你通过电子邮件联系我，我会收到你的电子邮件地址以及你在邮件中选择提供的任何信息。使用 LibrePods 内的联系表单时，你的邮件客户端会打开，并预填电子邮件地址、主题和你填写的正文。正文还会包含 LibrePods 版本信息和设备信息，以便排查问题。</string>
+    <string name="privacy_email_body">如果你通过电子邮件联系我，我会收到你的电子邮件地址以及你在邮件中选择提供的任何信息。使用 MinePods 内的联系表单时，你的邮件客户端会打开，并预填电子邮件地址、主题和你填写的正文。正文还会包含 MinePods 版本信息和设备信息，以便排查问题。</string>
     <string name="privacy_email_body2">你可以在发送邮件前编辑或删除其中任何信息。</string>
     <string name="privacy_github_title">GitHub Issues</string>
-    <string name="privacy_github_body">通过 LibrePods 创建 GitHub 问题时，应用会预填以下内容：</string>
-    <string name="privacy_github_bullet_version">• LibrePods 版本名称和版本代码</string>
+    <string name="privacy_github_body">通过 MinePods 创建 GitHub 问题时，应用会预填以下内容：</string>
+    <string name="privacy_github_bullet_version">• MinePods 版本名称和版本代码</string>
     <string name="privacy_github_bullet_device">• 设备制造商和型号</string>
     <string name="privacy_github_bullet_android">• Android 构建信息</string>
     <string name="privacy_github_bullet_source">• 安装来源（Google Play 或 GitHub）</string>
     <string name="privacy_github_body2">这些信息有助于诊断错误和提供支持。不会自动发送任何信息。只有当你选择创建 GitHub 问题时，这些信息才会被提交。</string>
-    <string name="privacy_payments_title">付款</string>
-    <string name="privacy_google_play_title">Google Play</string>
-    <string name="privacy_google_play_body">使用 Google Play 版本时，购买由 Google Play 处理。</string>
-    <string name="privacy_google_play_body2">LibrePods 会在设备上与 Google Play 验证购买，而不是与我控制的远程服务器验证。我不会从 Google Play 收到关于你或你的购买的任何信息。付款处理完全由 Google Play 负责，我无法访问你的任何付款信息。</string>
-    <string name="privacy_github_sponsors_title">GitHub Sponsors</string>
-    <string name="privacy_github_sponsors_body">使用 GitHub 上的 FOSS 版本时，升级按钮会链接到 GitHub Sponsors。如果你选择赞助 LibrePods，你的赞助由 GitHub 处理。</string>
-    <string name="privacy_github_sponsors_body2">当你赞助 LibrePods 时，你的用户名和国家/地区会与我共享。根据你的 GitHub Sponsors 隐私设置，我可能还会收到你的电子邮件地址。</string>
     <string name="privacy_contact_title">联系</string>
     <string name="privacy_contact_body">如果你对本隐私政策有疑问，请通过电子邮件 brzngzing@outlook.com 联系我。</string>
 
     <!-- 服务与系统界面 -->
     <string name="airpods_connection_issue">AirPods 连接问题</string>
     <string name="unable_to_connect_over_l2cap">无法通过 L2CAP 连接 AirPods</string>
-    <string name="l2cap_failure_message">你的 AirPods 已通过蓝牙连接，但 LibrePods 无法使用 L2CAP 连接到 AirPods。错误：%1$s</string>
+    <string name="l2cap_failure_message">你的 AirPods 已通过蓝牙连接，但 MinePods 无法使用 L2CAP 连接到 AirPods。错误：%1$s</string>
     <string name="socket_failure_channel_name">AirPods 连接问题</string>
     <string name="socket_failure_channel_description">有关连接 AirPods 协议时出现问题的通知</string>
     <string name="disconnect_from_settings">应用已断开连接，请在 Android 设置中断开。</string>

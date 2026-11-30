@@ -226,19 +226,6 @@ class AirPodsViewModel(
 
     private lateinit var broadcastReceiver: BroadcastReceiver
 
-//    private val _cameraAction = MutableStateFlow(
-//        sharedPreferences.getString("camera_action", null)
-//            ?.let { value -> AACPManager.Companion.StemPressType.entries.find { it.name == value } })
-//
-//    val cameraAction: StateFlow<AACPManager.Companion.StemPressType?> = _cameraAction
-//
-//    fun setCameraAction(action: AACPManager.Companion.StemPressType?) {
-//        sharedPreferences.edit {
-//            if (action == null) remove("camera_action")
-//            else putString("camera_action", action.name)
-//        }
-//        _cameraAction.value = action
-//    }
 
     fun setCustomEq(low: Int, mid: Int, high: Int) {
         require(low in 0..100)
@@ -391,7 +378,6 @@ class AirPodsViewModel(
         listeners[identifier] = listener
     }
 
-    // I'm lazy, sorry.
     fun observeAACP() {
         val identifiersList = listOf(
             ControlCommandIdentifiers.MIC_MODE,
@@ -564,7 +550,6 @@ class AirPodsViewModel(
 
     fun setATTCharacteristicValue(handle: ATTHandles, value: ByteArray) {
         when (handle) {
-            // ideally should be using a different viewmodel for ATT based things because there are a lot of values, and I am not going to add all to this state, but there's loudsoundreduction.
             ATTHandles.LOUD_SOUND_REDUCTION -> {
                 _uiState.value = _uiState.value.copy(loudSoundReductionEnabled = value[0].toInt() == 0x01)
             }
@@ -652,10 +637,6 @@ class AirPodsViewModel(
     fun activateDemoMode() {
         isDemoMode = true
         _uiState.update {demoState}
-    }
-
-    fun sendPhoneMediaEQ(eq: FloatArray, phoneByte: Byte, mediaByte: Byte) {
-        service.aacpManager.sendPhoneMediaEQ(eq, phoneByte, mediaByte)
     }
 
     fun setLongPressAction(side: String, action: StemAction) {

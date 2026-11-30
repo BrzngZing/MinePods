@@ -84,7 +84,6 @@ class AACPManager {
             }
         }
 
-        //        @Suppress("unused")
         enum class ControlCommandIdentifiers(val value: Byte) {
             MIC_MODE(0x01), BUTTON_SEND_MODE(0x05), VOICE_TRIGGER(0x12), SINGLE_CLICK_MODE(0x14), DOUBLE_CLICK_MODE(
                 0x15
@@ -525,13 +524,6 @@ class AACPManager {
                 val sender =
                     packet.sliceArray(6..11).reversedArray().joinToString(":") { "%02X".format(it) }
 
-                // if (connectedDevices.find { it.mac == sender }?.type == null && packetString.contains("btName")) {
-                //     val nameStartIndex = packetString.indexOf("btName") + 8
-                //     val nameEndIndex = if (packetString.contains("other")) (packetString.indexOf("otherDevice") - 1) else (packetString.indexOf("nearbyAudio") - 1)
-                //     val name = packet.sliceArray(nameStartIndex..nameEndIndex).decodeToString()
-                //     connectedDevices.find { it.mac == sender }?.type = name
-                //     Log.d(TAG, "Device $sender is named $name")
-                // } // doesn't work, it's different for Mac and iPad. just hardcoding for now
                 if ("iPad" in packetString) {
                     connectedDevices.find { it.mac == sender }?.type = "iPad"
                 } else if ("Mac" in packetString) {
@@ -804,7 +796,6 @@ class AACPManager {
                 Regex("([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}")
             )
         ) {
-            // throw IllegalArgumentException("MAC address must be 6 bytes")
             Log.w(
                 TAG,
                 "Invalid MAC address format, got: selfMacAddress=$selfMacAddress, targetMacAddress=$targetMacAddress"
@@ -857,7 +848,6 @@ class AACPManager {
 
     fun sendHijackRequest(selfMacAddress: String): Boolean {
         if (selfMacAddress.length != 17 || !selfMacAddress.matches(Regex("([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}"))) {
-            // throw IllegalArgumentException("MAC address must be 6 bytes")
             Log.w(TAG, "Invalid MAC address format, got: selfMacAddress=$selfMacAddress")
             return false
         }
@@ -900,7 +890,6 @@ class AACPManager {
 
     fun sendMediaInformataion(selfMacAddress: String, streamingState: Boolean = false): Boolean {
         if (selfMacAddress.length != 17 || !selfMacAddress.matches(Regex("([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}"))) {
-            // throw IllegalArgumentException("MAC address must be 6 bytes")
             Log.d(TAG, "Invalid MAC address format, got: selfMacAddress=$selfMacAddress")
             return false
         }
@@ -957,7 +946,6 @@ class AACPManager {
 
     fun sendSmartRoutingShowUI(selfMacAddress: String): Boolean {
         if (selfMacAddress.length != 17 || !selfMacAddress.matches(Regex("([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}"))) {
-            // throw IllegalArgumentException("MAC address must be 6 bytes")
             Log.w(TAG, "Invalid MAC address format, got: selfMacAddress=$selfMacAddress")
             return false
         }
@@ -1038,7 +1026,6 @@ class AACPManager {
                 Regex("([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}")
             )
         ) {
-            // throw IllegalArgumentException("MAC address must be 6 bytes")
             Log.w(
                 TAG,
                 "Invalid MAC address format, got: selfMacAddress=$selfMacAddress, targetMacAddress=$targetMacAddress"
@@ -1173,36 +1160,6 @@ class AACPManager {
             Log.e(TAG, "Error sending packet: ${e.message}")
             return false
         }
-    }
-
-    fun sendPhoneMediaEQ(eq: FloatArray, phone: Byte = 0x02.toByte(), media: Byte = 0x02.toByte()) {
-        if (eq.size != 8) throw IllegalArgumentException("EQ must be 8 floats")
-        val header = byteArrayOf(
-            0x04.toByte(),
-            0x00.toByte(),
-            0x04.toByte(),
-            0x00.toByte(),
-            0x53.toByte(),
-            0x00.toByte(),
-            0x84.toByte(),
-            0x00.toByte(),
-            0x02.toByte(),
-            0x02.toByte(),
-            phone,
-            media
-        )
-        val buffer = ByteBuffer.allocate(128).order(ByteOrder.LITTLE_ENDIAN)
-        for (block in 0..3) {
-            for (i in 0..7) {
-                buffer.putFloat(eq[i])
-            }
-        }
-        val payload = buffer.array()
-        val packet = header + payload
-        sendPacket(packet)
-        this.eqData = eq.copyOf()
-        this.eqOnPhone = phone == 0x01.toByte()
-        this.eqOnMedia = media == 0x01.toByte()
     }
 
     fun parseAudioSourceResponse(data: ByteArray): Pair<String, AudioSourceType> {

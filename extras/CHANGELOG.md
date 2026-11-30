@@ -1,2 +1,3 @@
-## LibrePods root module changelog
-_[See here](https://github.com/kavishdevar/librepods/releases)_
+## MinePods 更新日志
+
+完整版本说明见 [GitHub Releases](https://github.com/BrzngZing/librepods-mine/releases)。

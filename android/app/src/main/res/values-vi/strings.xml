@@ -5,8 +5,6 @@
     <string name="tone_volume">Âm lượng âm báo</string>
     <string name="audio">Âm thanh</string>
     <string name="adaptive_audio">Âm thanh thích ứng</string>
-    <string name="customize_adaptive_audio">Tùy chỉnh âm thanh thích ứng</string>
-    <string name="adaptive_audio_description">Âm thanh thích ứng tự động phản ứng với môi trường xung quanh và chặn hoặc cho phép tiếng ồn bên ngoài. Bạn có thể tùy chỉnh Âm thanh thích ứng để cho phép nhiều hoặc ít tiếng ồn hơn.</string>
     <string name="buds">Tai nghe</string>
     <string name="case_alt">Hộp sạc</string>
     <string name="name">Tên</string>
@@ -167,7 +165,7 @@
     <string name="custom_camera_package">ID ứng dụng máy ảnh tùy chỉnh</string>
     <string name="custom_camera_package_set_success">Đã đặt ID ứng dụng máy ảnh tùy chỉnh thành công</string>
     <string name="app_listener_service_label">Trình lắng nghe máy ảnh</string>
-    <string name="app_listener_service_description">Dịch vụ lắng nghe để LibrePods phát hiện khi máy ảnh đang hoạt động để kích hoạt điều khiển máy ảnh trên AirPods.</string>
+    <string name="app_listener_service_description">Dịch vụ lắng nghe để MinePods phát hiện khi máy ảnh đang hoạt động để kích hoạt điều khiển máy ảnh trên AirPods.</string>
     <string name="open_source_licenses">Giấy phép mã nguồn mở</string>
     <string name="hearing_test">Cập nhật bài kiểm tra thính lực</string>
     <string name="update_hearing_test">Cập nhật kết quả kiểm tra thính lực</string>

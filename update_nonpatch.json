@@ -1,6 +1,6 @@
-{
-  "version": "v0.2.6",
-  "versionCode": 46,
-  "zipUrl": "https://github.com/BrzngZing/librepods-mine/releases/download/v0.2.6/LibrePods-FOSS-v0.2.6-release.zip",
+﻿{
+  "version": "v1.1.0",
+  "versionCode": 101000302,
+  "zipUrl": "https://github.com/BrzngZing/librepods-mine/releases/download/v1.1.0/MinePods-FOSS-v1.1.0-101000302-release.zip",
   "changelog": "https://raw.githubusercontent.com/BrzngZing/librepods-mine/main/extras/CHANGELOG.md"
 }

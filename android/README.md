@@ -1,67 +1,51 @@
-## Root Requirement
+## 概述
 
-LibrePods *may* require root depending on your device/OS and what features you want access to:
+这是 MinePods 的 Android 客户端代码。MinePods 是 [LibrePods](https://github.com/librepods-org/librepods) 的分支，完整说明、许可证和改动记录见仓库根目录的 [README](../README.md) 与 [MODIFICATIONS.md](../MODIFICATIONS.md)。
 
-- Features requiring the VendorID hook ([the features marked with an asterisk here](https://github.com/kavishdevar/librepods#key-features)) will always require root regardless of your device/OS.
-- On **ColorOS/OxygenOS 16 and realme UI 7.0** and **Pixel devices on Android 16 QPR3** (with the latest Google Play system update), LibrePods does not need root for most features.
-- On other devices, LibrePods needs root because of a bug in the Android Bluetooth stack Fluoride/non-compliance of Apple with Bluetooth standards. You must have Xposed installed for the app to workaround this bug and connect to AirPods. [This issue is being tracked here](https://issuetracker.google.com/issues/371713238). **Please do not comment on the issue thread.** The issue has already been resolved and should be available in **Android 17** for all devices.
+## 系统要求
+
+- Android 13（API 33）及以上
+- 部分功能需要 Xposed/LSPosed 模块或 root 权限
+- 仅提供 `foss` 构建
+
+## 构建
+
+```bash
+./gradlew assembleFossDebug
+```
+
+发布构建：
+
+```bash
+./gradlew collectReleaseArtifacts
+```
+
+产物输出到仓库根目录的 `release/`。签名配置写在 `local.properties` 中，未配置时只生成未签名产物。
+
+## 安装
+
+从 [GitHub Releases](https://github.com/BrzngZing/librepods-mine/releases/latest) 下载 APK。需要 Xposed 或 root 模块时，也可以下载同一发布中的 zip。
+
+### 作为系统应用（root 模块）
+
+安装 root 模块可以让 MinePods 获得特权蓝牙权限，从而：
+
+- 在系统设置和小组件中显示电量
+- 在系统设置中显示 AirPods 图标（当前仍需要 Xposed）
+- 摘下耳机时把音频切换回手机扬声器
+
+root 模块是可选的，不安装也能正常使用应用本体。
 
 > [!IMPORTANT]
-> This workaround with Xposed is not guaranteed to work on all devices.
+> 安装 root 模块后，请勿再安装其他签名的版本，否则可能因签名不一致而出现问题。
 
+## 故障排查
 
-## Installation
+- 确认 LSPosed/Vector 中已勾选正确的作用域。
+- 确认没有 root 隐藏模块阻止蓝牙应用的 hook。
+- 修改作用域后重启手机。
 
-### Google Play Store
+## 说明
 
-If you are using a supported device/OS combination, you can install LibrePods from the Google Play Store. You can use the VendorID hook features with root even from the Play Store version.
-
-<a href="https://play.google.com/store/apps/details?id=me.kavishdevar.librepods"><img width="170" alt="GetItOnGooglePlay_Badge_Web_color_English" src="https://github.com/user-attachments/assets/2948308f-af92-443f-94d9-ee381c3a6ccc"/></a>
-
-### GitHub Releases
-
-If you need xposed because of the [root requirement](#root-requirement), you will have to use the apk/zip from the [GitHub releases](https://github.com/kavishdevar/librepods/releases/latest).
-
-### As a system app (root module)
-
-If you want LibrePods to have privileged Bluetooth permissions to 
-- show battery status in the system settings and widgets
-- show AirPods icon in the system settings (xposed is also currently required for this)
-- switch audio to phone speakers when you are not wearing your AirPods
-
-you can install the root module. This is optional and only provides extra features, but it is not required for the app to work.
-
-> [!IMPORTANT]
-> When using the root module, do not install the Play Store version. There might be issues because of the signature mismatch between the Play Store version and the root module.
-
-## Nightly/Development Builds
-
-Want to try the latest features before they're officially released? You can grab nightly builds from the [latest nightly release](https://github.com/kavishdevar/librepods/releases?q=nightly).
-
-> [!WARNING]
-> These builds are automatically generated from the latest code and may contain new features and bug fixes that haven't been included in a stable release yet. However, please note that they may also be less stable than official releases, so use them at your own risk.
-
-## Screenshots
-
-|                                                                                 |                                            |                                                                      |
-| ------------------------------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------- |
-| ![Settings 1](./imgs/settings-1.png)                                            | ![Settings 2](./imgs/settings-2.png)       | ![Head Tracking and Gestures](./imgs/head-tracking-and-gestures.png) |
-| ![Long Press Configuration](./imgs/long-press.png)                              | ![Customizations 1](./imgs/customizations-1.png)                                | ![accessibility](./imgs/accessibility.png) |
-| ![transparency](./imgs/transparency.png)                                        | ![hearing-aid](./imgs/hearing-aid.png)     | ![hearing-test](./imgs/hearing-test.png)   |
-| ![hearing-aid-adjustments](./imgs/hearing-aid-adjustments.png)                  | ![Battery Notification and QS Tile for NC Mode](./imgs/notification-and-qs.png) | ![Widget](./imgs/widget.png)               |
-
-
-here's a very unprofessional demo video
-
-https://github.com/user-attachments/assets/43911243-0576-4093-8c55-89c1db5ea533
-
-### Troubleshooting steps for common errors
-- Ensure the correct scope is set in LSPosed/Vector.
-- Ensure there is no root-hiding module preventing the hook from loading on the Bluetooth app.
-- Restart your phone after confirming the scope.
-
-### A few notes
-
-- Due to recent AirPods' firmware upgrades, you must enable `Off listening mode` to switch to `Off`. This is because in this mode, loud sounds are not reduced.
-
-- When renaming your AirPods through the app, you'll need to re-pair them with your phone for the name change to take effect. This is a limitation of how Bluetooth device naming works on Android.
+- 较新的 AirPods 固件需要开启“关闭”聆听模式才能切换到关闭状态。
+- 在应用内重命名 AirPods 后，需要重新配对耳机才能让新名称生效，这是 Android 蓝牙命名机制的限制。

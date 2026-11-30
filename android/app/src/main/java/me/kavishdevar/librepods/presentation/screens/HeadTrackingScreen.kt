@@ -17,7 +17,6 @@
 */
 
 
-// this is absolutely unnecessary, why did I make this. a simple toggle would've sufficed
 
 @file:OptIn(ExperimentalEncodingApi::class)
 

@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import me.kavishdevar.librepods.BuildConfig
 import me.kavishdevar.librepods.R
 
 @Composable
@@ -122,43 +121,6 @@ fun PrivacyPolicyPage(
                 text = stringResource(R.string.privacy_github_body2),
                 style = MaterialTheme.typography.bodyMedium
             )
-
-            Text(
-                text = stringResource(R.string.privacy_payments_title),
-                style = MaterialTheme.typography.titleLarge
-            )
-
-            if (BuildConfig.PLAY_BUILD) {
-                Text(
-                    text = stringResource(R.string.privacy_google_play_title),
-                    style = MaterialTheme.typography.titleMedium
-                )
-
-                Text(
-                    text = stringResource(R.string.privacy_google_play_body),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-
-                Text(
-                    text = stringResource(R.string.privacy_google_play_body2),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            } else {
-                Text(
-                    text = stringResource(R.string.privacy_github_sponsors_title),
-                    style = MaterialTheme.typography.titleMedium
-                )
-
-                Text(
-                    text = stringResource(R.string.privacy_github_sponsors_body),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-
-                Text(
-                    text = stringResource(R.string.privacy_github_sponsors_body2),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
 
             Text(
                 text = stringResource(R.string.privacy_contact_title),

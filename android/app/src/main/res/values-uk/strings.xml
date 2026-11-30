@@ -5,8 +5,6 @@
     <string name="tone_volume">Гучність Тону</string>
     <string name="audio">Аудіо</string>
     <string name="adaptive_audio">Адаптивний Звук</string>
-    <string name="customize_adaptive_audio">Налаштувати Адаптивний Звук</string>
-    <string name="adaptive_audio_description">Адаптивний звук динамічно реагує на ваше оточення та приглушує або пропускає зовнішній шум. Ви можете налаштувати Адаптивний Звук, щоб пропускати більше або менше шуму.</string>
     <string name="buds">Навушники</string>
     <string name="case_alt">Кейс</string>
     <string name="name">Назва</string>
@@ -167,7 +165,7 @@
     <string name="custom_camera_package">Власний ID програми камери</string>
     <string name="custom_camera_package_set_success">Власний ID програми камери встановлено успішно</string>
     <string name="app_listener_service_label">Слухач камери</string>
-    <string name="app_listener_service_description">Служба слухача LibrePods для виявлення, коли камера активна, щоб активувати керування камерою на AirPods.</string>
+    <string name="app_listener_service_description">Служба слухача MinePods для виявлення, коли камера активна, щоб активувати керування камерою на AirPods.</string>
     <string name="open_source_licenses">Ліцензії Відкритого Коду</string>
     <string name="hearing_test">Оновити Тест Слуху</string>
     <string name="update_hearing_test">Оновити Результат Тесту Слуху</string>

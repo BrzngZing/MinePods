@@ -20,8 +20,6 @@
 
 package me.kavishdevar.librepods.services
 
-//import me.kavishdevar.librepods.utils.CrossDevice
-//import me.kavishdevar.librepods.utils.CrossDevicePackets
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
@@ -146,7 +144,6 @@ object ServiceManager {
     }
 }
 
-// @Suppress("unused")
 class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeListener {
     var macAddress = ""
     var localMac = ""
@@ -579,11 +576,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                 "settings", MODE_PRIVATE
             )
         )
-//        Log.d(TAG, "Initializing CrossDevice")
-//        CoroutineScope(Dispatchers.IO).launch {
-//            CrossDevice.init(this@AirPodsService)
-//            Log.d(TAG, "CrossDevice initialized")
-//        }
 
         sharedPreferences = getSharedPreferences("settings", MODE_PRIVATE)
         macAddress = sharedPreferences.getString("mac_address", "") ?: ""
@@ -595,7 +587,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                     TelephonyManager.CALL_STATE_RINGING -> {
                         val leAvailableForAudio =
                             bleManager.getMostRecentStatus()?.isLeftInEar == true || bleManager.getMostRecentStatus()?.isRightInEar == true
-//                        if ((CrossDevice.isAvailable && !isConnectedLocally && earDetectionNotification.status.contains(0x00)) || leAvailableForAudio) CoroutineScope(Dispatchers.IO).launch {
                         if (leAvailableForAudio) runBlocking {
                             takeOver("call")
                         }
@@ -607,7 +598,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                     TelephonyManager.CALL_STATE_OFFHOOK -> {
                         val leAvailableForAudio =
                             bleManager.getMostRecentStatus()?.isLeftInEar == true || bleManager.getMostRecentStatus()?.isRightInEar == true
-//                        if ((CrossDevice.isAvailable && !isConnectedLocally && earDetectionNotification.status.contains(0x00)) || leAvailableForAudio) CoroutineScope(
                         if (leAvailableForAudio) CoroutineScope(
                             Dispatchers.IO
                         ).launch {
@@ -669,8 +659,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                         sharedPreferences.edit { putString("name", config.deviceName) }
                     }
 
-//                    Log.d("AirPodsCrossDevice", CrossDevice.isAvailable.toString())
-//                    if (!CrossDevice.isAvailable) {
                     Log.d(TAG, "${config.deviceName} connected")
                     CoroutineScope(Dispatchers.IO).launch {
                         val bluetoothManager = getSystemService(BluetoothManager::class.java)
@@ -678,16 +666,13 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                     }
                     Log.d(TAG, "Setting metadata")
                     setMetadatas(device!!)
-//                    isConnectedLocally = true
                     macAddress = device!!.address
                     sharedPreferences.edit {
                         putString("mac_address", macAddress)
                     }
-//                    }
 
                 } else if (intent?.action == AirPodsNotifications.AIRPODS_DISCONNECTED) {
                     device = null
-//                    isConnectedLocally = false
                     updateNotificationContent(false)
                     aacpManager.disconnected()
                     BluetoothConnectionManager.aacpSocket = null
@@ -723,7 +708,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                                 if (profile == BluetoothProfile.A2DP) {
                                     val connectedDevices = proxy.connectedDevices
                                     if (connectedDevices.isNotEmpty()) {
-//                                        if (!CrossDevice.isAvailable) {
                                         CoroutineScope(Dispatchers.IO).launch {
                                             connectToSocket(bluetoothAdapter, device)
                                         }
@@ -732,7 +716,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                                         sharedPreferences.edit {
                                             putString("mac_address", macAddress)
                                         }
-//                                        }
                                         sendBroadcast(
                                             Intent(AirPodsNotifications.AIRPODS_CONNECTED).apply {
                                                 setPackage(packageName)
@@ -749,9 +732,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             }
         }
 
-//        if (!isConnectedLocally && !CrossDevice.isAvailable) {
-//            clearPacketLogs()
-//        }
 
         CoroutineScope(Dispatchers.IO).launch {
             bleManager.startScanning()
@@ -829,8 +809,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                         .getString("name", device?.name),
                     batteryNotification.getBattery()
                 )
-//                CrossDevice.sendRemotePacket(batteryInfo)
-//                CrossDevice.batteryBytes = batteryInfo
 
                 for (battery in batteryNotification.getBattery()) {
                     Log.d(
@@ -910,9 +888,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             }
 
             override fun onOwnershipToFalseRequest(sender: String, reasonReverseTapped: Boolean) {
-                // TODO: Show a reverse button, but that's a lot of effort -- i'd have to change the UI too, which i hate doing, and handle other device's reverses too, and disconnect audio etc... so for now, just pause the audio and show the island without asking to reverse.
-                // handling reverse is a problem because we'd have to disconnect the audio, but there's no option connect audio again natively, so notification would have to be changed. I wish there was a way to just "change the audio output device".
-                // (20 minutes later) i've done it nonetheless :]
                 val senderName =
                     aacpManager.connectedDevices.find { it.mac == sender }?.type ?: getString(R.string.other_device)
                 Log.d(
@@ -936,7 +911,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             }
 
             override fun onShowNearbyUI(sender: String) {
-                // Nearby-device island popup removed in this fork.
             }
 
             override fun onDeviceInformationReceived(deviceInformation: AACPManager.Companion.AirPodsInformation) {
@@ -1043,10 +1017,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                         AACPManager.Companion.ControlCommandIdentifiers.OWNS_CONNECTION.value,
                         byteArrayOf(0x00)
                     )
-                    // this also means that the other device has start playing the audio, and if that's true, we can again start listening for audio config changes
-//                    Log.d(TAG, "Another device started playing audio, listening for audio config changes again")
-//                    MediaController.pausedForOtherDevice = false
-// future me: what the heck is this? this just means it will not be taking over again if audio source doesn't change???
                 }
             }
 
@@ -1090,11 +1060,9 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             }
 
             override fun onCustomEqReceived(customEq: CustomEq) {
-                // TODO
             }
 
             override fun onCapabilitiesReceived(capabilities: List<Capability>) {
-                // TODO
             }
 
             override fun onUnknownPacketReceived(packet: ByteArray) {
@@ -1563,15 +1531,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         }
     }
 
-
-    @OptIn(ExperimentalMaterial3Api::class)
-    fun startMainActivity() {
-        val intent = Intent(this, MainActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        startActivity(intent)
-    }
-
-    //    var isConnectedLocally = false
     var device: BluetoothDevice? = null
 
     private lateinit var earReceiver: BroadcastReceiver
@@ -2400,16 +2359,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             return
         }
 
-//        if (CrossDevice.isAvailable) {
-//            Log.d(TAG, "CrossDevice is available, continuing")
-//        }
-//        else if (bleManager.getMostRecentStatus()?.isLeftInEar == true || bleManager.getMostRecentStatus()?.isRightInEar == true) {
-//            Log.d(TAG, "At least one AirPod is in ear, continuing")
-//        }
-//        else {
-//            Log.d(TAG, "CrossDevice not available and AirPods not in ear, skipping")
-//            return
-//        }
 
         if (bleManager.getMostRecentStatus()?.isLeftInEar == false && bleManager.getMostRecentStatus()?.isRightInEar == false) {
             Log.d(TAG, "Both AirPods are out of ear, not taking over audio")
@@ -2451,10 +2400,8 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         }
 
         Log.d(TAG, "Taking over audio")
-//        CrossDevice.sendRemotePacket(CrossDevicePackets.REQUEST_DISCONNECT.packet)
         Log.d(TAG, macAddress)
 
-//        sharedPreferences.edit { putBoolean("CrossDeviceIsAvailable", false) }
         val bluetoothManager = getSystemService(BluetoothManager::class.java)
         val bluetoothAdapter = bluetoothManager.adapter
         device = bluetoothAdapter.bondedDevices.find {
@@ -2469,15 +2416,12 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                     true, config.deviceName, batteryNotification.getBattery()
                 )
                 // Set a temporary connecting state
-//                isConnectedLocally = false // Keep as false since we're not actually connecting to L2CAP
             } else {
                 connectToSocket(bluetoothAdapter, device!!)
                 connectAudio(this, device)
-//                isConnectedLocally = true
             }
         }
 
-//        CrossDevice.isAvailable = false
     }
 
     @SuppressLint("MissingPermission", "UnspecifiedRegisterReceiverFlag")
@@ -2487,7 +2431,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         if (BluetoothConnectionManager.aacpSocket != null && BluetoothConnectionManager.aacpSocket?.isConnected == true) return
         Log.d(TAG, "<LogCollector:Start> Connecting to socket")
         val uuid: ParcelUuid = ParcelUuid.fromString("74ec2172-0bad-4d01-8f77-997b2be0722a")
-//        if (!isConnectedLocally) {
         val socket = try {
             createBluetoothSocket(adapter, device, uuid, 4097)
         } catch (e: Exception) {
@@ -2558,7 +2501,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                         }
                         sendBroadcast(Intent(AirPodsNotifications.AIRPODS_L2CAP_CONNECTED))
                     } catch (e: Exception) {
-//                        sharedPreferences.edit { putBoolean("connection_successful", false) }
                         Log.d(
                             TAG, "<LogCollector:Complete:Failed> Socket not connected, ${e.message}"
                         )
@@ -2570,7 +2512,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                             showSocketConnectionFailureNotification("Couldn't connect to socket: ${e.localizedMessage}")
                         }
                         return@withTimeout
-//                            throw e // lol how did i not catch this before... gonna comment this line instead of removing to preserve history
                     }
                 }
             }
@@ -2633,7 +2574,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                                 })
                                 val bytes = buffer.copyOfRange(0, bytesRead)
                                 val formattedHex = bytes.joinToString(" ") { "%02X".format(it) }
-//                                    CrossDevice.sendReceivedPacket(bytes)
                                 updateNotificationContent(
                                     true,
                                     sharedPreferences.getString("name", device.name),
@@ -2667,7 +2607,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
                     }
                     Log.d("AirPods Service", "socket closed")
-//                        isConnectedLocally = false
                     aacpManager.disconnected()
                     updateNotificationContent(false)
                     sendBroadcast(Intent(AirPodsNotifications.AIRPODS_DISCONNECTED).apply {
@@ -2679,35 +2618,9 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             e.printStackTrace()
             Log.d(TAG, "Failed to connect to BluetoothConnectionManager.aacpSocket?: ${e.message}")
             showSocketConnectionFailureNotification("Failed to establish connection: ${e.localizedMessage}")
-//                isConnectedLocally = false
             this@AirPodsService.device = device
             updateNotificationContent(false)
         }
-//        } else {
-//            Log.d(TAG, "Already connected locally, skipping BluetoothConnectionManager.aacpSocket? connection (isConnectedLocally = $isConnectedLocally, BluetoothConnectionManager.aacpSocket?.isConnected = ${this::BluetoothConnectionManager.aacpSocket?.isInitialized && BluetoothConnectionManager.aacpSocket?.isConnected})")
-//        }
-    }
-
-    fun disconnectForCD() {
-        BluetoothConnectionManager.aacpSocket?.close()
-        MediaController.pausedWhileTakingOver = false
-        Log.d(TAG, "Disconnected from AirPods.")
-        val bluetoothAdapter = getSystemService(BluetoothManager::class.java).adapter
-        bluetoothAdapter.getProfileProxy(this, object : BluetoothProfile.ServiceListener {
-            override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
-                if (profile == BluetoothProfile.A2DP) {
-                    val connectedDevices = proxy.connectedDevices
-                    if (connectedDevices.isNotEmpty()) {
-                        MediaController.sendPause()
-                    }
-                }
-                bluetoothAdapter.closeProfileProxy(profile, proxy)
-            }
-
-            override fun onServiceDisconnected(profile: Int) {}
-        }, BluetoothProfile.A2DP)
-//        isConnectedLocally = false
-//        CrossDevice.isAvailable = true
     }
 
     fun disconnectAirPods() {
@@ -2717,7 +2630,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         } catch(e: Exception) {
             Log.e(TAG, "error closing aacp socket ${e.message}")
         }
-//        isConnectedLocally = false
         aacpManager.disconnected()
 
         BluetoothConnectionManager.aacpSocket = null
@@ -2773,25 +2685,11 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     val conversationAwarenessNotification =
         AirPodsNotifications.ConversationAwarenessNotification()
 
-    @Suppress("unused")
-    fun setEarDetection(enabled: Boolean) {
-        if (config.earDetectionEnabled != enabled) {
-            config.earDetectionEnabled = enabled
-            sharedPreferences.edit { putBoolean("automatic_ear_detection", enabled) }
-        }
-    }
-
     fun getBattery(): List<Battery> {
-//        if (!isConnectedLocally && CrossDevice.isAvailable) {
-//            batteryNotification.setBattery(CrossDevice.batteryBytes)
-//        }
         return batteryNotification.getBattery()
     }
 
     fun getANC(): Int {
-//        if (!isConnectedLocally && CrossDevice.isAvailable) {
-//            ancNotification.setStatus(CrossDevice.ancBytes)
-//        }
         return ancNotification.status
     }
 
@@ -2977,8 +2875,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         if (checkSelfPermission("android.permission.READ_PHONE_STATE") == PackageManager.PERMISSION_GRANTED) {
             telephonyManager.unregisterTelephonyCallback(phoneStateListener)
         }
-//        isConnectedLocally = false
-//        CrossDevice.isAvailable = true
         super.onDestroy()
     }
 

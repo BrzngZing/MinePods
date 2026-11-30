@@ -374,7 +374,6 @@ fun ReleaseNotesScreenPreview() {
     }
 }
 
-// ai gen'd helper
 fun createTopWavyRectPath(
     width: Float,
     height: Float,

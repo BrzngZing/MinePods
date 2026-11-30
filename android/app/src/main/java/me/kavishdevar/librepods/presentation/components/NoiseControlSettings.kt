@@ -104,7 +104,6 @@ fun NoiseControlSettings(
             val d2a = remember { mutableFloatStateOf(0f) }
             val d3a = remember { mutableFloatStateOf(0f) }
 
-            // this function exists solely for the dividers, should get rid of it
             fun onModeSelected(mode: NoiseControlMode, received: Boolean = false) {
                 val previousMode = noiseControlMode.value
 

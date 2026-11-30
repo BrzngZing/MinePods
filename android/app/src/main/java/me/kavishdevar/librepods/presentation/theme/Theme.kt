@@ -40,7 +40,9 @@ private val AppleDarkColorScheme = darkColorScheme(
     primary = Color(0xFF0091FF),
     secondaryContainer = Color(0xFF366AA8),
     onSecondaryContainer = Color(0xFF0091FF),
-    onPrimary = Color(0xFFFFFFFF)
+    onPrimary = Color(0xFFFFFFFF),
+    tertiary = Color(0xFF66BB6A),
+    onTertiary = Color(0xFF08210B)
 )
 
 private val AppleLightColorScheme = lightColorScheme(
@@ -52,7 +54,9 @@ private val AppleLightColorScheme = lightColorScheme(
     secondaryContainer = Color(0xFF6BC0FF),
     onSecondaryContainer = Color(0xFF0088FF),
     primary = Color(0xFF0088FF),
-    onPrimary = Color(0xFFFFFFFF)
+    onPrimary = Color(0xFFFFFFFF),
+    tertiary = Color(0xFF2E7D32),
+    onTertiary = Color(0xFFFFFFFF)
 )
 
 @Composable
@@ -60,7 +64,6 @@ fun LibrePodsTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    // This fork ships a single, finished look (the Apple-style theme).
     val colorScheme = if (darkTheme) AppleDarkColorScheme else AppleLightColorScheme
 
     MaterialExpressiveTheme(

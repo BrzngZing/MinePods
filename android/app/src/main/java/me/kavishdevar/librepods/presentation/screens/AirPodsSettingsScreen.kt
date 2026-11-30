@@ -20,7 +20,6 @@
 
 package me.kavishdevar.librepods.presentation.screens
 
-// import me.kavishdevar.librepods.utils.RadareOffsetFinder
 import android.annotation.SuppressLint
 import android.content.Intent
 import androidx.compose.animation.animateColorAsState
@@ -151,7 +150,6 @@ fun AirPodsSettingsRoute(
 
             setControlCommandInt = viewModel::setControlCommandInt,
             setControlCommandBoolean = viewModel::setControlCommandBoolean,
-//        setControlCommandValue = viewModel::setControlCommandValue,
             setControlCommandByte = viewModel::setControlCommandByte,
 
             setATTCharacteristicValue = viewModel::setATTCharacteristicValue,
@@ -186,7 +184,6 @@ fun AirPodsSettingsScreen(
 
         setControlCommandInt: (AACPManager.Companion.ControlCommandIdentifiers, Int) -> Unit,
         setControlCommandBoolean: (AACPManager.Companion.ControlCommandIdentifiers, Boolean) -> Unit,
-//        setControlCommandValue: (AACPManager.Companion.ControlCommandIdentifiers, ByteArray) -> Unit,
         setControlCommandByte: (AACPManager.Companion.ControlCommandIdentifiers, Byte) -> Unit,
         setATTCharacteristicValue: (ATTHandles, ByteArray) -> Unit,
 
@@ -302,18 +299,6 @@ fun AirPodsSettingsScreen(
                 }
             }
 
-//                if (capabilities.contains(Capability.STEM_CONFIG) && !BuildConfig.PLAY_BUILD) {
-//                    item(key = "spacer_camera") { Spacer(modifier = Modifier.height(16.dp)) }
-//                    item(key = "camera_control") {
-//                        StyledListItem(
-//                            to = "camera_control",
-//                            name = stringResource(R.string.camera_remote),
-//                            descriptionRes = stringResource(R.string.camera_control_description),
-//                            titleRes = stringResource(R.string.camera_control),
-//                            navController = navController
-//                        )
-//                    }
-//                }
 
             item(key = "spacer_audio") { Spacer(modifier = Modifier.height(16.dp)) }
             item(key = "audio") {
@@ -383,8 +368,6 @@ fun AirPodsSettingsScreen(
                 }
             }
 
-//                item(key = "spacer_debug") { Spacer(modifier = Modifier.height(16.dp)) }
-//                item(key = "debug") { StyledListItem("debug", "Debug", navController) }
 
             item(key = "bottom_padding") { Spacer(modifier = Modifier.height(bottomPadding)) }
         }

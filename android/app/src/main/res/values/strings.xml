@@ -1,5 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-    <string name="app_name" translatable="false">LibrePods</string>
+    <string name="app_name" translatable="false">MinePods</string>
     <string name="app_description">Liberate your AirPods from Apple\'s ecosystem.</string>
     <string name="app_widget_description">See your AirPods battery status right from your home screen!</string>
     <string name="accessibility">Accessibility</string>
@@ -187,7 +187,7 @@
     <string name="custom_camera_package">Custom Camera appid</string>
     <string name="custom_camera_package_set_success">Custom camera appid set successfully</string>
     <string name="app_listener_service_label">Camera listener</string>
-    <string name="app_listener_service_description">Listener service for LibrePods to detect when the camera is active to activate camera control on AirPods.</string>
+    <string name="app_listener_service_description">Listener service for MinePods to detect when the camera is active to activate camera control on AirPods.</string>
     <string name="open_source_licenses">Open Source Licenses</string>
     <string name="hearing_test">Update Hearing Test</string>
     <string name="update_hearing_test">Update Hearing Test Result</string>
@@ -225,7 +225,7 @@
     <string name="automatic_connection_description">Enable and customize automatic connection to AirPods.</string>
     <string name="customizations_description">Get access to app customizations, including phone battery in widget, conversation awareness volume, and many more upcoming customization features.</string>
     <string name="support_the_development">Support the development</string>
-    <string name="support_development_description">LibrePods is developed by a single developer. Upgrading helps keep the app alive.</string>
+    <string name="support_development_description">MinePods is developed by a single developer. Upgrading helps keep the app alive.</string>
     <string name="feature_availability_disclaimer">Feature availability depends on your AirPods model and firmware version.</string>
     <string name="contact">Contact</string>
     <string name="email">E-Mail</string>
@@ -261,13 +261,13 @@
     <string name="describe_your_issue">Describe your issue</string>
     <string name="optimized_charging">Optimized Charge Limit</string>
     <string name="optimized_charging_description">AirPods can learn from your daily usage and determine when to charge to an optmized limit and when to allow or full charge. This limit adapts to your daily usage and preserves your battery lifespan over time.\nThis setting may not affect unsupported AirPods, or AirPods on an older firmware version.</string>
-    <string name="enable_app_in_xposed_or_update_device">Update your device or enable LibrePods in Xposed and reopen the app to proceed.</string>
+    <string name="enable_app_in_xposed_or_update_device">Update your device or enable MinePods in Xposed and reopen the app to proceed.</string>
     <string name="play_foss_premium_banner">Your app was updated to the Google Play version; advanced features will be disabled in %1$d days. Update from your original source to stay on the FOSS version, wait for this period to end to purchase the upgrade directly, or tap here to request a promo code if you are already a supporter.</string>
     <string name="custom">Custom</string>
     <string name="recommended">Recommended</string>
     <string name="appearance">Appearance</string>
     <string name="material3e">Material 3 Expressive</string>
-    <string name="update_m3e_description">LibrePods now supports a whole new look based on Material 3 Expressive including updated typography and adaptive color schemes.\nYou can switch back to the Apple look from the app\'s settings.</string>
+    <string name="update_m3e_description">MinePods now supports a whole new look based on Material 3 Expressive including updated typography and adaptive color schemes.\nYou can switch back to the Apple look from the app\'s settings.</string>
     <string name="update_equalizer_description">Available only on the latest AirPods Beta firmware. An Apple device running OS version 27 is required to install the beta firmware.</string>
     <string name="what_s_new">What\'s New</string>
     <string name="reconnecting">Reconnecting</string>
@@ -276,7 +276,7 @@
     <string name="privacy_policy">Privacy Policy</string>
     <string name="i_agree">I agree</string>
     <string name="not_compatible_update">Your device is not currently compatible. Please update your device to continue.</string>
-    <string name="not_compatitble_description">Due to a limitation in Android, a newer version of Android is required to use LibrePods.
+    <string name="not_compatitble_description">Due to a limitation in Android, a newer version of Android is required to use MinePods.
         \n• Google Pixel devices need Android 16 March update or later with the latest Google Play system update
         \n• OnePlus and Oppo devices need Android 16
         \n• All other devices need Android 17 (OneUI 9, MagicOS 11, Nothing OS 5.0, etc.)
@@ -299,6 +299,23 @@
     <!-- About sections -->
     <string name="about_airpods">About AirPods</string>
     <string name="about_app">About app</string>
+    <string name="project_info">Project information</string>
+    <string name="original_project">Original project</string>
+    <string name="original_project_value" translatable="false">LibrePods</string>
+    <string name="original_author">Original author</string>
+    <string name="original_author_value" translatable="false">Kavish Devar</string>
+    <string name="maintainer">Fork maintainer</string>
+    <string name="maintainer_value" translatable="false">BrzngZing</string>
+    <string name="based_on_version">Based on version</string>
+    <string name="based_on_version_value" translatable="false">v1.0.4 (89356c0)</string>
+    <string name="original_project_github">Original project on GitHub</string>
+    <string name="fork_github">This app on GitHub</string>
+    <string name="support_original_author">Support the original author</string>
+    <string name="support_original_author_intro">MinePods is based on the work of Kavish Devar and the LibrePods contributors. To support the original author, please use the channels provided by the author.</string>
+    <string name="support_original_author_step_1">1. Download the official app released by the original author from GitHub.</string>
+    <string name="support_original_author_step_2">2. Use the support or sponsorship entry provided inside that app.</string>
+    <string name="support_original_author_step_3">3. You can also look up the support page on GitHub.</string>
+    <string name="support_original_author_note">This app does not provide a donation button and does not redirect to any payment page.</string>
 
     <!-- Common actions -->
     <string name="loading">Loading…</string>
@@ -359,34 +376,27 @@
     <!-- Privacy policy -->
     <string name="privacy_last_updated">Last updated: 20 June 2026</string>
     <string name="privacy_overview_title">Overview</string>
-    <string name="privacy_overview_body">LibrePods does not collect, store, sell, or share personal information for advertising, analytics, tracking, or profiling purposes. The app does not include analytics, crash reporting, telemetry, advertising SDKs, or tracking services.</string>
+    <string name="privacy_overview_body">MinePods does not collect, store, sell, or share personal information for advertising, analytics, tracking, or profiling purposes. The app does not include analytics, crash reporting, telemetry, advertising SDKs, or tracking services.</string>
     <string name="privacy_overview_body2">All information remains on your device unless you explicitly choose to contact me, create a GitHub issue from the app, or make a purchase or sponsorship through a third-party platform.</string>
     <string name="privacy_third_party_title">Third Party Services</string>
-    <string name="privacy_third_party_body">LibrePods provides several ways to contact me, including email and GitHub Issues.</string>
+    <string name="privacy_third_party_body">MinePods provides several ways to contact me, including email and GitHub Issues.</string>
     <string name="privacy_email_title">Email</string>
-    <string name="privacy_email_body">If you contact me by email, I receive your email address and any information you choose to include in your message. When using the contact form within LibrePods, your email client will open with a pre-filled email address, the subject line and body that you fill out. The body will also include LibrePods version information and device information to help with troubleshooting.</string>
+    <string name="privacy_email_body">If you contact me by email, I receive your email address and any information you choose to include in your message. When using the contact form within MinePods, your email client will open with a pre-filled email address, the subject line and body that you fill out. The body will also include MinePods version information and device information to help with troubleshooting.</string>
     <string name="privacy_email_body2">You can edit or remove any of this information before sending the email.</string>
     <string name="privacy_github_title">GitHub Issues</string>
-    <string name="privacy_github_body">When creating a GitHub issue through LibrePods, the app will pre-fill the issue form with:</string>
-    <string name="privacy_github_bullet_version">• LibrePods version name and version code</string>
+    <string name="privacy_github_body">When creating a GitHub issue through MinePods, the app will pre-fill the issue form with:</string>
+    <string name="privacy_github_bullet_version">• MinePods version name and version code</string>
     <string name="privacy_github_bullet_device">• Device manufacturer and model</string>
     <string name="privacy_github_bullet_android">• Android build information</string>
     <string name="privacy_github_bullet_source">• Installation source (Google Play or GitHub)</string>
     <string name="privacy_github_body2">This information helps diagnose bugs and provide support. No information is sent automatically. The information is only submitted if you choose to create the GitHub issue.</string>
-    <string name="privacy_payments_title">Payments</string>
-    <string name="privacy_google_play_title">Google Play</string>
-    <string name="privacy_google_play_body">When using the version available on Google Play, purchases are processed by Google Play.</string>
-    <string name="privacy_google_play_body2">LibrePods verifies the purchase with Google Play on-device, not with a remote server that I control. I do not receive any information about you or your purchase from Google Play. Payment processing is handled entirely by Google Play, and I do not have access to any of your payment information.</string>
-    <string name="privacy_github_sponsors_title">GitHub Sponsors</string>
-    <string name="privacy_github_sponsors_body">When using the FOSS version available on GitHub, the upgrade button links to GitHub Sponsors. If you choose to sponsor LibrePods, your sponsorship is processed by GitHub.</string>
-    <string name="privacy_github_sponsors_body2">Your username and country/region are shared with me when you sponsor LibrePods. Depending on your GitHub Sponsors privacy settings, I may also receive your email address.</string>
     <string name="privacy_contact_title">Contact</string>
     <string name="privacy_contact_body">If you have questions about this privacy policy, please contact me via email at brzngzing@outlook.com.</string>
 
     <!-- Services and system UI -->
     <string name="airpods_connection_issue">AirPods Connection Issue</string>
     <string name="unable_to_connect_over_l2cap">Unable to connect to AirPods over L2CAP</string>
-    <string name="l2cap_failure_message">Your AirPods are connected via Bluetooth, but LibrePods couldn\'t connect to AirPods using L2CAP. Error: %1$s</string>
+    <string name="l2cap_failure_message">Your AirPods are connected via Bluetooth, but MinePods couldn\'t connect to AirPods using L2CAP. Error: %1$s</string>
     <string name="socket_failure_channel_name">AirPods Connection Issues</string>
     <string name="socket_failure_channel_description">Notifications about problems connecting to the AirPods protocol</string>
     <string name="disconnect_from_settings">The app has disconnected. Please disconnect from Android Settings.</string>

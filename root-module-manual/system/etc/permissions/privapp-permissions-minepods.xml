@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <permissions>
-    <privapp-permissions package="com.brzngzing.librepods">
+    <privapp-permissions package="com.brzngzing.minepods">
         <permission name="android.permission.BLUETOOTH_PRIVILEGED"/>
         <permission name="android.permission.MODIFY_PHONE_STATE"/>
         <permission name="android.permission.INTERACT_ACROSS_USERS"/>

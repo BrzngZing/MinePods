@@ -27,7 +27,7 @@ git diff upstream/main...HEAD
 
 - Added this `MODIFICATIONS.md`.
 - Added a fork notice at the top of `README.md` identifying this repository as an unofficial fork.
-- **Changed `applicationId`** from `me.kavishdevar.librepods` to `com.brzngzing.librepods`
+- **Changed `applicationId`** from `me.kavishdevar.librepods` to `com.brzngzing.minepods`
   (`namespace` and Kotlin package names are unchanged, so the source tree still matches upstream).
 - Replaced hardcoded `me.kavishdevar.librepods` package strings that would break once the
   application id changed:
@@ -39,7 +39,7 @@ git diff upstream/main...HEAD
     filter now use `BuildConfig.APPLICATION_ID`.
 - Pointed the update channel at this fork instead of upstream: root `update_nonpatch.json`,
   `extras/update_nonpatch.json` and `root-module-manual/module.prop` (`author`, `updateJson`).
-- Updated the root-module `privapp-permissions` package to `com.brzngzing.librepods`.
+- Updated the root-module `privapp-permissions` package to `com.brzngzing.minepods`.
 - Updated in-app links (`AppSettingsScreen` bug report, `ReleaseNotesScreen`) from the upstream
   repository to this fork.
 - **Removed the two overlay popups** (dynamic-island style window and the full-width bottom sheet
@@ -189,6 +189,21 @@ git diff upstream/main...HEAD
   (`verticalPadding` parameter), so 通知, 小组件, 后台 and the following sections are evenly spaced.
 - **Fork contact details.** Removed the Discord entry from 联系方式 and the privacy policy's third-party
   section (all locales). The in-app contact form and privacy policy now use `brzngzing@outlook.com`.
+- **MinePods branding.** Renamed the application to MinePods in `app_name` and in every locale's
+  resource strings, the Gradle root project and the release artifact names (`MinePods-*`).
+  The `applicationId` is now `com.brzngzing.minepods`; the root-module id, name and
+  `privapp-permissions-minepods.xml` were updated to match.
+- **About app attribution.** Added a project-information card to 关于应用 showing the original
+  project, author, fork maintainer, baseline version and links to the original and fork
+  repositories. 支持原作者 is now a separate page that explains how to support the author through
+  GitHub; the app does not open any donation or payment page.
+- **Privacy policy cleanup.** Removed the payments section (Google Play billing and GitHub Sponsors)
+  and its now-unused strings.
+- **Onboarding appearance.** Defined the missing `tertiary`/`onTertiary` colours so the welcome
+  title no longer falls back to the default Material brown, and added top padding inside the
+  onboarding cards so page titles no longer touch the rounded edge.
+- **Dead code cleanup.** Deleted the unused `CameraControlScreen`, `ControlCenterButton`,
+  `RadareOffsetFinder`, the unused packet-detection helpers and the Linux client.
 
 ## License notice
 

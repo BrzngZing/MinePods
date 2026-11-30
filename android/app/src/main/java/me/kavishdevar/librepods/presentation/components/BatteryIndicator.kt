@@ -126,7 +126,6 @@ fun BatteryIndicator(
                         style = stroke
                     )
 
-                    // ---- PILL MARKER AT 80% ----
                     val angleDeg = startAngle + 360f * optimizedLimit
                     val angleRad = Math.toRadians(angleDeg.toDouble())
 

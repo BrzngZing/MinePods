@@ -1,7 +1,7 @@
-id=librepods
-name=LibrePods (BrzngZing fork)
-version=v0.2.6
-versionCode=46
+id=minepods
+name=MinePods
+version=v1.1.0
+versionCode=101000302
 author=BrzngZing
-description=Personal fork of librepods-org/librepods. Installs LibrePods as a system app for granting BLUETOOTH_PRIVILEGED and MODIFY_PHONE_STATE permission for better integraion with android.
+description=Personal fork of LibrePods. Installs MinePods as a system app to grant BLUETOOTH_PRIVILEGED and MODIFY_PHONE_STATE for better integration with Android.
 updateJson=https://raw.githubusercontent.com/BrzngZing/librepods-mine/main/extras/update_nonpatch.json
