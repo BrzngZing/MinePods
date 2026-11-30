@@ -1,3 +1,12 @@
+> [!IMPORTANT]
+> **This repository is an unofficial fork for personal modification, not the upstream project.**
+>
+> - Upstream: https://github.com/librepods-org/librepods
+> - Fork maintained by: [BrzngZing](https://github.com/BrzngZing)
+> - Baseline commit: `89356c08cea3db0b6b54792d9329d09a87cc85fa`
+> - License: [GPL-3.0](./LICENSE), unchanged. Modified files are listed in [MODIFICATIONS.md](./MODIFICATIONS.md).
+> - Bug reports about upstream code belong upstream; do not report fork-specific changes there.
+
 > [!WARNING]
 > librepods.org is not an official website of the LibrePods project. It inaccurately claims to be the official website of the project by claiming copyrights and using the LibrePods logo in the footer. And at the same time, they say that the project is not affiliated with the LibrePods project or its developers.
 > 
