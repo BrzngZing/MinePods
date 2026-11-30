@@ -572,16 +572,24 @@ fun StyledSlider(
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     if (label != null) {
-                        Text(
-                            text = label,
-                            style = TextStyle(
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = labelTextColor.copy(alpha = 0.6f),
-                                fontFamily = FontFamily(Font(R.font.sf_pro))
-                            ),
-                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp)
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = label,
+                                style = TextStyle(
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = labelTextColor.copy(alpha = 0.6f),
+                                    fontFamily = FontFamily(Font(R.font.sf_pro))
+                                ),
+                            )
+                            if (description != null) {
+                                Spacer(modifier = Modifier.width(4.dp))
+                                InfoDot(description = description)
+                            }
+                        }
                     }
 
                     Box(
@@ -593,22 +601,6 @@ fun StyledSlider(
                         contentAlignment = Alignment.Center
                     ) {
                         content()
-                    }
-
-                    if (description != null) {
-                        Text(
-                            text = description,
-                            style = TextStyle(
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Light,
-                                color = (if (isSystemInDarkTheme()) Color.White else Color.Black).copy(
-                                    alpha = 0.6f
-                                ),
-                                fontFamily = FontFamily(Font(R.font.sf_pro))
-                            ),
-                            modifier = Modifier
-                                .padding(horizontal = 18.dp, vertical = 4.dp)
-                        )
                     }
                 }
             } else {

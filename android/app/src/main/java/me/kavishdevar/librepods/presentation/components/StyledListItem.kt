@@ -280,18 +280,16 @@ private fun StyledListItemContent(
                         Spacer(modifier = Modifier.width(12.dp))
                     }
                     Column (verticalArrangement = Arrangement.Center) {
-                        Text(
-                            text = name,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        if (description != null && orientation == ListItemOrientation.Vertical) {
-                            Spacer(modifier = Modifier.height(4.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = description,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(if (isDarkTheme) 0.6f else 0.8f), // TODO: move to color scheme
+                                text = name,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
                             )
+                            if (description != null && orientation == ListItemOrientation.Vertical) {
+                                Spacer(modifier = Modifier.width(4.dp))
+                                InfoDot(description = description)
+                            }
                         }
                     }
 

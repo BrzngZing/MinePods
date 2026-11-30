@@ -126,7 +126,6 @@ fun LongPress(viewModel: AirPodsViewModel, name: String) {
                 if (state.offListeningMode) {
                     StyledListItem(
                         name = stringResource(R.string.off),
-                        description = stringResource(R.string.listening_mode_off_description),
                         selected = (currentByte and 0x01) != 0,
                         onClick = {
                             viewModel.toggleListeningMode(0x01)
@@ -147,7 +146,6 @@ fun LongPress(viewModel: AirPodsViewModel, name: String) {
 
                 StyledListItem(
                     name = stringResource(R.string.transparency),
-                    description = stringResource(R.string.listening_mode_transparency_description),
                     selected = (currentByte and 0x04) != 0,
                     onClick = {
                         viewModel.toggleListeningMode(0x04)
@@ -167,7 +165,6 @@ fun LongPress(viewModel: AirPodsViewModel, name: String) {
 
                 StyledListItem(
                     name = stringResource(R.string.adaptive),
-                    description = stringResource(R.string.listening_mode_adaptive_description),
                     selected = (currentByte and 0x08) != 0,
                     onClick = {
                         viewModel.toggleListeningMode(0x08)
@@ -187,7 +184,6 @@ fun LongPress(viewModel: AirPodsViewModel, name: String) {
 
                 StyledListItem(
                     name = stringResource(R.string.noise_cancellation),
-                    description = stringResource(R.string.listening_mode_noise_cancellation_description),
                     selected = (currentByte and 0x02) != 0,
                     onClick = {
                         viewModel.toggleListeningMode(0x02)

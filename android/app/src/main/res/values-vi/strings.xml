@@ -3,7 +3,6 @@
     <string name="app_widget_description">Xem trạng thái pin AirPods trên màn hình chính!</string>
     <string name="accessibility">Trợ năng</string>
     <string name="tone_volume">Âm lượng âm báo</string>
-    <string name="tone_volume_description">Điều chỉnh âm lượng của hiệu ứng âm thanh do AirPods phát ra.</string>
     <string name="audio">Âm thanh</string>
     <string name="adaptive_audio">Âm thanh thích ứng</string>
     <string name="customize_adaptive_audio">Tùy chỉnh âm thanh thích ứng</string>
@@ -24,9 +23,7 @@
     <string name="conversation_awareness">Phát hiện giọng nói</string>
     <string name="conversation_awareness_description">Tự động bật chế độ xuyên âm khi bạn bắt đầu nói chuyện với người khác.</string>
     <string name="personalized_volume">Âm lượng cá nhân hóa</string>
-    <string name="personalized_volume_description">Điều chỉnh âm lượng Media phù hợp với môi trường xung quanh.</string>
     <string name="noise_cancellation_single_airpod">Chống ồn với một bên tai nghe</string>
-    <string name="noise_cancellation_single_airpod_description">Cho phép AirPods bật chế độ chống ồn ngay cả khi chỉ sử dụng một bên tai nghe.</string>
     <string name="volume_control">Điều khiển âm lượng</string>
     <string name="volume_control_description">Điều chỉnh âm lượng bằng cách vuốt lên hoặc xuống trên cảm biến nằm ở thân tai nghe.</string>
     <string name="airpods_not_connected">AirPods chưa được kết nối</string>
@@ -36,7 +33,6 @@
     <string name="relative_conversation_awareness_volume">Âm lượng tương đối</string>
     <string name="relative_conversation_awareness_volume_description">Giảm xuống phần trăm của âm lượng hiện tại thay vì âm lượng tối đa.</string>
     <string name="conversation_awareness_pause_music">Tạm dừng nhạc</string>
-    <string name="conversation_awareness_pause_music_description">Khi bạn nói, nhạc sẽ bị tạm dừng.</string>
     <string name="appwidget_text">EXAMPLE</string>
     <string name="add_widget">Thêm widget</string>
     <string name="listening_mode_widget_description">Điều khiển chế độ chống ồn trực tiếp từ màn hình chính.</string>
@@ -66,18 +62,13 @@
     <string name="takeover_header">Tùy chọn tự động kết nối</string>
     <string name="takeover_airpods_state">Kết nối với AirPods khi trạng thái là:</string>
     <string name="takeover_disconnected">Đã ngắt kết nối</string>
-    <string name="takeover_disconnected_desc">AirPods không kết nối với thiết bị nào</string>
     <string name="takeover_idle">Rảnh tay</string>
     <string name="takeover_idle_desc">AirPods đã kết nối tới thiết bị nhưng không phát Media hoặc đang gọi</string>
     <string name="takeover_music">Đang phát Media</string>
-    <string name="takeover_music_desc">AirPods đang phát Media</string>
     <string name="takeover_call">Đang gọi</string>
-    <string name="takeover_call_desc">AirPods được dùng với cuộc gọi</string>
     <string name="takeover_phone_state">Kết nối với AirPods khi điện thoại:</string>
     <string name="takeover_ringing_call">Nhận cuộc gọi</string>
-    <string name="takeover_ringing_call_desc">Điện thoại bắt đầu đổ chuông</string>
     <string name="takeover_media_start">Bắt đầu phát Media</string>
-    <string name="takeover_media_start_desc">Điện thoại bắt đầu phát Media</string>
     <string name="undo">Hoàn tác</string>
     <string name="customize_transparency_mode_description">Bạn có thể tùy chỉnh chế độ xuyên âm cho AirPods để giúp bạn nghe những gì xung quanh.</string>
     <string name="loud_sound_reduction_description">Giảm âm thanh lớn có thể chủ động giảm tiếp xúc với tiếng ồn môi trường lớn khi ở chế độ xuyên âm và Thích ứng. Giảm âm thanh lớn không hoạt động ở chế độ Tắt.</string>
@@ -105,9 +96,7 @@
     <string name="transparency_mode">Chế độ Xuyên âm</string>
     <string name="customize_transparency_mode">Tùy chỉnh chế độ xuyên âm</string>
     <string name="press_speed">Tốc độ nhấn</string>
-    <string name="press_speed_description">Điều chỉnh tốc độ cần thiết để nhấn hai hoặc ba lần trên AirPods.</string>
     <string name="press_and_hold_duration">Thời gian nhấn và giữ</string>
-    <string name="press_and_hold_duration_description">Để điều chỉnh thời gian cần thiết, nhấn và giữ trên AirPods.</string>
     <string name="volume_swipe_speed">Tốc độ vuốt âm lượng</string>
     <string name="volume_swipe_speed_description">Để tránh điều chỉnh âm lượng ngoài ý muốn, hãy chọn thời gian chờ giữa các lần vuốt.</string>
     <string name="equalizer">Bộ chỉnh âm</string>
@@ -137,7 +126,6 @@
     <string name="adjust_calls">Điều chỉnh cuộc gọi</string>
     <string name="widget">Widget</string>
     <string name="show_phone_battery_in_widget">Hiển thị pin điện thoại trong widget</string>
-    <string name="show_phone_battery_in_widget_description">Hiển thị pin điện thoại trong widget cùng với pin AirPods</string>
     <string name="conversation_awareness_volume">Âm lượng nhận biết hội thoại</string>
     <string name="quick_settings_tile">Ô cài đặt nhanh</string>
     <string name="open_dialog_for_controlling">Mở hộp thoại để điều khiển</string>
@@ -204,9 +192,5 @@
     <string name="environmental_noise">Tiếng ồn môi trường</string>
     <string name="reconnect_to_last_device">Kết nối lại với thiết bị được kết nối lần cuối</string>
     <string name="disconnect">Ngắt kết nối</string>
-    <string name="listening_mode_off_description">Tắt quản lý tiếng ồn</string>
-    <string name="listening_mode_transparency_description">Cho phép âm thanh bên ngoài</string>
-    <string name="listening_mode_adaptive_description">Điều chỉnh động tiếng ồn bên ngoài</string>
-    <string name="listening_mode_noise_cancellation_description">Chặn âm thanh bên ngoài</string>
     <string name="play_foss_premium_banner">Ứng dụng của bạn đã được cập nhật lên phiên bản Google Play; các tính năng nâng cao sẽ bị tắt sau %1$d ngày. Hãy cập nhật từ nguồn ban đầu để tiếp tục dùng phiên bản FOSS, đợi hết thời gian này để mua nâng cấp trực tiếp, hoặc nhấn vào đây để yêu cầu mã khuyến mãi nếu bạn đã là người ủng hộ.</string>
 </resources>

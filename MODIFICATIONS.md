@@ -99,6 +99,17 @@ git diff upstream/main...HEAD
   - 对话感知 moved from 设置 back to the device page's 音频 card as a row (the old inline toggle)
     that opens `ConversationAwarenessScreen`. That page now holds the master 对话感知 toggle,
     暂停音乐, 相对音量 and the 对话感知音量 slider, and the 设置 section was removed.
+- **Collapsed long descriptions into info dots.** Rows no longer show a paragraph of gray helper text.
+  Instead a small gray circled `!` sits next to the label; tapping it opens the text in a rounded
+  popup:
+  - New `InfoDot` component.
+  - `StyledToggle`, vertical `StyledListItem`, `StyledList` section headers and `StyledSlider` labels
+    now render `description` through `InfoDot` instead of below the row.
+  - Horizontal `StyledListItem` descriptions are still shown as values (e.g. 麦克风模式, 头部动作).
+  - The standalone 助听器 explanation in `HearingAidScreen` moved into its section header's info dot.
+  - Obvious descriptions that only restated their label were deleted instead of hidden
+    (e.g. 个性化音量, 小组件手机电量, 按住时长, 单只耳机降噪, 各聆听模式选项). Their unused
+    string resources were removed from `values/` and `values-zh-rCN/`.
 - **Moved the adaptive audio slider inline.** The 自定义自适应音频 slider now appears directly under
   聆听模式 on the device page, and only while the listening mode is 自适应:
   - Removed the "自适应音频" row from the 音频 section and the separate `AdaptiveStrengthScreen`,

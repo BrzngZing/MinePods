@@ -182,8 +182,7 @@ fun AccessibilitySettingsScreen(viewModel: AirPodsViewModel, navigateToTranspare
         }
 
         StyledList(
-            title = stringResource(R.string.press_speed),
-            description = stringResource(R.string.press_speed_description)
+            title = stringResource(R.string.press_speed)
         ) {
             pressSpeedOptions.forEach { (value, label) ->
                 StyledListItem(
@@ -202,8 +201,7 @@ fun AccessibilitySettingsScreen(viewModel: AirPodsViewModel, navigateToTranspare
         }
 
         StyledList(
-            title = stringResource(R.string.press_and_hold_duration),
-            description = stringResource(R.string.press_and_hold_duration_description)
+            title = stringResource(R.string.press_and_hold_duration)
         ) {
             pressAndHoldDurationOptions.forEach { (value, label) ->
                 StyledListItem(
@@ -224,7 +222,6 @@ fun AccessibilitySettingsScreen(viewModel: AirPodsViewModel, navigateToTranspare
         StyledToggle(
             title = stringResource(R.string.listening_mode),
             label = stringResource(R.string.noise_cancellation_single_airpod),
-            description = stringResource(R.string.noise_cancellation_single_airpod_description),
             checked = state.controlStates[AACPManager.Companion.ControlCommandIdentifiers.ONE_BUD_ANC_MODE]?.getOrNull(
                 0
             ) == 0x01.toByte(),
@@ -273,7 +270,6 @@ fun AccessibilitySettingsScreen(viewModel: AirPodsViewModel, navigateToTranspare
 
         StyledSlider(
             label = stringResource(R.string.tone_volume),
-            description = stringResource(R.string.tone_volume_description),
             value = toneVolumeValue.floatValue,
             onValueChange = {
                 toneVolumeValue.floatValue = it

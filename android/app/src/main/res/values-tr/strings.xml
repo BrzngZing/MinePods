@@ -3,7 +3,6 @@
     <string name="app_widget_description">Ana ekranınızdan doğrudan AirPods pil durumunuzu görün!</string>
     <string name="accessibility">Erişilebilirlik</string>
     <string name="tone_volume">Ton Seviyesi</string>
-    <string name="tone_volume_description">AirPods tarafından çalınan ses efektlerinin ton seviyesini ayarlayın.</string>
     <string name="audio">Ses</string>
     <string name="adaptive_audio">Uyarlanabilir Ses</string>
     <string name="customize_adaptive_audio">Uyarlanabilir Sesi Özelleştir</string>
@@ -24,9 +23,7 @@
     <string name="conversation_awareness">Konuşma Farkındalığı</string>
     <string name="conversation_awareness_description">Başkalarıyla konuşmaya başladığınızda medya sesini düşürür ve arka plan gürültüsünü azaltır.</string>
     <string name="personalized_volume">Kişiselleştirilmiş Ses</string>
-    <string name="personalized_volume_description">Ortamınıza göre medya sesini ayarlar.</string>
     <string name="noise_cancellation_single_airpod">Tek AirPod ile Gürültü Engelleme</string>
-    <string name="noise_cancellation_single_airpod_description">Sadece bir AirPod kulağınızdayken gürültü engelleme moduna alınmasına izin verin.</string>
     <string name="volume_control">Ses Kontrolü</string>
     <string name="volume_control_description">AirPods Pro sapında bulunan sensörde yukarı veya aşağı kaydırarak sesi ayarlayın.</string>
     <string name="airpods_not_connected">AirPods bağlı değil</string>
@@ -36,7 +33,6 @@
     <string name="relative_conversation_awareness_volume">Göreceli ses</string>
     <string name="relative_conversation_awareness_volume_description">Maksimum ses yerine mevcut sesin yüzdesine göre azaltır.</string>
     <string name="conversation_awareness_pause_music">Müziği Duraklat</string>
-    <string name="conversation_awareness_pause_music_description">Konuşmaya başladığınızda müzik duraklatılacaktır.</string>
     <string name="appwidget_text">ÖRNEK</string>
     <string name="add_widget">Widget ekle</string>
     <string name="listening_mode_widget_description">Gürültü Kontrol Modunu doğrudan Ana Ekranınızdan kontrol edin.</string>
@@ -66,18 +62,13 @@
     <string name="takeover_header">Otomatik Bağlanma tercihleri</string>
     <string name="takeover_airpods_state">Durumu şu olduğunda AirPods\'unuza bağlanın:</string>
     <string name="takeover_disconnected">Bağlantı kesildi</string>
-    <string name="takeover_disconnected_desc">AirPods hiçbir cihaza bağlı değil</string>
     <string name="takeover_idle">Boşta</string>
     <string name="takeover_idle_desc">Bir cihaz AirPods\'unuza bağlı, ancak medya oynatmıyor veya aramada değil</string>
     <string name="takeover_music">Medya oynatılıyor</string>
-    <string name="takeover_music_desc">Bir cihaz AirPods\'unuzda medya oynatıyor</string>
     <string name="takeover_call">Aramada</string>
-    <string name="takeover_call_desc">Bir cihaz AirPods\'unuzla aramada</string>
     <string name="takeover_phone_state">Telefonunuz şu durumdayken AirPods\'a bağlanın:</string>
     <string name="takeover_ringing_call">Arama alınıyor</string>
-    <string name="takeover_ringing_call_desc">Telefonunuz çalmaya başlar</string>
     <string name="takeover_media_start">Medya oynatma başlıyor</string>
-    <string name="takeover_media_start_desc">Telefonunuz medya oynatmaya başlar</string>
     <string name="undo">Geri Al</string>
     <string name="customize_transparency_mode_description">AirPods Pro\'nuz için Şeffaflık modunu, etrafınızdakileri duymanıza yardımcı olacak şekilde özelleştirebilirsiniz.</string>
     <string name="loud_sound_reduction_description">Yüksek Ses Azaltma, Şeffaflık ve Uyarlanabilir moddayken yüksek çevresel gürültülere maruz kalmanızı aktif olarak azaltabilir. Kapalı modda Yüksek Ses Azaltma aktif değildir.</string>
@@ -105,9 +96,7 @@
     <string name="transparency_mode">Şeffaflık Modu</string>
     <string name="customize_transparency_mode">Şeffaflık Modunu Özelleştir</string>
     <string name="press_speed">Basma Hızı</string>
-    <string name="press_speed_description">AirPods\'unuzda iki veya üç kez basmak için gereken hızı ayarlayın.</string>
     <string name="press_and_hold_duration">Basılı Tutma Süresi</string>
-    <string name="press_and_hold_duration_description">AirPods\'unuzda basılı tutmak için gereken süreyi ayarlayın.</string>
     <string name="volume_swipe_speed">Ses Kaydırma Hızı</string>
     <string name="volume_swipe_speed_description">İstenmeyen ses ayarlamalarını önlemek için, kaydırmalar arasındaki tercih edilen bekleme süresini seçin.</string>
     <string name="equalizer">Ekolayzer</string>
@@ -137,7 +126,6 @@
     <string name="adjust_calls">Aramaları Ayarla</string>
     <string name="widget">Widget</string>
     <string name="show_phone_battery_in_widget">Widget\'ta telefon pilini göster</string>
-    <string name="show_phone_battery_in_widget_description">Widget\'ta AirPods piliyle birlikte telefonunuzun pil seviyesini göster</string>
     <string name="conversation_awareness_volume">Konuşma Farkındalığı Sesi</string>
     <string name="quick_settings_tile">Hızlı Ayarlar Döşemesi</string>
     <string name="open_dialog_for_controlling">Kontrol için iletişim kutusunu aç</string>
@@ -204,9 +192,5 @@
     <string name="environmental_noise">Çevresel Gürültü</string>
     <string name="reconnect_to_last_device">Son bağlanan cihaza yeniden bağlan</string>
     <string name="disconnect">Bağlantıyı Kes</string>
-    <string name="listening_mode_off_description">Gürültü yönetimini kapatır</string>
-    <string name="listening_mode_transparency_description">Dış sesleri içeri alır</string>
-    <string name="listening_mode_adaptive_description">Dış gürültüyü dinamik olarak ayarlar</string>
-    <string name="listening_mode_noise_cancellation_description">Dış sesleri engeller</string>
     <string name="play_foss_premium_banner">Uygulamanız Google Play sürümüne güncellendi; gelişmiş özellikler %1$d gün içinde devre dışı bırakılacaktır. FOSS sürümünde kalmak için orijinal kaynağınızdan güncelleyin, yükseltmeyi doğrudan satın almak için bu sürenin bitmesini bekleyin veya halihazırda bir destekçiyseniz promosyon kodu talep etmek için buraya dokunun.</string>
 </resources>

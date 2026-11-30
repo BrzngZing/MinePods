@@ -3,7 +3,6 @@
     <string name="app_widget_description">¡Ve el estado de batería de tus AirPods desde tu pantalla de inicio!</string>
     <string name="accessibility">Accesibilidad</string>
     <string name="tone_volume">Volumen del tono</string>
-    <string name="tone_volume_description">Ajusta el volumen de los efectos de sonido reproducidos por los AirPods.</string>
     <string name="audio">Audio</string>
     <string name="adaptive_audio">Audio Adaptativo</string>
     <string name="customize_adaptive_audio">Personalizar Audio Adaptativo</string>
@@ -24,9 +23,7 @@
     <string name="conversation_awareness">Detección de Conversación</string>
     <string name="conversation_awareness_description">Reduce el volumen y el ruido de fondo cuando comienzas a hablar.</string>
     <string name="personalized_volume">Volumen Personalizado</string>
-    <string name="personalized_volume_description">Ajusta el volumen en función del entorno.</string>
     <string name="noise_cancellation_single_airpod">Cancelación de sonido con un solo AirPod</string>
-    <string name="noise_cancellation_single_airpod_description">Permite activar la cancelación de sonido con un solo auricular puesto.</string>
     <string name="volume_control">Control de Volumen</string>
     <string name="volume_control_description">Ajusta el volumen deslizando arriba o abajo en el control táctil de los AirPods Pro.</string>
     <string name="airpods_not_connected">AirPods no conectados</string>
@@ -36,7 +33,6 @@
     <string name="relative_conversation_awareness_volume">Volumen relativo</string>
     <string name="relative_conversation_awareness_volume_description">Reduce a un porcentaje del volumen actual en vez del volumen máximo.</string>
     <string name="conversation_awareness_pause_music">Pausar música</string>
-    <string name="conversation_awareness_pause_music_description">La música se pausará cuando comiences a hablar.</string>
     <string name="appwidget_text">EJEMPLO</string>
     <string name="add_widget">Añadir widget</string>
     <string name="listening_mode_widget_description">Controla el modo de control de ruido desde tu pantalla de inicio.</string>
@@ -66,18 +62,13 @@
     <string name="takeover_header">Preferencias de Autoconexión</string>
     <string name="takeover_airpods_state">Conectar a tus AirPods cuando su estado sea:</string>
     <string name="takeover_disconnected">Desconectado</string>
-    <string name="takeover_disconnected_desc">AirPods no conectados a ningún dispositivo</string>
     <string name="takeover_idle">Inactivos</string>
     <string name="takeover_idle_desc">Un dispositivo está conectado a tus AirPods, pero no está reproduciendo audio ni llamando</string>
     <string name="takeover_music">Reproduciendo</string>
-    <string name="takeover_music_desc">Un dispositivo está reproduciendo audio en tus AirPods</string>
     <string name="takeover_call">En llamada</string>
-    <string name="takeover_call_desc">Un dispositivo está en llamada con tus AirPods</string>
     <string name="takeover_phone_state">Conectar a tus AirPods cuando el teléfono esté:</string>
     <string name="takeover_ringing_call">Llamada entrante</string>
-    <string name="takeover_ringing_call_desc">El teléfono empieza a sonar</string>
     <string name="takeover_media_start">Iniciando reproducción</string>
-    <string name="takeover_media_start_desc">El teléfono empieza a reproducir audio</string>
     <string name="undo">Deshacer</string>
     <string name="customize_transparency_mode_description">Puedes personalizar el modo Transparencia de tus AirPods Pro para oír mejor tu entorno.</string>
     <string name="loud_sound_reduction_description">Reducción de Sonidos Fuertes puede reducir activamente la exposición a entornos ruidosos en modo Transparencia y Adaptativo. Reducción de Sonidos Fuertes no está activa en modo Desactivado.</string>
@@ -105,9 +96,7 @@
     <string name="transparency_mode">Modo Transparencia</string>
     <string name="customize_transparency_mode">Personalizar Modo Transparencia</string>
     <string name="press_speed">Velocidad de pulsación</string>
-    <string name="press_speed_description">Ajusta la velocidad necesaria para pulsar dos o tres veces en tus AirPods.</string>
     <string name="press_and_hold_duration">Duración de pulsación prolongada</string>
-    <string name="press_and_hold_duration_description">Ajusta la duración requerida para pulsación prolongada en tus AirPods.</string>
     <string name="volume_swipe_speed">Velocidad de deslizamiento</string>
     <string name="volume_swipe_speed_description">Selecciona el tiempo entre deslizamientos para evitar ajustes involuntarios.</string>
     <string name="equalizer">Ecualizador (EQ)</string>
@@ -137,7 +126,6 @@
     <string name="adjust_calls">Ajustar Llamadas</string>
     <string name="widget">Widget</string>
     <string name="show_phone_battery_in_widget">Mostrar batería del teléfono en Widget</string>
-    <string name="show_phone_battery_in_widget_description">Mostrar la batería del teléfono junto a la de los AirPods en el Widget.</string>
     <string name="conversation_awareness_volume">Volumen de Detección de Conversación</string>
     <string name="quick_settings_tile">Botón de Ajustes Rápidos</string>
     <string name="open_dialog_for_controlling">Abrir diálogo de controles</string>
@@ -204,10 +192,6 @@
     <string name="environmental_noise">Ruido ambiental</string>
     <string name="reconnect_to_last_device">Reconectar al último dispositivo conectado</string>
     <string name="disconnect">Desconectar</string>
-    <string name="listening_mode_off_description">Desactiva la gestión del ruido</string>
-    <string name="listening_mode_transparency_description">Deja entrar los sonidos externos</string>
-    <string name="listening_mode_adaptive_description">Ajuste dinámico del ruido externo</string>
-    <string name="listening_mode_noise_cancellation_description">Bloquea los sonidos externos</string>
     <string name="popup_animations">Animaciones emergentes</string>
     <string name="show_bottom_sheet_popup">Ventana emergente inferior</string>
     <string name="show_bottom_sheet_popup_description">Muestra la ventana emergente estilo iOS en la parte inferior cuando los AirPods se conectan.</string>

@@ -3,7 +3,6 @@
     <string name="app_widget_description">Перегляньте статус батареї ваших AirPods прямо з головного екрана!</string>
     <string name="accessibility">Доступність</string>
     <string name="tone_volume">Гучність Тону</string>
-    <string name="tone_volume_description">Налаштуйте гучність тону звукових ефектів, які відтворюються на AirPods.</string>
     <string name="audio">Аудіо</string>
     <string name="adaptive_audio">Адаптивний Звук</string>
     <string name="customize_adaptive_audio">Налаштувати Адаптивний Звук</string>
@@ -24,9 +23,7 @@
     <string name="conversation_awareness">Виявлення Розмови</string>
     <string name="conversation_awareness_description">Знижує гучність медіа та зменшує фоновий шум, коли ви починаєте говорити.</string>
     <string name="personalized_volume">Персональна Гучність</string>
-    <string name="personalized_volume_description">Налаштовує гучність медіа відповідно до вашого оточення.</string>
     <string name="noise_cancellation_single_airpod">Шумогасіння з одним AirPod</string>
-    <string name="noise_cancellation_single_airpod_description">Дозволяє вмикати режим шумогасіння на AirPods, коли лише один AirPod знаходиться у вашому вусі.</string>
     <string name="volume_control">Налаштування Гучності</string>
     <string name="volume_control_description">Налаштуйте гучність, проводячи вгору або вниз по сенсору, розташованому на ніжці AirPods Pro.</string>
     <string name="airpods_not_connected">AirPods не підключені</string>
@@ -36,7 +33,6 @@
     <string name="relative_conversation_awareness_volume">Відносна гучність</string>
     <string name="relative_conversation_awareness_volume_description">Зменшує до відсотка від поточної гучності, а не від максимальної.</string>
     <string name="conversation_awareness_pause_music">Призупинити Музику</string>
-    <string name="conversation_awareness_pause_music_description">Коли ви почнете говорити, музику буде призупинено.</string>
     <string name="appwidget_text">ПРИКЛАД</string>
     <string name="add_widget">Додати віджет</string>
     <string name="listening_mode_widget_description">Керуйте режимом шумоконтролю прямо з головного екрана.</string>
@@ -66,18 +62,13 @@
     <string name="takeover_header">Налаштування авто-підключення</string>
     <string name="takeover_airpods_state">Підключатися до ваших AirPods, коли їхній статус:</string>
     <string name="takeover_disconnected">Відʼєднано</string>
-    <string name="takeover_disconnected_desc">AirPods не підключені до жодного пристрою</string>
     <string name="takeover_idle">Бездіяльний</string>
     <string name="takeover_idle_desc">Пристрій підключено до ваших AirPods, але не відтворює медіа і не на дзвінку</string>
     <string name="takeover_music">Відтворення медіа</string>
-    <string name="takeover_music_desc">Пристрій відтворює медіа на ваших AirPods</string>
     <string name="takeover_call">На дзвінку</string>
-    <string name="takeover_call_desc">Пристрій на дзвінку з вашими AirPods</string>
     <string name="takeover_phone_state">Підключатися до AirPods, коли ваш телефон:</string>
     <string name="takeover_ringing_call">Отримання дзвінка</string>
-    <string name="takeover_ringing_call_desc">Ваш телефон починає дзвонити</string>
     <string name="takeover_media_start">Початок відтворення медіа</string>
-    <string name="takeover_media_start_desc">Ваш телефон починає відтворювати медіа</string>
     <string name="undo">Скасувати</string>
     <string name="customize_transparency_mode_description">Ви можете налаштувати режим проникності для ваших AirPods Pro, щоб допомогти чути, що відбувається навколо.</string>
     <string name="loud_sound_reduction_description">Зменшення гучних звуків може активно зменшити вплив гучних навколишніх шумів на вас у режимах Проникності та Адаптування. Зменшення гучних звуків не активне у вимкненому режимі.</string>
@@ -105,9 +96,7 @@
     <string name="transparency_mode">Режим Проникності</string>
     <string name="customize_transparency_mode">Налаштувати режим проникності</string>
     <string name="press_speed">Швидкість натискання</string>
-    <string name="press_speed_description">Налаштуйте швидкість, необхідну для натискання два або три рази на ваших AirPods.</string>
     <string name="press_and_hold_duration">Тривалість натискання і утримування</string>
-    <string name="press_and_hold_duration_description">Налаштуйте тривалість, необхідну для натискання і утримування на ваших AirPods.</string>
     <string name="volume_swipe_speed">Швидкість проведення пальцем для гучності</string>
     <string name="volume_swipe_speed_description">Щоб запобігти ненавмисним налаштуванням гучності, виберіть бажаний час очікування між проведеннями пальцем.</string>
     <string name="equalizer">Еквалайзер</string>
@@ -137,7 +126,6 @@
     <string name="adjust_calls">Налаштувати дзвінки</string>
     <string name="widget">Віджет</string>
     <string name="show_phone_battery_in_widget">Показати заряд телефону у віджеті</string>
-    <string name="show_phone_battery_in_widget_description">Відображати рівень заряду вашого телефону у віджеті разом із зарядом AirPods</string>
     <string name="conversation_awareness_volume">Гучність Усвідомлення Розмови</string>
     <string name="quick_settings_tile">Плитка Швидких Налаштувань</string>
     <string name="open_dialog_for_controlling">Відкрити діалог для керування</string>
@@ -204,9 +192,5 @@
     <string name="environmental_noise">Навколишній Шум</string>
     <string name="reconnect_to_last_device">Перепідключитися до останнього підключеного пристрою</string>
     <string name="disconnect">Відʼєднатися</string>
-    <string name="listening_mode_off_description">Вимикає керування шумом</string>
-    <string name="listening_mode_transparency_description">Пропускає зовнішні звуки</string>
-    <string name="listening_mode_adaptive_description">Динамічно налаштовує зовнішній шум</string>
-    <string name="listening_mode_noise_cancellation_description">Блокує зовнішні звуки</string>
     <string name="play_foss_premium_banner">Ваш застосунок було оновлено до версії з Google Play; розширені функції буде вимкнено через %1$d дн. Оновіть його з початкового джерела, щоб залишитися на FOSS-версії, дочекайтеся завершення цього періоду, щоб придбати оновлення напряму, або натисніть тут, щоб запросити промокод, якщо ви вже підтримуєте проєкт.</string>
 </resources>

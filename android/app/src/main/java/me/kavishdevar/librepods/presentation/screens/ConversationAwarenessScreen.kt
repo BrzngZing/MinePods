@@ -87,7 +87,6 @@ fun ConversationAwarenessScreen(
 
             StyledToggle(
                 label = stringResource(R.string.conversation_awareness_pause_music),
-                description = stringResource(R.string.conversation_awareness_pause_music_description),
                 checked = state.conversationAwarenessPauseMusicEnabled,
                 onCheckedChange = viewModel::setConversationAwarenessPauseMusicEnabled,
             )

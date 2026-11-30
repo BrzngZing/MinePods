@@ -4,7 +4,6 @@
     <string name="app_widget_description">直接從主畫面查看 AirPods 電池狀態！</string>
     <string name="accessibility">輔助使用</string>
     <string name="tone_volume">提示音音量</string>
-    <string name="tone_volume_description">調整 AirPods 播放音效的提示音音量。</string>
     <string name="audio">音訊</string>
     <string name="adaptive_audio">自適應音訊</string>
     <string name="customize_adaptive_audio">自訂自適應音訊</string>
@@ -25,9 +24,7 @@
     <string name="conversation_awareness">對話感知</string>
     <string name="conversation_awareness_description">當你開始與他人交談時，降低媒體音量並減少背景噪音。</string>
     <string name="personalized_volume">個人化音量</string>
-    <string name="personalized_volume_description">根據你的環境調整媒體音量。</string>
     <string name="noise_cancellation_single_airpod">使用一只 AirPod 進行降噪</string>
-    <string name="noise_cancellation_single_airpod_description">允許在僅配戴一只 AirPod 時進入降噪模式。</string>
     <string name="volume_control">音量控制</string>
     <string name="volume_control_description">透過在 AirPods Pro 耳機柄上的感測器向上或向下滑動來調整音量。</string>
     <string name="airpods_not_connected">未連接 AirPods</string>
@@ -37,7 +34,6 @@
     <string name="relative_conversation_awareness_volume">相對音量</string>
     <string name="relative_conversation_awareness_volume_description">降低至當前音量的百分比，而不是最大音量。</string>
     <string name="conversation_awareness_pause_music">暫停音樂</string>
-    <string name="conversation_awareness_pause_music_description">當你開始說話時，音樂將會暫停。</string>
     <string name="appwidget_text">範例</string>
     <string name="add_widget">新增小工具</string>
     <string name="listening_mode_widget_description">直接從主畫面控制聽覺模式。</string>
@@ -67,18 +63,13 @@
     <string name="takeover_header">自動連線偏好設定</string>
     <string name="takeover_airpods_state">當 AirPods 處於以下狀態時連線：</string>
     <string name="takeover_disconnected">已中斷連線</string>
-    <string name="takeover_disconnected_desc">AirPods 未連接至任何裝置</string>
     <string name="takeover_idle">閒置</string>
     <string name="takeover_idle_desc">裝置已連接至你的 AirPods，但未播放媒體或通話中</string>
     <string name="takeover_music">正在播放媒體</string>
-    <string name="takeover_music_desc">裝置正在你的 AirPods 上播放媒體</string>
     <string name="takeover_call">通話中</string>
-    <string name="takeover_call_desc">裝置正在使用你的 AirPods 進行通話</string>
     <string name="takeover_phone_state">當你的手機處於以下狀態時連接至 AirPods：</string>
     <string name="takeover_ringing_call">接到來電</string>
-    <string name="takeover_ringing_call_desc">你的手機開始響鈴</string>
     <string name="takeover_media_start">開始播放媒體</string>
-    <string name="takeover_media_start_desc">你的手機開始播放媒體</string>
     <string name="undo">復原</string>
     <string name="customize_transparency_mode_description">你可以自訂 AirPods Pro 的通透模式，以協助你聽見周圍的聲音。</string>
     <string name="loud_sound_reduction_description">「降低高音量」可在通透模式和自適應模式下，主動減少你接觸到的環境高噪音。在「關閉」模式下，「降低高音量」不會作用。</string>
@@ -106,9 +97,7 @@
     <string name="transparency_mode">通透模式</string>
     <string name="customize_transparency_mode">自訂通透模式</string>
     <string name="press_speed">按壓速度</string>
-    <string name="press_speed_description">調整在 AirPods 上按兩下或三下所需的速度。</string>
     <string name="press_and_hold_duration">按住持續時間</string>
-    <string name="press_and_hold_duration_description">調整在 AirPods 上按住所須的時間。</string>
     <string name="volume_swipe_speed">音量滑動速度</string>
     <string name="volume_swipe_speed_description">為防止意外調整音量，請選擇滑動之間的偏好等待時間。</string>
     <string name="equalizer">等化器</string>
@@ -140,7 +129,6 @@
     <string name="adjust_calls">調整通話</string>
     <string name="widget">小工具</string>
     <string name="show_phone_battery_in_widget">在小工具中顯示手機電量</string>
-    <string name="show_phone_battery_in_widget_description">在小工具中同時顯示手機電量與 AirPods 電量</string>
     <string name="conversation_awareness_volume">對話感知音量</string>
     <string name="quick_settings_tile">快速設定方塊</string>
     <string name="open_dialog_for_controlling">開啟控制對話方塊</string>
@@ -207,10 +195,6 @@
     <string name="environmental_noise">環境噪音</string>
     <string name="reconnect_to_last_device">重新連接至上次連接的裝置</string>
     <string name="disconnect">中斷連線</string>
-    <string name="listening_mode_off_description">關閉噪音管理</string>
-    <string name="listening_mode_transparency_description">允許外部聲音</string>
-    <string name="listening_mode_adaptive_description">動態調整外部噪音</string>
-    <string name="listening_mode_noise_cancellation_description">阻隔外部聲音</string>
     <string name="unlock_advanced_features">解鎖進階功能</string>
     <string name="buy_price">購買 %s</string>
     <string name="restore_purchases">恢復購買</string>
