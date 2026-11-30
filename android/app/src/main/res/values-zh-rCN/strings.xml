@@ -364,7 +364,6 @@
     <string name="enable_hearing_aid_message">启用助听后，将停用耳机调节和自定义通透模式。</string>
 
     <!-- 引导 -->
-    <string name="welcome_to">欢迎使用</string>
     <string name="required_permissions">必需权限</string>
     <string name="optional_permissions">可选权限</string>
     <string name="bluetooth">蓝牙</string>
@@ -377,7 +376,7 @@
     <string name="privacy_last_updated">最后更新：2026 年 6 月 20 日</string>
     <string name="privacy_overview_title">概述</string>
     <string name="privacy_overview_body">MinePods 不会出于广告、分析、跟踪或用户画像目的收集、存储、出售或共享个人信息。本应用不包含分析、崩溃报告、遥测、广告 SDK 或跟踪服务。</string>
-    <string name="privacy_overview_body2">除非你明确选择联系我、通过应用创建 GitHub 问题，或通过第三方平台购买或赞助，否则所有信息都保留在你的设备上。</string>
+    <string name="privacy_overview_body2">除非你明确选择联系我，或通过应用创建 GitHub 问题，否则所有信息都保留在你的设备上。</string>
     <string name="privacy_third_party_title">第三方服务</string>
     <string name="privacy_third_party_body">MinePods 提供多种联系我的方式，包括电子邮件和 GitHub Issues。</string>
     <string name="privacy_email_title">电子邮件</string>

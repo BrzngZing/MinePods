@@ -199,9 +199,10 @@ git diff upstream/main...HEAD
   GitHub; the app does not open any donation or payment page.
 - **Privacy policy cleanup.** Removed the payments section (Google Play billing and GitHub Sponsors)
   and its now-unused strings.
-- **Onboarding appearance.** Defined the missing `tertiary`/`onTertiary` colours so the welcome
-  title no longer falls back to the default Material brown, and added top padding inside the
-  onboarding cards so page titles no longer touch the rounded edge.
+- **Onboarding rewrite.** Removed the welcome screen, so the first launch opens directly on the
+  privacy policy and then the permissions page. Replaced the carousel cards with a plain
+  full-height layout: page title, scrollable content and one primary button per page. The
+  compatibility notice only appears on unsupported devices.
 - **Dead code cleanup.** Deleted the unused `CameraControlScreen`, `ControlCenterButton`,
   `RadareOffsetFinder`, the unused packet-detection helpers and the Linux client.
 

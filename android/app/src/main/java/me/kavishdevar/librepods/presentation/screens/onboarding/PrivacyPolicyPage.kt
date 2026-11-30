@@ -1,15 +1,14 @@
 package me.kavishdevar.librepods.presentation.screens.onboarding
 
-import androidx.compose.foundation.background
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -24,125 +23,79 @@ import me.kavishdevar.librepods.R
 fun PrivacyPolicyPage(
     onForward: () -> Unit
 ) {
-    val scrollState = rememberScrollState()
-
-    Box(
-        modifier = Modifier.background(
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            shape = RoundedCornerShape(42.dp)
-        )
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 24.dp, vertical = 16.dp)
     ) {
+        Text(
+            text = stringResource(R.string.privacy_policy),
+            style = MaterialTheme.typography.headlineMedium
+        )
+        Text(
+            text = stringResource(R.string.privacy_last_updated),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
         Column(
             modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .verticalScroll(scrollState),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Spacer(modifier = Modifier.height(24.dp))
+            PolicySection(R.string.privacy_overview_title, R.string.privacy_overview_body)
+            PolicyText(R.string.privacy_overview_body2)
+
+            PolicySection(R.string.privacy_third_party_title, R.string.privacy_third_party_body)
+
+            PolicySection(R.string.privacy_email_title, R.string.privacy_email_body)
+            PolicyText(R.string.privacy_email_body2)
+
+            PolicySection(R.string.privacy_github_title, R.string.privacy_github_body)
+            PolicyText(R.string.privacy_github_bullet_version)
+            PolicyText(R.string.privacy_github_bullet_device)
+            PolicyText(R.string.privacy_github_bullet_android)
+            PolicyText(R.string.privacy_github_bullet_source)
+            PolicyText(R.string.privacy_github_body2)
+
+            PolicySection(R.string.privacy_contact_title, R.string.privacy_contact_body)
+        }
+
+        Button(
+            onClick = onForward,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp)
+        ) {
             Text(
-                text = stringResource(R.string.privacy_last_updated),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                text = stringResource(R.string.i_agree),
+                style = MaterialTheme.typography.labelLarge
             )
-
-            Text(
-                text = stringResource(R.string.privacy_overview_title),
-                style = MaterialTheme.typography.titleLarge
-            )
-
-            Text(
-                text = stringResource(R.string.privacy_overview_body),
-                style = MaterialTheme.typography.bodyMedium
-            )
-
-            Text(
-                text = stringResource(R.string.privacy_overview_body2),
-                style = MaterialTheme.typography.bodyMedium
-            )
-
-            Text(
-                text = stringResource(R.string.privacy_third_party_title),
-                style = MaterialTheme.typography.titleLarge
-            )
-
-            Text(
-                text = stringResource(R.string.privacy_third_party_body),
-                style = MaterialTheme.typography.bodyMedium
-            )
-
-            Text(
-                text = stringResource(R.string.privacy_email_title),
-                style = MaterialTheme.typography.titleMedium
-            )
-
-            Text(
-                text = stringResource(R.string.privacy_email_body),
-                style = MaterialTheme.typography.bodyMedium
-            )
-
-            Text(
-                text = stringResource(R.string.privacy_email_body2),
-                style = MaterialTheme.typography.bodyMedium
-            )
-
-            Text(
-                text = stringResource(R.string.privacy_github_title),
-                style = MaterialTheme.typography.titleMedium
-            )
-
-            Text(
-                text = stringResource(R.string.privacy_github_body),
-                style = MaterialTheme.typography.bodyMedium
-            )
-
-            Column(
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.padding(start = 8.dp)
-            ) {
-                Text(
-                    stringResource(R.string.privacy_github_bullet_version),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Text(
-                    text = stringResource(R.string.privacy_github_bullet_device),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Text(
-                    text = stringResource(R.string.privacy_github_bullet_android),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Text(
-                    text = stringResource(R.string.privacy_github_bullet_source),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-
-            Text(
-                text = stringResource(R.string.privacy_github_body2),
-                style = MaterialTheme.typography.bodyMedium
-            )
-
-            Text(
-                text = stringResource(R.string.privacy_contact_title),
-                style = MaterialTheme.typography.titleLarge
-            )
-
-            Text(
-                text = stringResource(R.string.privacy_contact_body),
-                style = MaterialTheme.typography.bodyMedium
-            )
-
-            Button(
-                onClick = onForward,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = stringResource(R.string.i_agree),
-                    style = MaterialTheme.typography.labelMediumEmphasized
-                )
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
         }
     }
+}
+
+@Composable
+private fun PolicySection(
+    @StringRes title: Int,
+    @StringRes body: Int
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = stringResource(title),
+            style = MaterialTheme.typography.titleMedium
+        )
+        PolicyText(body)
+    }
+}
+
+@Composable
+private fun PolicyText(@StringRes text: Int) {
+    Text(
+        text = stringResource(text),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }

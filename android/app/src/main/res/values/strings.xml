@@ -364,7 +364,6 @@
     <string name="enable_hearing_aid_message">Enabling Hearing Aid will disable Headphone Accommodation and Customized Transparency Mode.</string>
 
     <!-- Onboarding -->
-    <string name="welcome_to">Welcome to</string>
     <string name="required_permissions">Required Permissions</string>
     <string name="optional_permissions">Optional Permissions</string>
     <string name="bluetooth">Bluetooth</string>
@@ -377,7 +376,7 @@
     <string name="privacy_last_updated">Last updated: 20 June 2026</string>
     <string name="privacy_overview_title">Overview</string>
     <string name="privacy_overview_body">MinePods does not collect, store, sell, or share personal information for advertising, analytics, tracking, or profiling purposes. The app does not include analytics, crash reporting, telemetry, advertising SDKs, or tracking services.</string>
-    <string name="privacy_overview_body2">All information remains on your device unless you explicitly choose to contact me, create a GitHub issue from the app, or make a purchase or sponsorship through a third-party platform.</string>
+    <string name="privacy_overview_body2">All information remains on your device unless you explicitly choose to contact me or create a GitHub issue from the app.</string>
     <string name="privacy_third_party_title">Third Party Services</string>
     <string name="privacy_third_party_body">MinePods provides several ways to contact me, including email and GitHub Issues.</string>
     <string name="privacy_email_title">Email</string>
