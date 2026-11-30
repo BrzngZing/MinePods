@@ -229,7 +229,6 @@
     <string name="feature_availability_disclaimer">Feature availability depends on your AirPods model and firmware version.</string>
     <string name="contact">Contact</string>
     <string name="email">E-Mail</string>
-    <string name="discord">Discord</string>
     <string name="github_issues">GitHub Issues</string>
     <string name="version_code">Version code</string>
     <string name="flavor" translatable="false">Flavor</string>
@@ -363,13 +362,10 @@
     <string name="privacy_overview_body">LibrePods does not collect, store, sell, or share personal information for advertising, analytics, tracking, or profiling purposes. The app does not include analytics, crash reporting, telemetry, advertising SDKs, or tracking services.</string>
     <string name="privacy_overview_body2">All information remains on your device unless you explicitly choose to contact me, create a GitHub issue from the app, or make a purchase or sponsorship through a third-party platform.</string>
     <string name="privacy_third_party_title">Third Party Services</string>
-    <string name="privacy_third_party_body">LibrePods provides several ways to contact me, including email, Discord, and GitHub Issues.</string>
+    <string name="privacy_third_party_body">LibrePods provides several ways to contact me, including email and GitHub Issues.</string>
     <string name="privacy_email_title">Email</string>
     <string name="privacy_email_body">If you contact me by email, I receive your email address and any information you choose to include in your message. When using the contact form within LibrePods, your email client will open with a pre-filled email address, the subject line and body that you fill out. The body will also include LibrePods version information and device information to help with troubleshooting.</string>
     <string name="privacy_email_body2">You can edit or remove any of this information before sending the email.</string>
-    <string name="privacy_discord_title">Discord</string>
-    <string name="privacy_discord_body">The app provides a link to the LibrePods Discord server. If you choose to join the Discord server, you will be subject to Discord\'s privacy policy.</string>
-    <string name="privacy_discord_body2">I do not receive any information about you from Discord other than what is publicly visible in the Discord server, such as your username, joining date, common servers, and any messages or content you post in the server, unless you choose to share it with me in the Discord server.</string>
     <string name="privacy_github_title">GitHub Issues</string>
     <string name="privacy_github_body">When creating a GitHub issue through LibrePods, the app will pre-fill the issue form with:</string>
     <string name="privacy_github_bullet_version">• LibrePods version name and version code</string>
@@ -385,7 +381,7 @@
     <string name="privacy_github_sponsors_body">When using the FOSS version available on GitHub, the upgrade button links to GitHub Sponsors. If you choose to sponsor LibrePods, your sponsorship is processed by GitHub.</string>
     <string name="privacy_github_sponsors_body2">Your username and country/region are shared with me when you sponsor LibrePods. Depending on your GitHub Sponsors privacy settings, I may also receive your email address.</string>
     <string name="privacy_contact_title">Contact</string>
-    <string name="privacy_contact_body">If you have questions about this privacy policy, please contact me via email at privacy@kavish.xyz.</string>
+    <string name="privacy_contact_body">If you have questions about this privacy policy, please contact me via email at brzngzing@outlook.com.</string>
 
     <!-- Services and system UI -->
     <string name="airpods_connection_issue">AirPods Connection Issue</string>

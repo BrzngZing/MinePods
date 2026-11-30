@@ -209,7 +209,6 @@
     <string name="feature_availability_disclaimer">Die Verfügbarkeit von Funktionen hängt vom AirPods-Modell und der Firmware-Version ab.</string>
     <string name="contact">Kontakt</string>
     <string name="email">E-Mail</string>
-    <string name="discord">Discord</string>
     <string name="github_issues">GitHub Issues</string>
     <string name="version_code">Version-Code</string>
     <string name="flavor" translatable="false">Flavor</string>

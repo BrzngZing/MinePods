@@ -230,7 +230,6 @@
     <string name="feature_availability_disclaimer">功能是否可用取决于你的 AirPods 型号和固件版本。</string>
     <string name="contact">联系方式</string>
     <string name="email">电子邮件</string>
-    <string name="discord">Discord</string>
     <string name="github_issues">GitHub Issues</string>
     <string name="version_code">版本号</string>
     <string name="build_type">构建类型</string>
@@ -363,13 +362,10 @@
     <string name="privacy_overview_body">LibrePods 不会出于广告、分析、跟踪或用户画像目的收集、存储、出售或共享个人信息。本应用不包含分析、崩溃报告、遥测、广告 SDK 或跟踪服务。</string>
     <string name="privacy_overview_body2">除非你明确选择联系我、通过应用创建 GitHub 问题，或通过第三方平台购买或赞助，否则所有信息都保留在你的设备上。</string>
     <string name="privacy_third_party_title">第三方服务</string>
-    <string name="privacy_third_party_body">LibrePods 提供多种联系我的方式，包括电子邮件、Discord 和 GitHub Issues。</string>
+    <string name="privacy_third_party_body">LibrePods 提供多种联系我的方式，包括电子邮件和 GitHub Issues。</string>
     <string name="privacy_email_title">电子邮件</string>
     <string name="privacy_email_body">如果你通过电子邮件联系我，我会收到你的电子邮件地址以及你在邮件中选择提供的任何信息。使用 LibrePods 内的联系表单时，你的邮件客户端会打开，并预填电子邮件地址、主题和你填写的正文。正文还会包含 LibrePods 版本信息和设备信息，以便排查问题。</string>
     <string name="privacy_email_body2">你可以在发送邮件前编辑或删除其中任何信息。</string>
-    <string name="privacy_discord_title">Discord</string>
-    <string name="privacy_discord_body">本应用提供了 LibrePods Discord 服务器的链接。如果你选择加入该服务器，你将受 Discord 隐私政策的约束。</string>
-    <string name="privacy_discord_body2">除 Discord 服务器中公开可见的信息（例如你的用户名、加入日期、共同服务器以及你在服务器中发布的任何消息或内容）外，我不会从 Discord 收到关于你的任何信息，除非你选择在 Discord 服务器中与我分享。</string>
     <string name="privacy_github_title">GitHub Issues</string>
     <string name="privacy_github_body">通过 LibrePods 创建 GitHub 问题时，应用会预填以下内容：</string>
     <string name="privacy_github_bullet_version">• LibrePods 版本名称和版本代码</string>
@@ -385,7 +381,7 @@
     <string name="privacy_github_sponsors_body">使用 GitHub 上的 FOSS 版本时，升级按钮会链接到 GitHub Sponsors。如果你选择赞助 LibrePods，你的赞助由 GitHub 处理。</string>
     <string name="privacy_github_sponsors_body2">当你赞助 LibrePods 时，你的用户名和国家/地区会与我共享。根据你的 GitHub Sponsors 隐私设置，我可能还会收到你的电子邮件地址。</string>
     <string name="privacy_contact_title">联系</string>
-    <string name="privacy_contact_body">如果你对本隐私政策有疑问，请通过电子邮件 privacy@kavish.xyz 联系我。</string>
+    <string name="privacy_contact_body">如果你对本隐私政策有疑问，请通过电子邮件 brzngzing@outlook.com 联系我。</string>
 
     <!-- 服务与系统界面 -->
     <string name="airpods_connection_issue">AirPods 连接问题</string>

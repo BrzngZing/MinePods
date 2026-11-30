@@ -275,15 +275,6 @@ fun AppSettingsScreen(
             )
 
             StyledListItem(
-                name = stringResource(R.string.discord),
-                onClick = {
-                    val intent =
-                        Intent(Intent.ACTION_VIEW, "https://discord.gg/Ts4wupXcmc".toUri())
-                    context.startActivity(intent)
-                },
-            )
-
-            StyledListItem(
                 name = stringResource(R.string.github_issues),
                 onClick = {
                     val appVersion =
@@ -445,7 +436,7 @@ fun AppSettingsScreen(
                        contactBottomSheet.value = false
                        val intent = Intent(Intent.ACTION_SENDTO).apply {
                            data = "mailto:".toUri()
-                           putExtra(Intent.EXTRA_EMAIL, arrayOf("contact@kavish.xyz"))
+                           putExtra(Intent.EXTRA_EMAIL, arrayOf("brzngzing@outlook.com"))
                            putExtra(Intent.EXTRA_SUBJECT, "LibrePods: ${subjectState.text}")
                            putExtra(
                                Intent.EXTRA_TEXT,

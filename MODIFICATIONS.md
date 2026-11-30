@@ -187,6 +187,8 @@ git diff upstream/main...HEAD
 - **Consistent settings spacing.** The 设置 page now uses the same 8 dp vertical rhythm as 更多功能.
   Standalone `StyledToggle` cards in that page no longer add their own 12 dp vertical padding
   (`verticalPadding` parameter), so 通知, 小组件, 后台 and the following sections are evenly spaced.
+- **Fork contact details.** Removed the Discord entry from 联系方式 and the privacy policy's third-party
+  section (all locales). The in-app contact form and privacy policy now use `brzngzing@outlook.com`.
 
 ## License notice
 

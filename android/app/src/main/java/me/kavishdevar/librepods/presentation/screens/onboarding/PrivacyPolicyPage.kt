@@ -87,21 +87,6 @@ fun PrivacyPolicyPage(
             )
 
             Text(
-                text = stringResource(R.string.privacy_discord_title),
-                style = MaterialTheme.typography.titleMedium
-            )
-
-            Text(
-                text = stringResource(R.string.privacy_discord_body),
-                style = MaterialTheme.typography.bodyMedium
-            )
-
-            Text(
-                text = stringResource(R.string.privacy_discord_body2),
-                style = MaterialTheme.typography.bodyMedium
-            )
-
-            Text(
                 text = stringResource(R.string.privacy_github_title),
                 style = MaterialTheme.typography.titleMedium
             )
