@@ -24,6 +24,7 @@ import me.kavishdevar.librepods.presentation.screens.AirPodsSettingsRoute
 import me.kavishdevar.librepods.presentation.screens.AppSettingsScreen
 import me.kavishdevar.librepods.presentation.screens.CallControlScreen
 import me.kavishdevar.librepods.presentation.screens.CallControlSettingsScreen
+import me.kavishdevar.librepods.presentation.screens.ConversationAwarenessScreen
 import me.kavishdevar.librepods.presentation.screens.EqualizerRoute
 import me.kavishdevar.librepods.presentation.screens.HeadTrackingScreen
 import me.kavishdevar.librepods.presentation.screens.HearingAidAdjustmentsScreen
@@ -99,6 +100,7 @@ fun AppNavGraph(
                                 navigateToAccessibility = { navigate(Screen.Accessibility) },
                                 navigateToTroubleshooting = { navigate(Screen.Troubleshooting) },
                                 navigateToCallControl = { navigate(Screen.CallControlOverview) },
+                                navigateToConversationAwareness = { navigate(Screen.ConversationAwareness) },
                             )
                         }
 
@@ -231,6 +233,12 @@ fun AppNavGraph(
                                 viewModel = airPodsViewModel,
                                 navigateToCallControlScreen = { navigate(Screen.CallControl(it)) }
                             )
+                        }
+
+                    Screen.ConversationAwareness ->
+                        NavEntry(screen) {
+                            if (!airPodsViewModel.isReady) LoadingScreen()
+                            ConversationAwarenessScreen(airPodsViewModel = airPodsViewModel)
                         }
 
                     is Screen.CallControl ->

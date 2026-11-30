@@ -96,6 +96,9 @@ git diff upstream/main...HEAD
     AirPods info (model, serial, firmware) moved there from the device page.
   - 通话控制 is a row on the device page that opens `CallControlSettingsScreen`.
   - 麦克风模式 moved from the device page to 设置 (its row still shows the current mode).
+  - 对话感知 moved from 设置 back to the device page's 音频 card as a row (the old inline toggle)
+    that opens `ConversationAwarenessScreen`. That page now holds the master 对话感知 toggle,
+    暂停音乐, 相对音量 and the 对话感知音量 slider, and the 设置 section was removed.
 - **Moved the adaptive audio slider inline.** The 自定义自适应音频 slider now appears directly under
   聆听模式 on the device page, and only while the listening mode is 自适应:
   - Removed the "自适应音频" row from the 音频 section and the separate `AdaptiveStrengthScreen`,

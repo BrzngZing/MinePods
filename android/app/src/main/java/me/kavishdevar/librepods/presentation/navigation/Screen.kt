@@ -32,6 +32,9 @@ sealed interface Screen: NavKey {
     data object CallControlOverview: Screen
 
     @Serializable
+    data object ConversationAwareness: Screen
+
+    @Serializable
     data object Troubleshooting: Screen
 
     @Serializable

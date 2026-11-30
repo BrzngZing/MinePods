@@ -36,8 +36,7 @@ fun AudioSettings(
     adaptiveVolumeChecked: Boolean,
     onAdaptiveVolumeCheckedChange: (Boolean) -> Unit,
 
-    conversationAwarenessChecked: Boolean,
-    onConversationAwarenessCheckedChange: (Boolean) -> Unit,
+    navigateToConversationAwareness: () -> Unit,
 
     loudSoundReductionChecked: Boolean,
     onLoudSoundReductionCheckedChange: (Boolean) -> Unit,
@@ -58,11 +57,9 @@ fun AudioSettings(
             }
 
             if (conversationAwarenessCapability) {
-                StyledToggle(
-                    label = stringResource(R.string.conversation_awareness),
-                    description = stringResource(R.string.conversation_awareness_description),
-                    checked = conversationAwarenessChecked,
-                    onCheckedChange = onConversationAwarenessCheckedChange,
+                StyledListItem(
+                    name = stringResource(R.string.conversation_awareness),
+                    onClick = navigateToConversationAwareness,
                 )
             }
 

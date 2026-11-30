@@ -54,6 +54,7 @@ fun NavigationRoot(
         Screen.AboutAirPods -> stringResource(R.string.about_airpods)
         Screen.AboutApp -> stringResource(R.string.about_app)
         Screen.CallControlOverview -> stringResource(R.string.call_controls)
+        Screen.ConversationAwareness -> stringResource(R.string.conversation_awareness)
 //        Screen.CameraControl -> stringResource(R.string.camera_control)
         Screen.Equalizer -> stringResource(R.string.equalizer)
         Screen.HeadTracking -> stringResource(R.string.head_tracking)

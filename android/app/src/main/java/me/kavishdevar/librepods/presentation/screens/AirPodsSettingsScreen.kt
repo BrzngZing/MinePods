@@ -138,7 +138,8 @@ fun AirPodsSettingsRoute(
     navigateToHeadTracking: () -> Unit,
     navigateToAccessibility: () -> Unit,
     navigateToTroubleshooting: () -> Unit,
-    navigateToCallControl: () -> Unit
+    navigateToCallControl: () -> Unit,
+    navigateToConversationAwareness: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsState()
 
@@ -179,6 +180,7 @@ fun AirPodsSettingsRoute(
             navigateToAccessibility = navigateToAccessibility,
             navigateToTroubleshooting = navigateToTroubleshooting,
             navigateToCallControl = navigateToCallControl,
+            navigateToConversationAwareness = navigateToConversationAwareness,
 
             activateDemoMode = viewModel::activateDemoMode,
             reconnectFromSavedMac = viewModel::reconnectFromSavedMac
@@ -217,6 +219,7 @@ fun AirPodsSettingsScreen(
         navigateToAccessibility: () -> Unit,
         navigateToTroubleshooting: () -> Unit,
         navigateToCallControl: () -> Unit,
+        navigateToConversationAwareness: () -> Unit,
 
         activateDemoMode: () -> Unit,
         reconnectFromSavedMac: () -> Unit,
@@ -391,10 +394,6 @@ fun AirPodsSettingsScreen(
                     state.controlStates[AACPManager.Companion.ControlCommandIdentifiers.ADAPTIVE_VOLUME_CONFIG]?.getOrNull(
                         0
                     ) == 0x01.toByte()
-                val conversationAwarenessChecked =
-                    state.controlStates[AACPManager.Companion.ControlCommandIdentifiers.CONVERSATION_DETECT_CONFIG]?.getOrNull(
-                        0
-                    ) == 0x01.toByte()
 
                 AudioSettings(
                     adaptiveVolumeCapability = adaptiveVolumeCapability,
@@ -409,13 +408,7 @@ fun AirPodsSettingsScreen(
                             checked
                         )
                     },
-                    conversationAwarenessChecked = conversationAwarenessChecked,
-                    onConversationAwarenessCheckedChange = { checked ->
-                        setControlCommandBoolean(
-                            AACPManager.Companion.ControlCommandIdentifiers.CONVERSATION_DETECT_CONFIG,
-                            checked
-                        )
-                    },
+                    navigateToConversationAwareness = navigateToConversationAwareness,
                     loudSoundReductionChecked = state.loudSoundReductionEnabled,
                     onLoudSoundReductionCheckedChange = { checked ->
                         setATTCharacteristicValue(
@@ -658,6 +651,7 @@ fun AirPodsSettingsScreenPreviewApple() {
                 navigateToAccessibility = {},
                 navigateToTroubleshooting = {},
                 navigateToCallControl = {},
+                navigateToConversationAwareness = {},
 
                 activateDemoMode = {},
                 reconnectFromSavedMac = {}
