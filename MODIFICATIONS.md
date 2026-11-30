@@ -136,8 +136,21 @@ git diff upstream/main...HEAD
   text on the main page opens `RenameScreen`, and the title always shows the custom name.
 - **Gradual top-bar blur.** The blurred header now extends below the bar with a vertical mask, so the
   blur and tint fade out instead of ending on a hard edge.
-- **通话控制 moved to 设置.** It is now the first row of the card that holds 麦克风模式, directly above
-  it, and was removed from the device page.
+- **Head gestures, call controls and microphone mode share one 辅助功能 card.** The three rows sit
+  directly above 提示声音量 (头部动作 → 通话控制 → 麦克风模式), were removed from the device page and
+  设置 respectively, and the head-gestures row is hidden when the device lacks `HEAD_GESTURES`.
+  The listening-mode segmented control is also draggable: a horizontal drag moves the selection
+  through the visible options and snaps to the nearest one on release.
+- **Settings spacing matches 辅助功能.** The 8 dp gap used between the 辅助功能 cards is now used
+  between every card on the 设置 page instead of 16 dp.
+- **Flat icon buttons.** `StyledIconButton` no longer draws a drop shadow, so the 设置 and back
+  buttons are flat.
+- **补充中文本地化.** The 头部动作 page (velocity, horizontal, vertical, test prompt and result
+  strings) and the 按住 AirPods page title (左耳 / 右耳 instead of the raw "Left"/"Right") are localised.
+- **按住 AirPods icons restyled.** The four listening-mode icons on that page now match the icons on
+  the 聆听模式 segmented control: black/white tint at 36 dp instead of blue at 42 dp.
+- **Snap is proportional.** The slider's snap threshold now scales with its range
+  (`snapThreshold * (end - start)`) instead of using an absolute value.
 
 ## License notice
 

@@ -83,6 +83,7 @@ import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.lens
 import com.kyant.backdrop.highlight.Highlight
 import com.kyant.backdrop.shadow.InnerShadow
+import com.kyant.backdrop.shadow.Shadow
 import kotlinx.coroutines.launch
 import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.utils.inspectDragGestures
@@ -240,6 +241,7 @@ half4 main(float2 coord) {
                                 )
                             )
                         },
+                        shadow = { Shadow(radius = 0.dp, alpha = 0f) },
                         onDrawFront = {
                             if (!enabled) return@drawBackdrop
                             val progress = progressAnimation.value.fastCoerceIn(0f, 1f)

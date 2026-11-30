@@ -26,9 +26,8 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -63,6 +62,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
@@ -78,6 +79,7 @@ import me.kavishdevar.librepods.data.NoiseControlMode
 import me.kavishdevar.librepods.presentation.theme.LibrePodsTheme
 import me.kavishdevar.librepods.presentation.theme.sectionHeader
 import kotlin.io.encoding.ExperimentalEncodingApi
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -209,6 +211,51 @@ fun NoiseControlSettings(
                             .fillMaxWidth()
                             .height(60.dp)
                             .background(backgroundColor, RoundedCornerShape(28.dp))
+                            .pointerInput(buttonCount, buttonWidth, targetOffset) {
+                                val slop = viewConfiguration.touchSlop
+                                val maxOffsetPx =
+                                    with(density) { (buttonWidth * (buttonCount - 1)).toPx() }
+                                val buttonWidthPx = with(density) { buttonWidth.toPx() }
+                                awaitEachGesture {
+                                    val down = awaitFirstDown(
+                                        requireUnconsumed = false,
+                                        pass = PointerEventPass.Initial
+                                    )
+                                    isDragging.value = true
+                                    dragOffset = with(density) { targetOffset.toPx() }
+                                    var accumulated = 0f
+                                    var dragging = false
+                                    while (true) {
+                                        val event =
+                                            awaitPointerEvent(PointerEventPass.Initial)
+                                        val change =
+                                            event.changes.firstOrNull { it.id == down.id } ?: break
+                                        if (!change.pressed) break
+                                        val dx = change.position.x - change.previousPosition.x
+                                        if (!dragging) {
+                                            accumulated += dx
+                                            if (abs(accumulated) > slop) dragging = true
+                                        }
+                                        if (dragging) {
+                                            dragOffset =
+                                                (dragOffset + dx).coerceIn(0f, maxOffsetPx)
+                                            change.consume()
+                                        }
+                                    }
+                                    isDragging.value = false
+                                    if (dragging) {
+                                        val newIndex = (dragOffset / buttonWidthPx).roundToInt()
+                                        val newMode = when (newIndex) {
+                                            0 -> if (showOffListeningMode) NoiseControlMode.OFF else NoiseControlMode.TRANSPARENCY
+                                            1 -> if (showOffListeningMode) NoiseControlMode.TRANSPARENCY else NoiseControlMode.ADAPTIVE
+                                            2 -> if (showOffListeningMode) NoiseControlMode.ADAPTIVE else NoiseControlMode.NOISE_CANCELLATION
+                                            3 -> NoiseControlMode.NOISE_CANCELLATION
+                                            else -> noiseControlMode.value
+                                        }
+                                        onModeSelected(newMode)
+                                    }
+                                }
+                            }
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth()
@@ -272,30 +319,6 @@ fun NoiseControlSettings(
                                 .fillMaxHeight()
                                 .offset { IntOffset(animatedOffset.roundToInt(), 0) }
                                 .zIndex(0f)
-                                .draggable(
-                                    orientation = Orientation.Horizontal,
-                                    state = rememberDraggableState { delta ->
-                                        dragOffset = (dragOffset + delta).coerceIn(
-                                            0f,
-                                            with(density) { (buttonWidth * (buttonCount - 1)).toPx() }
-                                        )
-                                    },
-                                    onDragStarted = { isDragging.value = true },
-                                    onDragStopped = {
-                                        isDragging.value = false
-                                        val position =
-                                            dragOffset / with(density) { buttonWidth.toPx() }
-                                        val newIndex = position.roundToInt()
-                                        val newMode = when (newIndex) {
-                                            0 -> if (showOffListeningMode) NoiseControlMode.OFF else NoiseControlMode.TRANSPARENCY
-                                            1 -> if (showOffListeningMode) NoiseControlMode.TRANSPARENCY else NoiseControlMode.ADAPTIVE
-                                            2 -> if (showOffListeningMode) NoiseControlMode.ADAPTIVE else NoiseControlMode.NOISE_CANCELLATION
-                                            3 -> NoiseControlMode.NOISE_CANCELLATION
-                                            else -> noiseControlMode.value // Keep current if index is invalid
-                                        }
-                                        onModeSelected(newMode)
-                                    }
-                                )
                         ) {
                             Box(
                                 modifier = Modifier

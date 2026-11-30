@@ -62,7 +62,9 @@ fun NavigationRoot(
         Screen.HearingAid -> stringResource(R.string.hearing_aid)
         Screen.HearingAidAdjustments -> stringResource(R.string.adjustments)
         Screen.HearingProtection -> stringResource(R.string.hearing_protection)
-        is Screen.LongPress -> currentScreen.bud
+        is Screen.LongPress -> stringResource(
+            if (currentScreen.bud == "Left") R.string.left_ear else R.string.right_ear
+        )
         Screen.OpenSourceLicenses -> stringResource(R.string.open_source_licenses)
         Screen.Rename -> stringResource(R.string.name)
         Screen.TransparencyCustomization -> stringResource(R.string.customize_transparency_mode)

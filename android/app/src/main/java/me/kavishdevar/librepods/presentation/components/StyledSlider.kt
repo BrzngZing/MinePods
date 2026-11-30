@@ -21,16 +21,12 @@ package me.kavishdevar.librepods.presentation.components
 import android.annotation.SuppressLint
 import android.content.res.Configuration
 import android.util.Log
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,7 +56,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -131,11 +126,8 @@ fun StyledSlider(
 
             var isPressed by remember { mutableStateOf(false) }
             val thumbScale by animateFloatAsState(
-                targetValue = if (isPressed && enabled) 1.2f else 1f,
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessMediumLow
-                ),
+                targetValue = if (isPressed && enabled) 1.25f else 1f,
+                animationSpec = tween(durationMillis = 90),
                 label = "thumbScale"
             )
 
@@ -341,14 +333,6 @@ fun StyledSlider(
                             .then(
                                 if (enabled) {
                                     Modifier
-                                        .pointerInput(Unit) {
-                                            awaitEachGesture {
-                                                awaitFirstDown(requireUnconsumed = false)
-                                                isPressed = true
-                                                waitForUpOrCancellation()
-                                                isPressed = false
-                                            }
-                                        }
                                         .draggable(
                                             rememberDraggableState { delta ->
                                                 val trackWidth = trackWidthState.floatValue
@@ -379,7 +363,7 @@ fun StyledSlider(
                                                         if (snapPoints.isNotEmpty()) snapIfClose(
                                                             targetValue,
                                                             snapPoints,
-                                                            snapThreshold,
+                                                            snapThreshold * (valueRange.endInclusive - valueRange.start),
                                                         ) else targetValue
                                                     onValueChange(snappedValue)
                                                 }

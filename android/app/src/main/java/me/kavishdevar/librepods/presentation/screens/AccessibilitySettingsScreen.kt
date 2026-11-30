@@ -78,7 +78,13 @@ private var phoneMediaDebounceJob: Job? = null
 @ExperimentalHazeMaterialsApi
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalEncodingApi::class, FlowPreview::class)
 @Composable
-fun AccessibilitySettingsScreen(viewModel: AirPodsViewModel, navigateToTransparencyCustomization: () -> Unit) {
+fun AccessibilitySettingsScreen(
+    viewModel: AirPodsViewModel,
+    navigateToTransparencyCustomization: () -> Unit,
+    navigateToHeadTracking: () -> Unit,
+    navigateToCallControl: () -> Unit,
+    navigateToMicrophoneSettings: () -> Unit,
+) {
     val state by viewModel.uiState.collectAsState()
 
     val hearingAidEnabled =
@@ -294,6 +300,39 @@ fun AccessibilitySettingsScreen(viewModel: AirPodsViewModel, navigateToTranspare
             StyledListItem(
                 name = stringResource(R.string.customize_transparency_mode),
                 onClick = navigateToTransparencyCustomization,
+            )
+        }
+
+        StyledList {
+            if (state.capabilities.contains(Capability.HEAD_GESTURES)) {
+                StyledListItem(
+                    name = stringResource(R.string.head_gestures),
+                    description = if (state.headGesturesEnabled) {
+                        stringResource(R.string.on)
+                    } else {
+                        stringResource(R.string.off)
+                    },
+                    onClick = navigateToHeadTracking,
+                )
+            }
+
+            StyledListItem(
+                name = stringResource(R.string.call_controls),
+                onClick = navigateToCallControl,
+            )
+
+            val microphoneMode =
+                state.controlStates[AACPManager.Companion.ControlCommandIdentifiers.MIC_MODE]?.getOrNull(
+                    0
+                )
+            StyledListItem(
+                name = stringResource(R.string.microphone_mode),
+                description = when (microphoneMode) {
+                    0x01.toByte() -> stringResource(R.string.microphone_always_right)
+                    0x02.toByte() -> stringResource(R.string.microphone_always_left)
+                    else -> stringResource(R.string.microphone_automatic)
+                },
+                onClick = navigateToMicrophoneSettings,
             )
         }
 

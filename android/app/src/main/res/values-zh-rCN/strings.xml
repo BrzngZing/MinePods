@@ -20,8 +20,16 @@
     <string name="press_and_hold_airpods">按住 AirPods</string>
     <string name="press_and_hold_listening_mode_description">按住耳机柄在所选聆听模式之间切换。</string>
     <string name="head_gestures">头部动作</string>
+    <string name="velocity">速度</string>
+    <string name="horizontal">水平</string>
+    <string name="vertical">垂直</string>
+    <string name="test_head_gestures">测试头部动作</string>
+    <string name="gesture_yes_detected">检测到「是」动作</string>
+    <string name="gesture_no_detected">检测到「否」动作</string>
     <string name="left">左</string>
     <string name="right">右</string>
+    <string name="left_ear">左耳</string>
+    <string name="right_ear">右耳</string>
     <string name="conversation_awareness">对话感知</string>
     <string name="conversation_awareness_description">开始与他人讲话时降低媒体音量并减少背景噪声。</string>
     <string name="personalized_volume">个性化音量</string>

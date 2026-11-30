@@ -98,8 +98,6 @@ import java.util.concurrent.TimeUnit
 fun AppSettingsScreen(
     viewModel: AppSettingsViewModel = viewModel(),
     airPodsViewModel: AirPodsViewModel,
-    navigateToCallControl: () -> Unit,
-    navigateToMicrophoneSettings: () -> Unit,
     navigateToAboutAirPods: () -> Unit,
     navigateToAboutApp: () -> Unit,
     navigateToDeviceInfo: () -> Unit,
@@ -143,7 +141,7 @@ fun AppSettingsScreen(
                 onCheckedChange = viewModel::setPersistentNotification,
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             StyledToggle(
                 title = stringResource(R.string.widget),
@@ -152,7 +150,7 @@ fun AppSettingsScreen(
                 onCheckedChange = viewModel::setShowPhoneBatteryInWidget,
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             if (context.checkSelfPermission("android.permission.BLUETOOTH_PRIVILEGED") == PackageManager.PERMISSION_GRANTED) {
                 StyledToggle(
@@ -189,7 +187,7 @@ fun AppSettingsScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             StyledList(title = stringResource(R.string.takeover_phone_state)) {
                 StyledToggle(
@@ -211,7 +209,7 @@ fun AppSettingsScreen(
                 checked = state.useAlternateHeadTrackingPackets,
                 onCheckedChange = viewModel::setUseAlternateHeadTrackingPackets,
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             StyledToggle(
                 label = stringResource(R.string.automatically_connect),
@@ -219,28 +217,7 @@ fun AppSettingsScreen(
                 checked = airPodsState.automaticConnectionEnabled,
                 onCheckedChange = airPodsViewModel::setAutomaticConnectionEnabled,
             )
-            Spacer(modifier = Modifier.height(16.dp))
-
-            val microphoneModeId = AACPManager.Companion.ControlCommandIdentifiers.MIC_MODE
-            val selectedMicrophoneModeText = when (airPodsState.controlStates[microphoneModeId]?.getOrNull(0) ?: 0x00.toByte()) {
-                0x00.toByte() -> stringResource(R.string.microphone_automatic)
-                0x01.toByte() -> stringResource(R.string.microphone_always_right)
-                0x02.toByte() -> stringResource(R.string.microphone_always_left)
-                else -> stringResource(R.string.microphone_automatic)
-            }
-            StyledList {
-                StyledListItem(
-                    name = stringResource(R.string.call_controls),
-                    onClick = navigateToCallControl,
-                )
-
-                StyledListItem(
-                    name = stringResource(R.string.microphone_mode),
-                    description = selectedMicrophoneModeText,
-                    onClick = navigateToMicrophoneSettings,
-                )
-            }
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
         } else {
             Box(
                 modifier = Modifier
@@ -275,7 +252,7 @@ fun AppSettingsScreen(
         }
 
         if (!BuildConfig.PLAY_BUILD) {
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             StyledList {
                 StyledListItem(
                     name = stringResource(R.string.troubleshooting),
@@ -327,7 +304,7 @@ fun AppSettingsScreen(
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(8.dp))
         StyledList {
             StyledListItem(
                 name = stringResource(R.string.about_airpods),
@@ -345,7 +322,7 @@ fun AppSettingsScreen(
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
         StyledListItem(
             name = stringResource(R.string.open_source_licenses),

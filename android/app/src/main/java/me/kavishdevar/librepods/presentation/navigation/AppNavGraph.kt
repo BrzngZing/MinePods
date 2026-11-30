@@ -96,7 +96,6 @@ fun AppNavGraph(
                                     )
                                 },
                                 navigateToEqualizer = { navigate(Screen.Equalizer) },
-                                navigateToHeadTracking = { navigate(Screen.HeadTracking) },
                                 navigateToAccessibility = { navigate(Screen.Accessibility) },
                                 navigateToTroubleshooting = { navigate(Screen.Troubleshooting) },
                                 navigateToConversationAwareness = { navigate(Screen.ConversationAwareness) },
@@ -115,8 +114,6 @@ fun AppNavGraph(
                             AppSettingsScreen(
                                 viewModel = vm,
                                 airPodsViewModel = airPodsViewModel,
-                                navigateToCallControl = { navigate(Screen.CallControlOverview) },
-                                navigateToMicrophoneSettings = { navigate(Screen.MicrophoneSettings) },
                                 navigateToAboutAirPods = { navigate(Screen.AboutAirPods) },
                                 navigateToAboutApp = { navigate(Screen.AboutApp) },
                                 navigateToDeviceInfo = { navigate(Screen.DeviceInfo) },
@@ -141,7 +138,10 @@ fun AppNavGraph(
                             if (!airPodsViewModel.isReady) LoadingScreen()
                             AccessibilitySettingsScreen(
                                 viewModel = airPodsViewModel,
-                                navigateToTransparencyCustomization = { navigate(Screen.TransparencyCustomization) }
+                                navigateToTransparencyCustomization = { navigate(Screen.TransparencyCustomization) },
+                                navigateToHeadTracking = { navigate(Screen.HeadTracking) },
+                                navigateToCallControl = { navigate(Screen.CallControlOverview) },
+                                navigateToMicrophoneSettings = { navigate(Screen.MicrophoneSettings) },
                             )
                         }
 

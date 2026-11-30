@@ -21,8 +21,16 @@
     <string name="press_and_hold_airpods">Press and Hold AirPods</string>
     <string name="press_and_hold_listening_mode_description">Press and hold the stem to cycle between the selected listening modes.</string>
     <string name="head_gestures">Head Gestures</string>
+    <string name="velocity">Velocity</string>
+    <string name="horizontal">Horizontal</string>
+    <string name="vertical">Vertical</string>
+    <string name="test_head_gestures">Test Head Gestures</string>
+    <string name="gesture_yes_detected">&quot;Yes&quot; gesture detected.</string>
+    <string name="gesture_no_detected">&quot;No&quot; gesture detected.</string>
     <string name="left">Left</string>
     <string name="right">Right</string>
+    <string name="left_ear">Left Ear</string>
+    <string name="right_ear">Right Ear</string>
     <string name="conversation_awareness">Conversation Awareness</string>
     <string name="conversation_awareness_description">Lowers media volume and reduces background noise when you start speaking to other people.</string>
     <string name="personalized_volume">Personalized Volume</string>

@@ -22,6 +22,7 @@ package me.kavishdevar.librepods.presentation.screens
 
 import android.util.Log
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -31,8 +32,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -43,6 +44,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -79,6 +81,7 @@ fun LongPress(viewModel: AirPodsViewModel, name: String) {
     val bottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 12.dp
 
     val scrollState = rememberScrollState()
+    val iconTint = if (isSystemInDarkTheme()) Color.White else Color.Black
 
     Column (
         modifier = Modifier
@@ -135,10 +138,8 @@ fun LongPress(viewModel: AirPodsViewModel, name: String) {
                             Icon(
                                 painter = painterResource(R.drawable.noise_cancellation),
                                 contentDescription = "Icon",
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier
-                                    .height(42.dp)
-                                    .wrapContentWidth()
+                                tint = iconTint,
+                                modifier = Modifier.size(36.dp)
                             )
                         }
                     )
@@ -155,10 +156,8 @@ fun LongPress(viewModel: AirPodsViewModel, name: String) {
                         Icon(
                             painter = painterResource(R.drawable.transparency),
                             contentDescription = "Icon",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier
-                                .height(42.dp)
-                                .wrapContentWidth()
+                            tint = iconTint,
+                            modifier = Modifier.size(36.dp)
                         )
                     }
                 )
@@ -174,10 +173,8 @@ fun LongPress(viewModel: AirPodsViewModel, name: String) {
                         Icon(
                             painter = painterResource(R.drawable.adaptive),
                             contentDescription = "Icon",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier
-                                .height(42.dp)
-                                .wrapContentWidth()
+                            tint = iconTint,
+                            modifier = Modifier.size(36.dp)
                         )
                     }
                 )
@@ -193,10 +190,8 @@ fun LongPress(viewModel: AirPodsViewModel, name: String) {
                         Icon(
                             painter = painterResource(R.drawable.noise_cancellation),
                             contentDescription = "Icon",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier
-                                .height(42.dp)
-                                .wrapContentWidth()
+                            tint = iconTint,
+                            modifier = Modifier.size(36.dp)
                         )
                     }
                 )

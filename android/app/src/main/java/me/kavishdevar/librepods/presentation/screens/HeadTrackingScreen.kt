@@ -139,7 +139,7 @@ fun HeadTrackingScreen(viewModel: AirPodsViewModel) {
         ) {
 
             StyledToggle(
-                label = "Head Gestures",
+                label = stringResource(R.string.head_gestures),
                 checked = state.headGesturesEnabled,
                 onCheckedChange = { viewModel.setHeadGesturesEnabled(it) },
                 description = stringResource(R.string.head_gestures_details),
@@ -150,7 +150,7 @@ fun HeadTrackingScreen(viewModel: AirPodsViewModel) {
 
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                "Velocity",
+                stringResource(R.string.velocity),
                 style = TextStyle(
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
@@ -174,12 +174,14 @@ fun HeadTrackingScreen(viewModel: AirPodsViewModel) {
             }
         }
         val gestureTextValue = stringResource(R.string.shake_your_head_or_nod)
+        val yesGestureText = stringResource(R.string.gesture_yes_detected)
+        val noGestureText = stringResource(R.string.gesture_no_detected)
         StyledButton(
             onClick = {
                 gestureText = gestureTextValue
                 coroutineScope.launch {
                     val accepted = ServiceManager.getService()?.testHeadGestures() ?: false
-                    gestureText = if (accepted) "\"Yes\" gesture detected." else "\"No\" gesture detected."
+                    gestureText = if (accepted) yesGestureText else noGestureText
                 }
             },
             backdrop = backdrop,
@@ -189,7 +191,7 @@ fun HeadTrackingScreen(viewModel: AirPodsViewModel) {
             maxScale = 0.05f
         ) {
             Text(
-                "Test Head Gestures",
+                stringResource(R.string.test_head_gestures),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
@@ -256,6 +258,8 @@ private fun Plot() {
     val maxPoints = 100
     val points = remember { mutableStateListOf<Pair<Float, Float>>() }
     val darkTheme = isSystemInDarkTheme()
+    val horizontalLabel = stringResource(R.string.horizontal)
+    val verticalLabel = stringResource(R.string.vertical)
 
     var maxAbs by remember { mutableFloatStateOf(1000f) }
 
@@ -366,7 +370,7 @@ private fun Plot() {
                         textSize = 12.sp.toPx()
                         textAlign = Paint.Align.LEFT
                     }
-                    drawText("Horizontal", width - 140.dp.toPx(), textOffsetY, paint)
+                    drawText(horizontalLabel, width - 140.dp.toPx(), textOffsetY, paint)
                 }
 
                 drawCircle(verticalColor, 5.dp.toPx(), Offset(width - 70.dp.toPx(), legendY))
@@ -376,7 +380,7 @@ private fun Plot() {
                         textSize = 12.sp.toPx()
                         textAlign = Paint.Align.LEFT
                     }
-                    drawText("Vertical", width - 60.dp.toPx(), textOffsetY, paint)
+                    drawText(verticalLabel, width - 60.dp.toPx(), textOffsetY, paint)
                 }
             }
         }

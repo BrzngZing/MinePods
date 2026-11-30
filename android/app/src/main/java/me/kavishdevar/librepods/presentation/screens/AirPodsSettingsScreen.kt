@@ -22,7 +22,6 @@ package me.kavishdevar.librepods.presentation.screens
 
 // import me.kavishdevar.librepods.utils.RadareOffsetFinder
 import android.annotation.SuppressLint
-import android.content.Context.MODE_PRIVATE
 import android.content.Intent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -77,7 +76,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -130,7 +128,6 @@ fun AirPodsSettingsRoute(
     navigateToLeftLongPress: () -> Unit,
     navigateToRightLongPress: () -> Unit,
     navigateToEqualizer: () -> Unit,
-    navigateToHeadTracking: () -> Unit,
     navigateToAccessibility: () -> Unit,
     navigateToTroubleshooting: () -> Unit,
     navigateToConversationAwareness: () -> Unit
@@ -166,7 +163,6 @@ fun AirPodsSettingsRoute(
             navigateToLeftLongPress = navigateToLeftLongPress,
             navigateToRightLongPress = navigateToRightLongPress,
             navigateToEqualizer = navigateToEqualizer,
-            navigateToHeadTracking = navigateToHeadTracking,
             navigateToAccessibility = navigateToAccessibility,
             navigateToTroubleshooting = navigateToTroubleshooting,
             navigateToConversationAwareness = navigateToConversationAwareness,
@@ -200,7 +196,6 @@ fun AirPodsSettingsScreen(
         navigateToLeftLongPress: () -> Unit,
         navigateToRightLongPress: () -> Unit,
         navigateToEqualizer: () -> Unit,
-        navigateToHeadTracking: () -> Unit,
         navigateToAccessibility: () -> Unit,
         navigateToTroubleshooting: () -> Unit,
         navigateToConversationAwareness: () -> Unit,
@@ -208,8 +203,6 @@ fun AirPodsSettingsScreen(
         activateDemoMode: () -> Unit,
         reconnectFromSavedMac: () -> Unit,
 ) {
-    val sharedPreferences = LocalContext.current.getSharedPreferences("settings", MODE_PRIVATE)
-
     if (state.isLocallyConnected) {
         val capabilities = state.capabilities
 
@@ -342,20 +335,6 @@ fun AirPodsSettingsScreen(
                     navigateToEqualizer = navigateToEqualizer,
                     vendorIdHook = state.vendorIdHook
                 )
-            }
-
-            if (capabilities.contains(Capability.HEAD_GESTURES)) {
-                item(key = "spacer_head_tracking") { Spacer(modifier = Modifier.height(16.dp)) }
-                item(key = "head_tracking") {
-                    StyledListItem(
-                        name = stringResource(R.string.head_gestures),
-                        description = if (sharedPreferences.getBoolean(
-                                "head_gestures", false
-                            )
-                        ) stringResource(R.string.on) else stringResource(R.string.off),
-                        onClick = navigateToHeadTracking
-                    )
-                }
             }
 
             item(key = "spacer_accessibility") { Spacer(modifier = Modifier.height(16.dp)) }
@@ -534,7 +513,6 @@ fun AirPodsSettingsScreenPreviewApple() {
                 navigateToLeftLongPress = {},
                 navigateToRightLongPress = {},
                 navigateToEqualizer = {},
-                navigateToHeadTracking = {},
                 navigateToAccessibility = {},
                 navigateToTroubleshooting = {},
                 navigateToConversationAwareness = {},
