@@ -278,4 +278,18 @@
     <string name="permissions">权限</string>
     <string name="privacy_policy">隐私政策</string>
     <string name="i_agree">我同意</string>
+    <!-- 通知 -->
+    <string name="notifications">通知</string>
+    <string name="notification_channel_airpods_status">AirPods 状态</string>
+    <string name="notification_not_connected">未连接</string>
+    <string name="notification_connected">已连接</string>
+    <string name="notification_left_ear">左耳：%1$s</string>
+    <string name="notification_right_ear">右耳：%1$s</string>
+    <string name="notification_case">电池仓：%1$s</string>
+    <string name="persistent_notification">常驻通知</string>
+    <string name="persistent_notification_description">即使耳机未连接，也始终在通知栏显示 AirPods 状态。</string>
+
+    <!-- 关于 -->
+    <string name="about_airpods">关于耳机</string>
+    <string name="about_app">关于应用</string>
 </resources>

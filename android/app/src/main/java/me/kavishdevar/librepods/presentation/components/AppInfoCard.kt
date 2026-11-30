@@ -26,8 +26,14 @@ import me.kavishdevar.librepods.R
 @Composable
 fun AppInfoCard(
     navigateToReleaseNotesScreen: (() -> Unit)? = null,
+    titleRes: Int = R.string.about,
+    collapsible: Boolean = false
 ) {
-    StyledList(title = stringResource(R.string.about)) {
+    StyledList(
+        title = stringResource(titleRes),
+        collapsible = collapsible,
+        initiallyExpanded = !collapsible
+    ) {
         StyledListItem(
             name = stringResource(R.string.version),
             description = BuildConfig.VERSION_NAME,

@@ -56,7 +56,6 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.ParcelUuid
 import android.os.UserHandle
-import android.provider.Settings
 import android.telecom.TelecomManager
 import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
@@ -236,6 +235,9 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         init {
             System.loadLibrary("bluetooth_socket")
         }
+
+        private const val NOTIFICATION_ID = 1
+        private const val NOTIFICATION_CHANNEL_ID = "airpods_connection_status"
     }
 
     private val bleStatusListener = object : BLEManager.AirPodsStatusListener {
@@ -1380,6 +1382,12 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                 updateBattery()
             }
 
+            "persistent_notification" -> updateNotificationContent(
+                BluetoothConnectionManager.aacpSocket?.isConnected == true,
+                config.deviceName,
+                batteryNotification.getBattery()
+            )
+
             "relative_conversation_awareness_volume" -> config.relativeConversationAwarenessVolume =
                 preferences.getBoolean(key, true)
 
@@ -1585,15 +1593,9 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
     @OptIn(ExperimentalMaterial3Api::class)
     fun startForegroundNotification() {
-        val disconnectedNotificationChannel = NotificationChannel(
-            "background_service_status",
-            "Background Service Status",
-            NotificationManager.IMPORTANCE_NONE
-        )
-
         val connectedNotificationChannel = NotificationChannel(
-            "airpods_connection_status",
-            "AirPods Connection Status",
+            NOTIFICATION_CHANNEL_ID,
+            getString(R.string.notification_channel_airpods_status),
             NotificationManager.IMPORTANCE_LOW,
         )
 
@@ -1609,33 +1611,84 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         }
 
         val notificationManager = getSystemService(NotificationManager::class.java)
-        notificationManager.createNotificationChannel(disconnectedNotificationChannel)
         notificationManager.createNotificationChannel(connectedNotificationChannel)
         notificationManager.createNotificationChannel(socketFailureChannel)
+        // The old separate "Background Service Running" notification is gone; the AirPods
+        // status notification is now the foreground-service notification.
+        notificationManager.deleteNotificationChannel("background_service_status")
 
-        val notificationSettingsIntent =
-            Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).apply {
-                putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
-                putExtra(Settings.EXTRA_CHANNEL_ID, "background_service_status")
-            }
-        val pendingIntentNotifDisable = PendingIntent.getActivity(
+        val persistent = getSharedPreferences("settings", MODE_PRIVATE)
+            .getBoolean("persistent_notification", true)
+
+        val notification = buildAirPodsStatusNotification(
+            title = config.deviceName,
+            text = getString(R.string.notification_not_connected),
+            ongoing = persistent
+        )
+
+        startForegroundSafely(NOTIFICATION_ID, notification)
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    private fun buildAirPodsStatusNotification(
+        title: String,
+        text: String,
+        ongoing: Boolean,
+        reconnect: Boolean = false
+    ): Notification {
+        val notificationIntent = Intent(this, MainActivity::class.java)
+        val pendingIntent = PendingIntent.getActivity(
             this,
             0,
-            notificationSettingsIntent,
+            notificationIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notification = NotificationCompat.Builder(this, "background_service_status")
-            .setSmallIcon(R.drawable.airpods).setContentTitle("Background Service Running")
-            .setContentText("Useless notification, disable it by clicking on it.")
-            .setContentIntent(pendingIntentNotifDisable).setCategory(Notification.CATEGORY_SERVICE)
-            .setPriority(NotificationCompat.PRIORITY_LOW).setOngoing(true).build()
+        val builder = NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
+            .setSmallIcon(R.drawable.airpods)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setContentIntent(pendingIntent)
+            .setCategory(Notification.CATEGORY_STATUS)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setOnlyAlertOnce(true)
+            .setShowWhen(false)
+            .setOngoing(ongoing)
 
+        if (reconnect) {
+            builder.addAction(
+                R.drawable.ic_bluetooth, "Reconnect", PendingIntent.getService(
+                    this, 0, Intent(this, AirPodsService::class.java).apply {
+                        action = "me.kavishdevar.librepods.RECONNECT_AFTER_REVERSE"
+                    }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            )
+        }
+
+        return builder.build()
+    }
+
+    private fun startForegroundSafely(id: Int, notification: Notification) {
         try {
-            startForeground(1, notification)
+            startForeground(id, notification)
         } catch (e: Exception) {
             e.printStackTrace()
         }
+    }
+
+    private fun batterySummary(batteryList: List<Battery>?): String {
+        fun value(component: Int): String? =
+            batteryList?.find { it.component == component }
+                ?.takeIf { it.status != BatteryStatus.DISCONNECTED }
+                ?.let { "${it.level}%" }
+
+        val parts = listOfNotNull(
+            value(BatteryComponent.LEFT)?.let { getString(R.string.notification_left_ear, it) },
+            value(BatteryComponent.RIGHT)?.let { getString(R.string.notification_right_ear, it) },
+            value(BatteryComponent.CASE)?.let { getString(R.string.notification_case, it) },
+        )
+
+        return parts.ifEmpty { listOf(getString(R.string.notification_connected)) }.joinToString("  ")
     }
 
     @Suppress("KotlinUnreachableCode")
@@ -1892,66 +1945,34 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     ) {
         val notificationManager = getSystemService(NotificationManager::class.java)
 
-        val notificationIntent = Intent(this, MainActivity::class.java)
-        val pendingIntent = PendingIntent.getActivity(
-            this,
-            0,
-            notificationIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
         if (BluetoothConnectionManager.aacpSocket == null) {
             return
         }
+
+        val persistent = getSharedPreferences("settings", MODE_PRIVATE)
+            .getBoolean("persistent_notification", true)
+
         if (BluetoothConnectionManager.aacpSocket?.isConnected == true) {
-            val updatedNotificationBuilder =
-                NotificationCompat.Builder(this, "airpods_connection_status")
-                    .setSmallIcon(R.drawable.airpods)
-                    .setContentTitle(airpodsName ?: config.deviceName).setContentText(
-                        """${
-                        batteryList?.find { it.component == BatteryComponent.LEFT }?.let {
-                            if (it.status != BatteryStatus.DISCONNECTED) {
-                                "L: ${if (it.status == BatteryStatus.CHARGING) "⚡" else ""} ${it.level}%"
-                            } else {
-                                ""
-                            }
-                        } ?: ""
-                    } ${
-                        batteryList?.find { it.component == BatteryComponent.RIGHT }?.let {
-                            if (it.status != BatteryStatus.DISCONNECTED) {
-                                "R: ${if (it.status == BatteryStatus.CHARGING) "⚡" else ""} ${it.level}%"
-                            } else {
-                                ""
-                            }
-                        } ?: ""
-                    } ${
-                        batteryList?.find { it.component == BatteryComponent.CASE }?.let {
-                            if (it.status != BatteryStatus.DISCONNECTED) {
-                                "Case: ${if (it.status == BatteryStatus.CHARGING) "⚡" else ""} ${it.level}%"
-                            } else {
-                                ""
-                            }
-                        } ?: ""
-                    }""").setContentIntent(pendingIntent).setCategory(Notification.CATEGORY_STATUS)
-                    .setPriority(NotificationCompat.PRIORITY_LOW).setOngoing(true)
-
-            if (disconnectedBecauseReversed) {
-                updatedNotificationBuilder.addAction(
-                    R.drawable.ic_bluetooth, "Reconnect", PendingIntent.getService(
-                        this, 0, Intent(this, AirPodsService::class.java).apply {
-                            action = "me.kavishdevar.librepods.RECONNECT_AFTER_REVERSE"
-                        }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                    )
-                )
-            }
-
-            val updatedNotification = updatedNotificationBuilder.build()
-
-            notificationManager.notify(2, updatedNotification)
-            notificationManager.cancel(1)
+            val notification = buildAirPodsStatusNotification(
+                title = airpodsName ?: config.deviceName,
+                text = batterySummary(batteryList),
+                ongoing = persistent,
+                reconnect = disconnectedBecauseReversed
+            )
+            startForegroundSafely(NOTIFICATION_ID, notification)
+        } else if (persistent) {
+            // Keep a single, always-present notification that shows the disconnected state.
+            val notification = buildAirPodsStatusNotification(
+                title = config.deviceName,
+                text = getString(R.string.notification_not_connected),
+                ongoing = true
+            )
+            startForegroundSafely(NOTIFICATION_ID, notification)
         } else if (!connected) {
-            notificationManager.cancel(2)
-        } else if (!config.bleOnlyMode && BluetoothConnectionManager.aacpSocket?.isConnected != true) {
+            // Not persistent: hide the notification while disconnected, but keep the service alive.
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            notificationManager.cancel(NOTIFICATION_ID)
+        } else if (!config.bleOnlyMode) {
             showSocketConnectionFailureNotification("BluetoothConnectionManager.aacpSocket? created, but not connected. Check logs")
         }
     }

@@ -81,7 +81,21 @@ git diff upstream/main...HEAD
     `MainActivity`.
   - Removed the Material previews, the Material predictive-back transition in `AppNavGraph`, and
     the Material 3 Expressive item from the release notes (`Updates.kt`).
-- No notification behaviour changes yet.
+- **Reworked the status notification.** The separate "Background Service Running" notification and
+  its channel are gone; the AirPods notification is now the single foreground-service notification:
+  - `AirPodsService.kt` always uses notification id 1 on the `airpods_connection_status` channel,
+    deletes the unused `background_service_status` channel and updates the same notification instead
+    of switching between two ids.
+  - Notification text is localized: `左耳：97%  右耳：97%  电池仓：49%` when connected and `未连接`
+    when disconnected (English fallbacks in `values/`). Charging no longer adds a ⚡ glyph.
+  - Added a `常驻通知` toggle (`persistent_notification`, default on) under 设置 → 通知. When on the
+    notification stays visible while disconnected; when off it is only shown while connected.
+- **Settings layout.** Moved the AirPods "About" card off the device page into 设置:
+  - 设置 now has two collapsed-by-default sections, 关于耳机 (model, serial, firmware) and 关于应用
+    (app version, version code, flavor, build type).
+  - 通话控制 is collapsed by default as well.
+  - `StyledList` gained `collapsible` / `initiallyExpanded` parameters (animated expand/collapse with
+    a rotating chevron), used by `AboutCard`, `AppInfoCard` and `CallControlSettings`.
 
 ## License notice
 

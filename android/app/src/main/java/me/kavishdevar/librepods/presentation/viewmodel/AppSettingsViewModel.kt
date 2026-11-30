@@ -13,6 +13,7 @@ import kotlin.math.roundToInt
 
 data class AppSettingsUiState(
     val showPhoneBatteryInWidget: Boolean = false,
+    val persistentNotification: Boolean = true,
     val conversationAwarenessPauseMusicEnabled: Boolean = false,
     val relativeConversationAwarenessVolumeEnabled: Boolean = true,
     val disconnectWhenNotWearing: Boolean = false,
@@ -59,6 +60,7 @@ class AppSettingsViewModel(application: Application) : AndroidViewModel(applicat
         _uiState.update { currentState ->
             currentState.copy(
                 showPhoneBatteryInWidget = sharedPreferences.getBoolean("show_phone_battery_in_widget", false),
+                persistentNotification = sharedPreferences.getBoolean("persistent_notification", true),
                 conversationAwarenessPauseMusicEnabled = sharedPreferences.getBoolean("conversation_awareness_pause_music", false),
                 relativeConversationAwarenessVolumeEnabled = sharedPreferences.getBoolean("relative_conversation_awareness_volume", true),
                 disconnectWhenNotWearing = sharedPreferences.getBoolean("disconnect_when_not_wearing", false),
@@ -80,6 +82,11 @@ class AppSettingsViewModel(application: Application) : AndroidViewModel(applicat
     fun setShowPhoneBatteryInWidget(enabled: Boolean) {
         sharedPreferences.edit { putBoolean("show_phone_battery_in_widget", enabled) }
         _uiState.update { it.copy(showPhoneBatteryInWidget = enabled) }
+    }
+
+    fun setPersistentNotification(enabled: Boolean) {
+        sharedPreferences.edit { putBoolean("persistent_notification", enabled) }
+        _uiState.update { it.copy(persistentNotification = enabled) }
     }
 
     fun setConversationAwarenessPauseMusicEnabled(enabled: Boolean) {

@@ -289,4 +289,19 @@
     <string name="eq_low">Low</string>
     <string name="eq_mid">Mid</string>
     <string name="eq_high">High</string>
+
+    <!-- Notification -->
+    <string name="notifications">Notifications</string>
+    <string name="notification_channel_airpods_status">AirPods status</string>
+    <string name="notification_not_connected">Not connected</string>
+    <string name="notification_connected">Connected</string>
+    <string name="notification_left_ear">Left: %1$s</string>
+    <string name="notification_right_ear">Right: %1$s</string>
+    <string name="notification_case">Case: %1$s</string>
+    <string name="persistent_notification">Keep notification persistent</string>
+    <string name="persistent_notification_description">Always show AirPods status in the notification bar, even when they are not connected.</string>
+
+    <!-- About sections -->
+    <string name="about_airpods">About AirPods</string>
+    <string name="about_app">About app</string>
 </resources>

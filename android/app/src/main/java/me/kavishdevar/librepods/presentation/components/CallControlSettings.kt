@@ -45,7 +45,11 @@ fun CallControlSettings(
     val muteUnmuteText = stringResource(R.string.mute_unmute)
     val hangUpText = stringResource(R.string.hang_up)
 
-    StyledList(title = stringResource(R.string.call_controls)) {
+    StyledList(
+        title = stringResource(R.string.call_controls),
+        collapsible = true,
+        initiallyExpanded = false
+    ) {
         StyledListItem(
             name = stringResource(R.string.answer_call),
             description = stringResource(R.string.press_once),

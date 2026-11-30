@@ -33,36 +33,53 @@ fun AboutCard(
     actualModel: String,
     serialNumbers: List<String>,
     version: String?,
-    navigateToVersion: () -> Unit
+    navigateToVersion: () -> Unit,
+    titleRes: Int = R.string.about,
+    collapsible: Boolean = false
 ) {
-    val serialNumbers = listOf(
-        serialNumbers[0],
-        "􀀛 ${serialNumbers[1]}",
-        "􀀧 ${serialNumbers[2]}"
-    )
+    val displaySerials = remember(serialNumbers) {
+        if (serialNumbers.size >= 3) {
+            listOf(
+                serialNumbers[0],
+                "􀀛 ${serialNumbers[1]}",
+                "􀀧 ${serialNumbers[2]}"
+            )
+        } else {
+            serialNumbers
+        }
+    }
 
     val serialNumber = remember { mutableIntStateOf(0) }
+    val serialValue = displaySerials.getOrNull(serialNumber.intValue) ?: "—"
 
-    StyledList (title = stringResource(R.string.about)) {
+    StyledList(
+        title = stringResource(titleRes),
+        collapsible = collapsible,
+        initiallyExpanded = !collapsible
+    ) {
         StyledListItem(
             name = stringResource(R.string.model_name),
-            description = modelName
+            description = modelName.ifBlank { "—" }
         )
 
         StyledListItem(
             name = stringResource(R.string.model_number),
-            description = actualModel
+            description = actualModel.ifBlank { "—" }
         )
 
-        StyledListItem (
-            name = stringResource(R.string.serial_number),
-            description = serialNumbers[serialNumber.intValue],
-            onClick = { serialNumber.intValue = (serialNumber.intValue + 1) % serialNumbers.size }
-        )
+        if (displaySerials.isNotEmpty()) {
+            StyledListItem (
+                name = stringResource(R.string.serial_number),
+                description = serialValue,
+                onClick = {
+                    serialNumber.intValue = (serialNumber.intValue + 1) % displaySerials.size
+                }
+            )
+        }
 
         StyledListItem(
             name = stringResource(R.string.version),
-            description = version,
+            description = version ?: "—",
             onClick = navigateToVersion,
         )
     }

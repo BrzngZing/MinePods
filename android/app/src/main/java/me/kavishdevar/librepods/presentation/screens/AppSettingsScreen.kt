@@ -81,6 +81,7 @@ import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import me.kavishdevar.librepods.BuildConfig
 import me.kavishdevar.librepods.R
+import me.kavishdevar.librepods.presentation.components.AboutCard
 import me.kavishdevar.librepods.presentation.components.AppInfoCard
 import me.kavishdevar.librepods.presentation.components.DeviceInfoCard
 import me.kavishdevar.librepods.presentation.components.StyledBottomSheet
@@ -92,6 +93,7 @@ import me.kavishdevar.librepods.presentation.components.StyledListItem
 import me.kavishdevar.librepods.presentation.components.StyledSlider
 import me.kavishdevar.librepods.presentation.components.StyledToggle
 import me.kavishdevar.librepods.presentation.viewmodel.AppSettingsViewModel
+import me.kavishdevar.librepods.presentation.viewmodel.AirPodsViewModel
 import me.kavishdevar.librepods.utils.XposedState
 import java.util.concurrent.TimeUnit
 
@@ -99,6 +101,8 @@ import java.util.concurrent.TimeUnit
 @Composable
 fun AppSettingsScreen(
     viewModel: AppSettingsViewModel = viewModel(),
+    airPodsViewModel: AirPodsViewModel,
+    navigateToVersion: () -> Unit,
     navigateToTroubleshooting: () -> Unit,
     navigateToOpenSourceLicenses: () -> Unit,
     navigateToReleaseNotesScreen: () -> Unit
@@ -106,6 +110,7 @@ fun AppSettingsScreen(
     val context = LocalContext.current
     val scrollState = rememberScrollState()
     val state by viewModel.uiState.collectAsState()
+    val airPodsState by airPodsViewModel.uiState.collectAsState()
 
     val backdrop = rememberLayerBackdrop()
 
@@ -131,6 +136,16 @@ fun AppSettingsScreen(
         val isDarkTheme = isSystemInDarkTheme()
 
         if (state.connectionSuccessful) {
+            StyledToggle(
+                title = stringResource(R.string.notifications),
+                label = stringResource(R.string.persistent_notification),
+                description = stringResource(R.string.persistent_notification_description),
+                checked = state.persistentNotification,
+                onCheckedChange = viewModel::setPersistentNotification,
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
             StyledToggle(
                 title = stringResource(R.string.widget),
                 label = stringResource(R.string.show_phone_battery_in_widget),
@@ -332,7 +347,21 @@ fun AppSettingsScreen(
         Spacer(modifier = Modifier.height(20.dp))
         DeviceInfoCard()
         Spacer(modifier = Modifier.height(16.dp))
-        AppInfoCard(navigateToReleaseNotesScreen)
+        AboutCard(
+            modelName = airPodsState.modelName,
+            actualModel = airPodsState.actualModel,
+            serialNumbers = airPodsState.serialNumbers,
+            version = airPodsState.version3,
+            navigateToVersion = navigateToVersion,
+            titleRes = R.string.about_airpods,
+            collapsible = true
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        AppInfoCard(
+            navigateToReleaseNotesScreen = navigateToReleaseNotesScreen,
+            titleRes = R.string.about_app,
+            collapsible = true
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
