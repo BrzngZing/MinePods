@@ -24,7 +24,6 @@ package me.kavishdevar.librepods.presentation.screens
 import android.annotation.SuppressLint
 import android.content.Context.MODE_PRIVATE
 import android.content.Intent
-import android.content.SharedPreferences
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -61,7 +60,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.material3.toPath
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -85,7 +83,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -128,7 +125,6 @@ import kotlin.time.Duration.Companion.seconds
 @Composable
 fun AirPodsSettingsRoute(
     viewModel: AirPodsViewModel,
-    navigateToRename: () -> Unit,
     navigateToHearingProtection: () -> Unit,
     navigateToHearingAid: () -> Unit,
     navigateToLeftLongPress: () -> Unit,
@@ -137,7 +133,6 @@ fun AirPodsSettingsRoute(
     navigateToHeadTracking: () -> Unit,
     navigateToAccessibility: () -> Unit,
     navigateToTroubleshooting: () -> Unit,
-    navigateToCallControl: () -> Unit,
     navigateToConversationAwareness: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -166,7 +161,6 @@ fun AirPodsSettingsRoute(
             setOffListeningMode = viewModel::setOffListeningMode,
             disconnect = viewModel::disconnect,
 
-            navigateToRename = navigateToRename,
             navigateToHearingProtection = navigateToHearingProtection,
             navigateToHearingAid = navigateToHearingAid,
             navigateToLeftLongPress = navigateToLeftLongPress,
@@ -175,7 +169,6 @@ fun AirPodsSettingsRoute(
             navigateToHeadTracking = navigateToHeadTracking,
             navigateToAccessibility = navigateToAccessibility,
             navigateToTroubleshooting = navigateToTroubleshooting,
-            navigateToCallControl = navigateToCallControl,
             navigateToConversationAwareness = navigateToConversationAwareness,
 
             activateDemoMode = viewModel::activateDemoMode,
@@ -202,7 +195,6 @@ fun AirPodsSettingsScreen(
         setOffListeningMode: (Boolean) -> Unit,
         disconnect: () -> Unit,
 
-        navigateToRename: () -> Unit,
         navigateToHearingProtection: () -> Unit,
         navigateToHearingAid: () -> Unit,
         navigateToLeftLongPress: () -> Unit,
@@ -211,36 +203,12 @@ fun AirPodsSettingsScreen(
         navigateToHeadTracking: () -> Unit,
         navigateToAccessibility: () -> Unit,
         navigateToTroubleshooting: () -> Unit,
-        navigateToCallControl: () -> Unit,
         navigateToConversationAwareness: () -> Unit,
 
         activateDemoMode: () -> Unit,
         reconnectFromSavedMac: () -> Unit,
 ) {
     val sharedPreferences = LocalContext.current.getSharedPreferences("settings", MODE_PRIVATE)
-    var deviceName by remember {
-        mutableStateOf(
-            TextFieldValue(
-                sharedPreferences.getString("name", state.deviceName).toString()
-            )
-        )
-    }
-
-    val nameChangeListener = remember {
-        SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == "name") {
-                deviceName =
-                    TextFieldValue(sharedPreferences.getString("name", "AirPods Pro").toString())
-            }
-        }
-    }
-
-    DisposableEffect(Unit) {
-        sharedPreferences.registerOnSharedPreferenceChangeListener(nameChangeListener)
-        onDispose {
-            sharedPreferences.unregisterOnSharedPreferenceChangeListener(nameChangeListener)
-        }
-    }
 
     if (state.isLocallyConnected) {
         val capabilities = state.capabilities
@@ -260,15 +228,7 @@ fun AirPodsSettingsScreen(
                 )
             }
             item(key = "spacer_battery") {
-                Spacer(modifier = Modifier.height(32.dp))
-            }
-
-            item(key = "name") {
-                StyledListItem(
-                    name = stringResource(R.string.name),
-                    description = deviceName.text,
-                    onClick = navigateToRename,
-                )
+                Spacer(modifier = Modifier.height(18.dp))
             }
 
             val hasHearingAidCapability =
@@ -346,18 +306,6 @@ fun AirPodsSettingsScreen(
                 }
             }
 
-            item(key = "spacer_call") {
-                Spacer(modifier = Modifier.height(16.dp))
-            }
-            item(key = "call_control") {
-                StyledList {
-                    StyledListItem(
-                        name = stringResource(R.string.call_controls),
-                        onClick = navigateToCallControl
-                    )
-                }
-            }
-
 //                if (capabilities.contains(Capability.STEM_CONFIG) && !BuildConfig.PLAY_BUILD) {
 //                    item(key = "spacer_camera") { Spacer(modifier = Modifier.height(16.dp)) }
 //                    item(key = "camera_control") {
@@ -374,33 +322,15 @@ fun AirPodsSettingsScreen(
             item(key = "spacer_audio") { Spacer(modifier = Modifier.height(16.dp)) }
             item(key = "audio") {
                 val model = state.instance?.model ?: AirPodsPro3()
-                val adaptiveVolumeCapability =
-                    model.capabilities.contains(Capability.ADAPTIVE_VOLUME)
                 val conversationAwarenessCapability =
                     model.capabilities.contains(Capability.CONVERSATION_AWARENESS)
                 val loudSoundReductionCapability =
                     model.capabilities.contains(Capability.LOUD_SOUND_REDUCTION)
-                val adaptiveAudioCapability =
-                    model.capabilities.contains(Capability.ADAPTIVE_VOLUME)
-
-                val adaptiveVolumeChecked =
-                    state.controlStates[AACPManager.Companion.ControlCommandIdentifiers.ADAPTIVE_VOLUME_CONFIG]?.getOrNull(
-                        0
-                    ) == 0x01.toByte()
 
                 AudioSettings(
-                    adaptiveVolumeCapability = adaptiveVolumeCapability,
                     conversationAwarenessCapability = conversationAwarenessCapability,
                     loudSoundReductionCapability = loudSoundReductionCapability,
-                    adaptiveAudioCapability = adaptiveAudioCapability,
                     customEqCapability = true,
-                    adaptiveVolumeChecked = adaptiveVolumeChecked,
-                    onAdaptiveVolumeCheckedChange = { checked ->
-                        setControlCommandBoolean(
-                            AACPManager.Companion.ControlCommandIdentifiers.ADAPTIVE_VOLUME_CONFIG,
-                            checked
-                        )
-                    },
                     navigateToConversationAwareness = navigateToConversationAwareness,
                     loudSoundReductionChecked = state.loudSoundReductionEnabled,
                     onLoudSoundReductionCheckedChange = { checked ->
@@ -599,7 +529,6 @@ fun AirPodsSettingsScreenPreviewApple() {
                 setOffListeningMode = {},
                 disconnect = {},
 
-                navigateToRename = {},
                 navigateToHearingProtection = {},
                 navigateToHearingAid = {},
                 navigateToLeftLongPress = {},
@@ -608,7 +537,6 @@ fun AirPodsSettingsScreenPreviewApple() {
                 navigateToHeadTracking = {},
                 navigateToAccessibility = {},
                 navigateToTroubleshooting = {},
-                navigateToCallControl = {},
                 navigateToConversationAwareness = {},
 
                 activateDemoMode = {},

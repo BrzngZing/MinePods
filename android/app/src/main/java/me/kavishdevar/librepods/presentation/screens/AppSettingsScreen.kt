@@ -81,7 +81,6 @@ import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import me.kavishdevar.librepods.BuildConfig
 import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.bluetooth.AACPManager
-import me.kavishdevar.librepods.presentation.components.DeviceInfoCard
 import me.kavishdevar.librepods.presentation.components.StyledBottomSheet
 import me.kavishdevar.librepods.presentation.components.StyledButton
 import me.kavishdevar.librepods.presentation.components.StyledIconButton
@@ -99,9 +98,11 @@ import java.util.concurrent.TimeUnit
 fun AppSettingsScreen(
     viewModel: AppSettingsViewModel = viewModel(),
     airPodsViewModel: AirPodsViewModel,
+    navigateToCallControl: () -> Unit,
     navigateToMicrophoneSettings: () -> Unit,
     navigateToAboutAirPods: () -> Unit,
     navigateToAboutApp: () -> Unit,
+    navigateToDeviceInfo: () -> Unit,
     navigateToTroubleshooting: () -> Unit,
     navigateToOpenSourceLicenses: () -> Unit
 ) {
@@ -229,6 +230,11 @@ fun AppSettingsScreen(
             }
             StyledList {
                 StyledListItem(
+                    name = stringResource(R.string.call_controls),
+                    onClick = navigateToCallControl,
+                )
+
+                StyledListItem(
                     name = stringResource(R.string.microphone_mode),
                     description = selectedMicrophoneModeText,
                     onClick = navigateToMicrophoneSettings,
@@ -321,20 +327,21 @@ fun AppSettingsScreen(
             )
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
-        DeviceInfoCard()
         Spacer(modifier = Modifier.height(16.dp))
         StyledList {
             StyledListItem(
                 name = stringResource(R.string.about_airpods),
                 onClick = navigateToAboutAirPods,
             )
-        }
-        Spacer(modifier = Modifier.height(16.dp))
-        StyledList {
+
             StyledListItem(
                 name = stringResource(R.string.about_app),
                 onClick = navigateToAboutApp,
+            )
+
+            StyledListItem(
+                name = stringResource(R.string.device_info),
+                onClick = navigateToDeviceInfo,
             )
         }
 

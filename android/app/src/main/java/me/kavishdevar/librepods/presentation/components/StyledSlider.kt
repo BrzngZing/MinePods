@@ -21,13 +21,16 @@ package me.kavishdevar.librepods.presentation.components
 import android.annotation.SuppressLint
 import android.content.res.Configuration
 import android.util.Log
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,10 +45,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -53,17 +52,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.util.VelocityTracker
-import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -76,140 +73,15 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.Wallpapers.GREEN_DOMINATED_EXAMPLE
-import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastCoerceIn
 import androidx.compose.ui.util.fastRoundToInt
 import androidx.compose.ui.util.lerp
-import com.kyant.backdrop.Backdrop
-import com.kyant.backdrop.backdrops.layerBackdrop
-import com.kyant.backdrop.backdrops.rememberCombinedBackdrop
-import com.kyant.backdrop.backdrops.rememberLayerBackdrop
-import com.kyant.backdrop.drawBackdrop
-import com.kyant.backdrop.effects.blur
-import com.kyant.backdrop.effects.lens
-import com.kyant.backdrop.highlight.Highlight
-import com.kyant.backdrop.shadow.InnerShadow
-import com.kyant.backdrop.shadow.Shadow
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.presentation.theme.LibrePodsTheme
-import me.kavishdevar.librepods.utils.inspectDragGestures
 import kotlin.math.abs
 import kotlin.math.roundToInt
-
-@Composable
-fun rememberMomentumAnimation(
-    maxScale: Float,
-    progressAnimationSpec: FiniteAnimationSpec<Float> =
-        spring(1f, 1000f, 0.01f),
-    velocityAnimationSpec: FiniteAnimationSpec<Float> =
-        spring(0.5f, 250f, 5f),
-    scaleXAnimationSpec: FiniteAnimationSpec<Float> =
-        spring(0.4f, 400f, 0.01f),
-    scaleYAnimationSpec: FiniteAnimationSpec<Float> =
-        spring(0.6f, 400f, 0.01f)
-): MomentumAnimation {
-    val animationScope = rememberCoroutineScope()
-    return remember(
-        maxScale,
-        animationScope,
-        progressAnimationSpec,
-        velocityAnimationSpec,
-        scaleXAnimationSpec,
-        scaleYAnimationSpec
-    ) {
-        MomentumAnimation(
-            maxScale = maxScale,
-            animationScope = animationScope,
-            progressAnimationSpec = progressAnimationSpec,
-            velocityAnimationSpec = velocityAnimationSpec,
-            scaleXAnimationSpec = scaleXAnimationSpec,
-            scaleYAnimationSpec = scaleYAnimationSpec
-        )
-    }
-}
-
-class MomentumAnimation(
-    val maxScale: Float,
-    private val animationScope: CoroutineScope,
-    private val progressAnimationSpec: FiniteAnimationSpec<Float>,
-    private val velocityAnimationSpec: FiniteAnimationSpec<Float>,
-    private val scaleXAnimationSpec: FiniteAnimationSpec<Float>,
-    private val scaleYAnimationSpec: FiniteAnimationSpec<Float>
-) {
-
-    private val velocityTracker = VelocityTracker()
-
-    private val progressAnimation = Animatable(0f)
-    private val velocityAnimation = Animatable(0f)
-    private val scaleXAnimation = Animatable(1f)
-    private val scaleYAnimation = Animatable(1f)
-
-    val progress: Float get() = progressAnimation.value
-    val velocity: Float get() = velocityAnimation.value
-    val scaleX: Float get() = scaleXAnimation.value
-    val scaleY: Float get() = scaleYAnimation.value
-
-    var isDragging: Boolean by mutableStateOf(false)
-        private set
-
-    val modifier: Modifier = Modifier.pointerInput(Unit) {
-        inspectDragGestures(
-            onDragStart = {
-                isDragging = true
-                velocityTracker.resetTracking()
-                startPressingAnimation()
-            },
-            onDragEnd = { change ->
-                isDragging = false
-                val velocity = velocityTracker.calculateVelocity()
-                updateVelocity(velocity)
-                velocityTracker.addPointerInputChange(change)
-                velocityTracker.resetTracking()
-                endPressingAnimation()
-                settleVelocity()
-            },
-            onDragCancel = {
-                isDragging = false
-                velocityTracker.resetTracking()
-                endPressingAnimation()
-                settleVelocity()
-            }
-        ) { change, _ ->
-            isDragging = true
-            velocityTracker.addPointerInputChange(change)
-            val velocity = velocityTracker.calculateVelocity()
-            updateVelocity(velocity)
-        }
-    }
-
-    private fun updateVelocity(velocity: Velocity) {
-        animationScope.launch { velocityAnimation.animateTo(velocity.x, velocityAnimationSpec) }
-    }
-
-    private fun settleVelocity() {
-        animationScope.launch { velocityAnimation.animateTo(0f, velocityAnimationSpec) }
-    }
-
-    fun startPressingAnimation() {
-        animationScope.launch {
-            launch { progressAnimation.animateTo(1f, progressAnimationSpec) }
-            launch { scaleXAnimation.animateTo(maxScale, scaleXAnimationSpec) }
-            launch { scaleYAnimation.animateTo(maxScale, scaleYAnimationSpec) }
-        }
-    }
-
-    fun endPressingAnimation() {
-        animationScope.launch {
-            launch { progressAnimation.animateTo(0f, progressAnimationSpec) }
-            launch { scaleXAnimation.animateTo(1f, scaleXAnimationSpec) }
-            launch { scaleYAnimation.animateTo(1f, scaleYAnimationSpec) }
-        }
-    }
-}
 
 @SuppressLint("UnrememberedMutableState")
 @Composable
@@ -218,7 +90,6 @@ fun StyledSlider(
     value: Float,
     onValueChange: (Float) -> Unit,
     valueRange: ClosedFloatingPointRange<Float>,
-    backdrop: Backdrop = rememberLayerBackdrop(),
     snapPoints: List<Float> = emptyList(),
     snapThreshold: Float = 0.05f,
     startIcon: String? = null,
@@ -251,16 +122,22 @@ fun StyledSlider(
                     .fastCoerceIn(0f, 1f)
             }
 
-            val sliderBackdrop = rememberLayerBackdrop()
             val trackWidthState = remember { mutableFloatStateOf(0f) }
             val trackPositionState = remember { mutableFloatStateOf(0f) }
             val startIconWidthState = remember { mutableFloatStateOf(0f) }
-            val endIconWidthState = remember { mutableFloatStateOf(0f) }
             val density = LocalDensity.current
             val haptics = LocalHapticFeedback.current
             var lastDragValue by remember { mutableFloatStateOf(value) }
 
-            val momentumAnimation = rememberMomentumAnimation(maxScale = 1.5f)
+            var isPressed by remember { mutableStateOf(false) }
+            val thumbScale by animateFloatAsState(
+                targetValue = if (isPressed && enabled) 1.2f else 1f,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                ),
+                label = "thumbScale"
+            )
 
             val content = @Composable {
                 Box(
@@ -270,7 +147,6 @@ fun StyledSlider(
                     Box(
                         Modifier
                             .padding(vertical = 4.dp)
-                            .layerBackdrop(sliderBackdrop)
                             .fillMaxWidth()
                     ) {
                         Column(
@@ -385,7 +261,7 @@ fun StyledSlider(
                                             modifier = Modifier
                                                 .padding(horizontal = 12.dp)
                                                 .onGloballyPositioned {
-                                                    endIconWidthState.floatValue =
+                                                    startIconWidthState.floatValue =
                                                         it.size.width.toFloat()
                                                 }
                                         )
@@ -447,6 +323,8 @@ fun StyledSlider(
                                     else
                                         with(density) { 8.dp.toPx() }
 
+                                scaleX = thumbScale
+                                scaleY = thumbScale
                                 translationX =
                                     (startOffset + fraction * trackWidthState.floatValue - size.width / 2f)
                                         .fastCoerceIn(
@@ -463,6 +341,14 @@ fun StyledSlider(
                             .then(
                                 if (enabled) {
                                     Modifier
+                                        .pointerInput(Unit) {
+                                            awaitEachGesture {
+                                                awaitFirstDown(requireUnconsumed = false)
+                                                isPressed = true
+                                                waitForUpOrCancellation()
+                                                isPressed = false
+                                            }
+                                        }
                                         .draggable(
                                             rememberDraggableState { delta ->
                                                 val trackWidth = trackWidthState.floatValue
@@ -501,66 +387,27 @@ fun StyledSlider(
                                             Orientation.Horizontal,
                                             startDragImmediately = true,
                                             onDragStarted = {
+                                                isPressed = true
                                                 lastDragValue = value
                                             },
                                             onDragStopped = {
+                                                isPressed = false
                                                 onValueChange((value * 100).roundToInt() / 100f)
                                             }
                                         )
-                                        .then(momentumAnimation.modifier)
-                                        .drawBackdrop(
-                                            rememberCombinedBackdrop(backdrop, sliderBackdrop),
-                                            { RoundedCornerShape(28.dp) },
-                                            highlight = {
-                                                val progress = momentumAnimation.progress
-                                                Highlight.Ambient.copy(alpha = progress)
-                                            },
-                                            shadow = {
-                                                Shadow(
-                                                    radius = 4f.dp,
-                                                    color = Color.Black.copy(0.05f)
-                                                )
-                                            },
-                                            innerShadow = {
-                                                val progress = momentumAnimation.progress
-                                                InnerShadow(
-                                                    radius = 4f.dp * progress,
-                                                    alpha = progress
-                                                )
-                                            },
-                                            layerBlock = {
-                                                scaleX = momentumAnimation.scaleX
-                                                scaleY = momentumAnimation.scaleY
-                                                val velocity = momentumAnimation.velocity / 5000f
-                                                scaleX /= 1f - (velocity * 0.75f).fastCoerceIn(
-                                                    -0.15f,
-                                                    0.15f
-                                                )
-                                                scaleY *= 1f - (velocity * 0.25f).fastCoerceIn(
-                                                    -0.15f,
-                                                    0.15f
-                                                )
-                                            },
-                                            onDrawSurface = {
-                                                val progress = momentumAnimation.progress
-                                                drawRect(Color.White.copy(alpha = 1f - progress))
-                                            },
-                                            effects = {
-                                                val progress = momentumAnimation.progress
-                                                blur(8f.dp.toPx() * (1f - progress))
-                                                lens(
-                                                    refractionHeight = 6f.dp.toPx() * progress,
-                                                    refractionAmount = size.height / 2f * progress,
-                                                    depthEffect = true,
-                                                    chromaticAberration = true
-                                                )
-                                            }
-                                        )
                                 } else {
-                                    Modifier.background(trackColor, RoundedCornerShape(28.dp))
+                                    Modifier
                                 }
                             )
                             .size(40f.dp, 24f.dp)
+                            .shadow(
+                                elevation = 4.dp,
+                                shape = RoundedCornerShape(28.dp),
+                                ambientColor = Color.Black.copy(0.15f),
+                                spotColor = Color.Black.copy(0.15f)
+                            )
+                            .clip(RoundedCornerShape(28.dp))
+                            .background(if (enabled) Color.White else trackColor)
                     )
                 }
             }

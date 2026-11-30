@@ -27,14 +27,9 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 
 @Composable
 fun AudioSettings(
-    adaptiveVolumeCapability: Boolean,
     conversationAwarenessCapability: Boolean,
     loudSoundReductionCapability: Boolean,
-    adaptiveAudioCapability: Boolean,
     customEqCapability: Boolean,
-
-    adaptiveVolumeChecked: Boolean,
-    onAdaptiveVolumeCheckedChange: (Boolean) -> Unit,
 
     navigateToConversationAwareness: () -> Unit,
 
@@ -45,38 +40,28 @@ fun AudioSettings(
 
     vendorIdHook: Boolean
 ) {
-    if (adaptiveVolumeCapability || conversationAwarenessCapability || loudSoundReductionCapability || adaptiveAudioCapability) {
-        StyledList(title = stringResource(R.string.audio)) {
-            if (adaptiveVolumeCapability) {
-                StyledToggle(
-                    label = stringResource(R.string.personalized_volume),
-                    checked = adaptiveVolumeChecked,
-                    onCheckedChange = onAdaptiveVolumeCheckedChange,
-                )
-            }
+    StyledList(title = stringResource(R.string.audio)) {
+        if (conversationAwarenessCapability) {
+            StyledListItem(
+                name = stringResource(R.string.conversation_awareness),
+                onClick = navigateToConversationAwareness,
+            )
+        }
 
-            if (conversationAwarenessCapability) {
-                StyledListItem(
-                    name = stringResource(R.string.conversation_awareness),
-                    onClick = navigateToConversationAwareness,
-                )
-            }
+        if (loudSoundReductionCapability && vendorIdHook) {
+            StyledToggle(
+                label = stringResource(R.string.loud_sound_reduction),
+                description = stringResource(R.string.loud_sound_reduction_description),
+                checked = loudSoundReductionChecked,
+                onCheckedChange = onLoudSoundReductionCheckedChange,
+            )
+        }
 
-            if (loudSoundReductionCapability && vendorIdHook) {
-                StyledToggle(
-                    label = stringResource(R.string.loud_sound_reduction),
-                    description = stringResource(R.string.loud_sound_reduction_description),
-                    checked = loudSoundReductionChecked,
-                    onCheckedChange = onLoudSoundReductionCheckedChange,
-                )
-            }
-
-            if (customEqCapability) {
-                StyledListItem(
-                    name = stringResource(R.string.equalizer),
-                    onClick = navigateToEqualizer,
-                )
-            }
+        if (customEqCapability) {
+            StyledListItem(
+                name = stringResource(R.string.equalizer),
+                onClick = navigateToEqualizer,
+            )
         }
     }
 }

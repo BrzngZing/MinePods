@@ -219,42 +219,62 @@ fun AccessibilitySettingsScreen(viewModel: AirPodsViewModel, navigateToTranspare
             }
         }
 
-        StyledToggle(
-            label = stringResource(R.string.ear_detection),
-            checked = state.automaticEarDetectionEnabled,
-            onCheckedChange = viewModel::setAutomaticEarDetectionEnabled,
-        )
-
-        StyledToggle(
-            label = stringResource(R.string.optimized_charging),
-            description = stringResource(R.string.optimized_charging_description),
-            checked = state.dynamicEndOfCharge,
-            onCheckedChange = viewModel::setDynamicEndOfCharge,
-        )
-
-        if (state.capabilities.contains(Capability.SLEEP_DETECTION)) {
-            val sleepDetectionId =
-                AACPManager.Companion.ControlCommandIdentifiers.SLEEP_DETECTION_CONFIG
+        StyledList(
+            title = stringResource(R.string.feature_options)
+        ) {
             StyledToggle(
-                label = stringResource(R.string.sleep_detection),
-                checked = state.controlStates[sleepDetectionId]?.getOrNull(0) == 0x01.toByte(),
+                label = stringResource(R.string.ear_detection),
+                checked = state.automaticEarDetectionEnabled,
+                onCheckedChange = viewModel::setAutomaticEarDetectionEnabled,
+            )
+
+            StyledToggle(
+                label = stringResource(R.string.optimized_charging),
+                description = stringResource(R.string.optimized_charging_description),
+                checked = state.dynamicEndOfCharge,
+                onCheckedChange = viewModel::setDynamicEndOfCharge,
+            )
+
+            if (state.capabilities.contains(Capability.SLEEP_DETECTION)) {
+                val sleepDetectionId =
+                    AACPManager.Companion.ControlCommandIdentifiers.SLEEP_DETECTION_CONFIG
+                StyledToggle(
+                    label = stringResource(R.string.sleep_detection),
+                    checked = state.controlStates[sleepDetectionId]?.getOrNull(0) == 0x01.toByte(),
+                    onCheckedChange = {
+                        viewModel.setControlCommandBoolean(sleepDetectionId, it)
+                    },
+                )
+            }
+
+            if (state.capabilities.contains(Capability.ADAPTIVE_VOLUME)) {
+                StyledToggle(
+                    label = stringResource(R.string.personalized_volume),
+                    description = stringResource(R.string.personalized_volume_description),
+                    checked = state.controlStates[AACPManager.Companion.ControlCommandIdentifiers.ADAPTIVE_VOLUME_CONFIG]?.getOrNull(
+                        0
+                    ) == 0x01.toByte(),
+                    onCheckedChange = {
+                        viewModel.setControlCommandBoolean(
+                            AACPManager.Companion.ControlCommandIdentifiers.ADAPTIVE_VOLUME_CONFIG,
+                            it
+                        )
+                    },
+                )
+            }
+
+            StyledToggle(
+                label = stringResource(R.string.noise_cancellation_single_airpod),
+                checked = state.controlStates[AACPManager.Companion.ControlCommandIdentifiers.ONE_BUD_ANC_MODE]?.getOrNull(
+                    0
+                ) == 0x01.toByte(),
                 onCheckedChange = {
-                    viewModel.setControlCommandBoolean(sleepDetectionId, it)
+                    viewModel.setControlCommandBoolean(
+                        AACPManager.Companion.ControlCommandIdentifiers.ONE_BUD_ANC_MODE, it
+                    )
                 },
             )
         }
-
-        StyledToggle(
-            label = stringResource(R.string.noise_cancellation_single_airpod),
-            checked = state.controlStates[AACPManager.Companion.ControlCommandIdentifiers.ONE_BUD_ANC_MODE]?.getOrNull(
-                0
-            ) == 0x01.toByte(),
-            onCheckedChange = {
-                viewModel.setControlCommandBoolean(
-                    AACPManager.Companion.ControlCommandIdentifiers.ONE_BUD_ANC_MODE, it
-                )
-            },
-        )
 
         if (state.capabilities.contains(Capability.LOUD_SOUND_REDUCTION) && state.vendorIdHook) {
             StyledToggle(

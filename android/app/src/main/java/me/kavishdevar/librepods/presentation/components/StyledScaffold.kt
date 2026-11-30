@@ -27,7 +27,9 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -59,7 +61,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -79,6 +83,8 @@ import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import me.kavishdevar.librepods.R
 
+private val BarFadeHeight = 28.dp
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StyledScaffold(
@@ -87,12 +93,14 @@ fun StyledScaffold(
     title: String,
     showBackButton: Boolean = false,
     onNavigateBack: () -> Unit = {},
+    onTitleClick: (() -> Unit)? = null,
     actionButtons: List<@Composable (backdrop: LayerBackdrop) -> Unit> = emptyList(),
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     content: @Composable () -> Unit
 ) {
     val isDarkTheme = isSystemInDarkTheme()
     val hazeState = rememberHazeState(blurEnabled = true)
+    val density = LocalDensity.current
 
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -153,10 +161,12 @@ fun StyledScaffold(
                         ),
                         modifier = Modifier
                             .zIndex(2f)
-                            .height(64.dp + topPadding)
+                            .height(64.dp + topPadding + BarFadeHeight)
                             .fillMaxWidth()
                             .layerBackdrop(backdrop)
                     ){
+                        val barBottomPx = with(density) { (64.dp + topPadding).toPx() }
+                        val fadeEndPx = barBottomPx + with(density) { BarFadeHeight.toPx() }
                         Box(
                             modifier = Modifier.hazeEffect(
                                 state = hazeState,
@@ -170,6 +180,16 @@ fun StyledScaffold(
                                     )
                                 )
                                 blurRadius = 6.dp
+                                // Keep the bar itself fully blurred and fade both the blur and the
+                                // tint out below it, so content does not meet a hard blurred edge.
+                                mask = Brush.verticalGradient(
+                                    colorStops = arrayOf(
+                                        0f to Color.Black,
+                                        1f to Color.Transparent
+                                    ),
+                                    startY = barBottomPx,
+                                    endY = fadeEndPx
+                                )
                             }
                         ) {
 
@@ -184,7 +204,13 @@ fun StyledScaffold(
                                             color = if (isDarkTheme) Color.White else Color.Black,
                                             fontFamily = FontFamily(Font(R.font.sf_pro))
                                         ),
-                                        modifier = Modifier.fillMaxWidth(),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable(
+                                                enabled = onTitleClick != null,
+                                                indication = null,
+                                                interactionSource = remember { MutableInteractionSource() }
+                                            ) { onTitleClick?.invoke() },
                                         textAlign = TextAlign.Center
                                     )
                                 }

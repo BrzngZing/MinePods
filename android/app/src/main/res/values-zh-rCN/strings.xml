@@ -2,6 +2,8 @@
     <string name="app_description">让你的 AirPods 摆脱苹果的生态系统。</string>
     <string name="app_widget_description">在主屏幕上即可查看 AirPods 的电池状态！</string>
     <string name="accessibility">辅助功能</string>
+    <string name="feature_options">功能选项</string>
+    <string name="personalized_volume_description">根据周围环境的噪声大小自动调整媒体音量。</string>
     <string name="tone_volume">提示声音量</string>
     <string name="audio">音频</string>
     <string name="adaptive_audio">自适应音频</string>

@@ -121,6 +121,23 @@ git diff upstream/main...HEAD
     its `Screen.AdaptiveStrength` route and all `navigateToAdaptiveStrength` plumbing.
   - New `AdaptiveAudioSlider` component debounces slider changes (150 ms) before writing
     `AUTO_ANC_STRENGTH`, matching the old screen's behaviour.
+- **Grouped the 辅助功能 toggles into one card.** 自动人耳检测, 优化充电上限, 入睡时暂停媒体,
+  个性化音量 and 一只 AirPod 入耳时使用降噪 share a single white card with dividers under a new
+  功能选项 section header, like the 按住时长 list.
+- **个性化音量 moved off the device page.** The toggle now lives in 辅助功能 below 入睡时暂停媒体 and
+  gained an info dot explaining that it adjusts the media volume based on surrounding noise.
+- **Folded 设备信息 into a row.** The device-info card is no longer shown inline in 设置; 关于耳机,
+  关于应用 and 设备信息 now share one card, and 设备信息 opens the new `DeviceInfoScreen`.
+  `DeviceInfoCard` lost its own section title because the page top bar already shows it.
+- **Unified slider interaction.** `StyledSlider` dropped the backdrop, lens/blur and momentum
+  velocity effects. The thumb is now a plain white pill that grows slightly while pressed and can be
+  dragged immediately; snap points, haptics, icons and labels are unchanged.
+- **Rename from the title bar.** The 名称 row was removed from the device page. Tapping the title
+  text on the main page opens `RenameScreen`, and the title always shows the custom name.
+- **Gradual top-bar blur.** The blurred header now extends below the bar with a vertical mask, so the
+  blur and tint fade out instead of ending on a hard edge.
+- **通话控制 moved to 设置.** It is now the first row of the card that holds 麦克风模式, directly above
+  it, and was removed from the device page.
 
 ## License notice
 

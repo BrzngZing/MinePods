@@ -53,6 +53,7 @@ fun NavigationRoot(
         Screen.AppSettings -> stringResource(R.string.settings)
         Screen.AboutAirPods -> stringResource(R.string.about_airpods)
         Screen.AboutApp -> stringResource(R.string.about_app)
+        Screen.DeviceInfo -> stringResource(R.string.device_info)
         Screen.CallControlOverview -> stringResource(R.string.call_controls)
         Screen.ConversationAwareness -> stringResource(R.string.conversation_awareness)
 //        Screen.CameraControl -> stringResource(R.string.camera_control)
@@ -109,6 +110,9 @@ fun NavigationRoot(
         title = title,
         showBackButton = backStack.size > 1,
         onNavigateBack = { backStack.removeAt(backStack.lastIndex) },
+        onTitleClick = if (currentScreen == Screen.AirPodsSettings) {
+            { backStack.add(Screen.Rename) }
+        } else null,
         actionButtons = actionButtons
     ) {
         AppNavGraph(

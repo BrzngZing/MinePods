@@ -8,7 +8,7 @@ import me.kavishdevar.librepods.utils.XposedState
 
 @Composable
 fun DeviceInfoCard() {
-    StyledList(title = stringResource(R.string.device_info)) {
+    StyledList {
         StyledListItem(
             name = stringResource(R.string.manufacturer),
             description = Build.MANUFACTURER,
