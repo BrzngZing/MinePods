@@ -27,7 +27,21 @@ git diff upstream/main...HEAD
 
 - Added this `MODIFICATIONS.md`.
 - Added a fork notice at the top of `README.md` identifying this repository as an unofficial fork.
-- No source code, resource, build configuration, or license changes yet.
+- **Changed `applicationId`** from `me.kavishdevar.librepods` to `com.brzngzing.librepods`
+  (`namespace` and Kotlin package names are unchanged, so the source tree still matches upstream).
+- Replaced hardcoded `me.kavishdevar.librepods` package strings that would break once the
+  application id changed:
+  - `AirPodsService.kt`: `android.resource://` authority in `resToUri()` and the
+    `METADATA_COMPANION_APP` value now use the runtime package name.
+  - `PopupWindow.kt`, `IslandWindow.kt`: `android.resource://` video URIs now use the runtime package name.
+  - `KotlinModule.kt`, `XposedRemotePrefImpl.kt`: Xposed remote-preferences group and the resource-URI
+    filter now use `BuildConfig.APPLICATION_ID`.
+- Pointed the update channel at this fork instead of upstream: root `update_nonpatch.json`,
+  `extras/update_nonpatch.json` and `root-module-manual/module.prop` (`author`, `updateJson`).
+- Updated the root-module `privapp-permissions` package to `com.brzngzing.librepods`.
+- Updated in-app links (`AppSettingsScreen` bug report, `ReleaseNotesScreen`) from the upstream
+  repository to this fork.
+- No UI or notification behaviour changes yet.
 
 ## License notice
 
