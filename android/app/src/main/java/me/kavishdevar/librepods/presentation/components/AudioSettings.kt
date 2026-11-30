@@ -42,7 +42,6 @@ fun AudioSettings(
     loudSoundReductionChecked: Boolean,
     onLoudSoundReductionCheckedChange: (Boolean) -> Unit,
 
-    navigateToAdaptiveStrength: () -> Unit,
     navigateToEqualizer: () -> Unit,
 
     vendorIdHook: Boolean
@@ -73,13 +72,6 @@ fun AudioSettings(
                     description = stringResource(R.string.loud_sound_reduction_description),
                     checked = loudSoundReductionChecked,
                     onCheckedChange = onLoudSoundReductionCheckedChange,
-                )
-            }
-
-            if (adaptiveAudioCapability) {
-                StyledListItem(
-                    name = stringResource(R.string.adaptive_audio),
-                    onClick = navigateToAdaptiveStrength,
                 )
             }
 

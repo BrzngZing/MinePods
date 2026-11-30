@@ -96,6 +96,12 @@ git diff upstream/main...HEAD
   - 通话控制 is collapsed by default as well.
   - `StyledList` gained `collapsible` / `initiallyExpanded` parameters (animated expand/collapse with
     a rotating chevron), used by `AboutCard`, `AppInfoCard` and `CallControlSettings`.
+- **Moved the adaptive audio slider inline.** The 自定义自适应音频 slider now appears directly under
+  聆听模式 on the device page, and only while the listening mode is 自适应:
+  - Removed the "自适应音频" row from the 音频 section and the separate `AdaptiveStrengthScreen`,
+    its `Screen.AdaptiveStrength` route and all `navigateToAdaptiveStrength` plumbing.
+  - New `AdaptiveAudioSlider` component debounces slider changes (150 ms) before writing
+    `AUTO_ANC_STRENGTH`, matching the old screen's behaviour.
 
 ## License notice
 

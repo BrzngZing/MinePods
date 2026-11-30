@@ -104,7 +104,9 @@ import me.kavishdevar.librepods.bluetooth.AACPManager
 import me.kavishdevar.librepods.bluetooth.ATTHandles
 import me.kavishdevar.librepods.data.AirPodsPro3
 import me.kavishdevar.librepods.data.Capability
+import me.kavishdevar.librepods.data.NoiseControlMode
 import me.kavishdevar.librepods.presentation.MaterialIcons
+import me.kavishdevar.librepods.presentation.components.AdaptiveAudioSlider
 import me.kavishdevar.librepods.presentation.components.AudioSettings
 import me.kavishdevar.librepods.presentation.components.BatteryView
 import me.kavishdevar.librepods.presentation.components.CallControlSettings
@@ -132,7 +134,6 @@ fun AirPodsSettingsRoute(
     navigateToHearingAid: () -> Unit,
     navigateToLeftLongPress: () -> Unit,
     navigateToRightLongPress: () -> Unit,
-    navigateToAdaptiveStrength: () -> Unit,
     navigateToEqualizer: () -> Unit,
     navigateToHeadTracking: () -> Unit,
     navigateToAccessibility: () -> Unit,
@@ -174,7 +175,6 @@ fun AirPodsSettingsRoute(
             navigateToHearingAid = navigateToHearingAid,
             navigateToLeftLongPress = navigateToLeftLongPress,
             navigateToRightLongPress = navigateToRightLongPress,
-            navigateToAdaptiveStrength = navigateToAdaptiveStrength,
             navigateToEqualizer = navigateToEqualizer,
             navigateToHeadTracking = navigateToHeadTracking,
             navigateToAccessibility = navigateToAccessibility,
@@ -214,7 +214,6 @@ fun AirPodsSettingsScreen(
         navigateToHearingAid: () -> Unit,
         navigateToLeftLongPress: () -> Unit,
         navigateToRightLongPress: () -> Unit,
-        navigateToAdaptiveStrength: () -> Unit,
         navigateToEqualizer: () -> Unit,
         navigateToHeadTracking: () -> Unit,
         navigateToAccessibility: () -> Unit,
@@ -305,18 +304,38 @@ fun AirPodsSettingsScreen(
                 item(key = "spacer_noise") {
                     Spacer(modifier = Modifier.height(16.dp))
                 }
+                val listeningModeValue =
+                    state.controlStates[AACPManager.Companion.ControlCommandIdentifiers.LISTENING_MODE]?.getOrNull(
+                        0
+                    )?.toInt() ?: 3
                 item(key = "listening_mode") {
                     NoiseControlSettings(
                         showOffListeningMode = state.offListeningMode,
-                        noiseControlModeValue = state.controlStates[AACPManager.Companion.ControlCommandIdentifiers.LISTENING_MODE]?.getOrNull(
-                            0
-                        )?.toInt() ?: 3,
+                        noiseControlModeValue = listeningModeValue,
                         onNoiseControlModeChanged = {
                             setControlCommandInt(
                                 AACPManager.Companion.ControlCommandIdentifiers.LISTENING_MODE, it
                             )
                         },
                     )
+                }
+                if (listeningModeValue == NoiseControlMode.ADAPTIVE.ordinal + 1) {
+                    item(key = "spacer_adaptive_strength") {
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+                    item(key = "adaptive_strength") {
+                        AdaptiveAudioSlider(
+                            strength = state.controlStates[AACPManager.Companion.ControlCommandIdentifiers.AUTO_ANC_STRENGTH]?.getOrNull(
+                                0
+                            )?.toInt(),
+                            onStrengthChange = {
+                                setControlCommandByte(
+                                    AACPManager.Companion.ControlCommandIdentifiers.AUTO_ANC_STRENGTH,
+                                    it
+                                )
+                            }
+                        )
+                    }
                 }
             }
 
@@ -414,7 +433,6 @@ fun AirPodsSettingsScreen(
                             byteArrayOf(if (checked) 0x01.toByte() else 0x00.toByte())
                         )
                     },
-                    navigateToAdaptiveStrength = navigateToAdaptiveStrength,
                     navigateToEqualizer = navigateToEqualizer,
                     vendorIdHook = state.vendorIdHook
                 )
@@ -663,7 +681,6 @@ fun AirPodsSettingsScreenPreviewApple() {
                 navigateToHearingAid = {},
                 navigateToLeftLongPress = {},
                 navigateToRightLongPress = {},
-                navigateToAdaptiveStrength = {},
                 navigateToEqualizer = {},
                 navigateToHeadTracking = {},
                 navigateToAccessibility = {},

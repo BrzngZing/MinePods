@@ -40,9 +40,6 @@ sealed interface Screen: NavKey {
     @Serializable
     data object HearingAidAdjustments: Screen
 
-    @Serializable
-    data object AdaptiveStrength: Screen
-
 //    @Serializable
 //    data object CameraControl: Screen
 
