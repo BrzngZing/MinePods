@@ -212,6 +212,14 @@ fun AppSettingsScreen(
             )
             Spacer(modifier = Modifier.height(16.dp))
 
+            StyledToggle(
+                label = stringResource(R.string.automatically_connect),
+                description = stringResource(R.string.automatically_connect_description),
+                checked = airPodsState.automaticConnectionEnabled,
+                onCheckedChange = airPodsViewModel::setAutomaticConnectionEnabled,
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+
             val microphoneModeId = AACPManager.Companion.ControlCommandIdentifiers.MIC_MODE
             val selectedMicrophoneModeText = when (airPodsState.controlStates[microphoneModeId]?.getOrNull(0) ?: 0x00.toByte()) {
                 0x00.toByte() -> stringResource(R.string.microphone_automatic)

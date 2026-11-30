@@ -99,6 +99,11 @@ git diff upstream/main...HEAD
   - 对话感知 moved from 设置 back to the device page's 音频 card as a row (the old inline toggle)
     that opens `ConversationAwarenessScreen`. That page now holds the master 对话感知 toggle,
     暂停音乐, 相对音量 and the 对话感知音量 slider, and the 设置 section was removed.
+  - Moved more options off the device page:
+    - 自动人耳检测, 优化充电上限 and 入睡时暂停媒体 now sit in 辅助功能, in that order above
+      一只 AirPod 入耳时使用降噪. The 聆听模式 section header above that toggle was removed.
+    - 自动连接到此设备 moved into 设置, directly above 麦克风模式 (its info dot keeps the long
+      explanation). The old `ConnectionSettings` component was deleted.
 - **Collapsed long descriptions into info dots.** Rows no longer show a paragraph of gray helper text.
   Instead a small gray circled `!` sits next to the label; tapping it opens the text in a rounded
   popup:

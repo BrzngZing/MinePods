@@ -109,7 +109,6 @@ import me.kavishdevar.librepods.presentation.MaterialIcons
 import me.kavishdevar.librepods.presentation.components.AdaptiveAudioSlider
 import me.kavishdevar.librepods.presentation.components.AudioSettings
 import me.kavishdevar.librepods.presentation.components.BatteryView
-import me.kavishdevar.librepods.presentation.components.ConnectionSettings
 import me.kavishdevar.librepods.presentation.components.HearingHealthSettings
 import me.kavishdevar.librepods.presentation.components.NoiseControlSettings
 import me.kavishdevar.librepods.presentation.components.PressAndHoldSettings
@@ -164,9 +163,6 @@ fun AirPodsSettingsRoute(
 
             setATTCharacteristicValue = viewModel::setATTCharacteristicValue,
 
-            onAutomaticEarDetectionChanged = viewModel::setAutomaticEarDetectionEnabled,
-            onAutomaticConnectionChanged = viewModel::setAutomaticConnectionEnabled,
-            setDynamicEndOfCharge = viewModel::setDynamicEndOfCharge,
             setOffListeningMode = viewModel::setOffListeningMode,
             disconnect = viewModel::disconnect,
 
@@ -203,9 +199,6 @@ fun AirPodsSettingsScreen(
         setControlCommandByte: (AACPManager.Companion.ControlCommandIdentifiers, Byte) -> Unit,
         setATTCharacteristicValue: (ATTHandles, ByteArray) -> Unit,
 
-        onAutomaticEarDetectionChanged: (Boolean) -> Unit,
-        onAutomaticConnectionChanged: (Boolean) -> Unit,
-        setDynamicEndOfCharge: (Boolean) -> Unit,
         setOffListeningMode: (Boolean) -> Unit,
         disconnect: () -> Unit,
 
@@ -421,28 +414,6 @@ fun AirPodsSettingsScreen(
                 )
             }
 
-            item(key = "spacer_connection") { Spacer(modifier = Modifier.height(16.dp)) }
-            item(key = "connection") {
-                ConnectionSettings(
-                    automaticEarDetectionEnabled = state.automaticEarDetectionEnabled,
-                    onAutomaticEarDetectionChanged = onAutomaticEarDetectionChanged,
-                    automaticConnectionEnabled = state.automaticConnectionEnabled,
-                    onAutomaticConnectionChanged = onAutomaticConnectionChanged
-                )
-            }
-
-            if (capabilities.contains(Capability.SLEEP_DETECTION)) {
-                item(key = "spacer_sleep") { Spacer(modifier = Modifier.height(16.dp)) }
-                item(key = "sleep_detection") {
-                    val id = AACPManager.Companion.ControlCommandIdentifiers.SLEEP_DETECTION_CONFIG
-                    StyledToggle(
-                        label = stringResource(R.string.sleep_detection),
-                        checked = state.controlStates[id]?.getOrNull(0) == 0x01.toByte(),
-                        onCheckedChange = { setControlCommandBoolean(id, it) }
-                    )
-                }
-            }
-
             if (capabilities.contains(Capability.HEAD_GESTURES)) {
                 item(key = "spacer_head_tracking") { Spacer(modifier = Modifier.height(16.dp)) }
                 item(key = "head_tracking") {
@@ -455,16 +426,6 @@ fun AirPodsSettingsScreen(
                         onClick = navigateToHeadTracking
                     )
                 }
-            }
-
-            item(key = "spacer_dynamic_end_of_charge") { Spacer(modifier = Modifier.height(16.dp)) }
-            item(key = "dynamic_end_of_charge") {
-                StyledToggle(
-                    label = stringResource(R.string.optimized_charging),
-                    description = stringResource(R.string.optimized_charging_description),
-                    checked = state.dynamicEndOfCharge,
-                    onCheckedChange = setDynamicEndOfCharge
-                )
             }
 
             item(key = "spacer_accessibility") { Spacer(modifier = Modifier.height(16.dp)) }
@@ -635,9 +596,6 @@ fun AirPodsSettingsScreenPreviewApple() {
                 setControlCommandByte = { _, _ -> },
                 setATTCharacteristicValue = { _, _ -> },
 
-                onAutomaticEarDetectionChanged = {},
-                onAutomaticConnectionChanged = {},
-                setDynamicEndOfCharge = {},
                 setOffListeningMode = {},
                 disconnect = {},
 

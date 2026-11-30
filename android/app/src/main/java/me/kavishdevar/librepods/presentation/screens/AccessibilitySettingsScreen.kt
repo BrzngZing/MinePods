@@ -220,7 +220,31 @@ fun AccessibilitySettingsScreen(viewModel: AirPodsViewModel, navigateToTranspare
         }
 
         StyledToggle(
-            title = stringResource(R.string.listening_mode),
+            label = stringResource(R.string.ear_detection),
+            checked = state.automaticEarDetectionEnabled,
+            onCheckedChange = viewModel::setAutomaticEarDetectionEnabled,
+        )
+
+        StyledToggle(
+            label = stringResource(R.string.optimized_charging),
+            description = stringResource(R.string.optimized_charging_description),
+            checked = state.dynamicEndOfCharge,
+            onCheckedChange = viewModel::setDynamicEndOfCharge,
+        )
+
+        if (state.capabilities.contains(Capability.SLEEP_DETECTION)) {
+            val sleepDetectionId =
+                AACPManager.Companion.ControlCommandIdentifiers.SLEEP_DETECTION_CONFIG
+            StyledToggle(
+                label = stringResource(R.string.sleep_detection),
+                checked = state.controlStates[sleepDetectionId]?.getOrNull(0) == 0x01.toByte(),
+                onCheckedChange = {
+                    viewModel.setControlCommandBoolean(sleepDetectionId, it)
+                },
+            )
+        }
+
+        StyledToggle(
             label = stringResource(R.string.noise_cancellation_single_airpod),
             checked = state.controlStates[AACPManager.Companion.ControlCommandIdentifiers.ONE_BUD_ANC_MODE]?.getOrNull(
                 0
