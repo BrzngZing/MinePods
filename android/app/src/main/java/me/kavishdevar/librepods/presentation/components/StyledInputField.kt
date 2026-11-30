@@ -40,8 +40,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.kavishdevar.librepods.R
-import me.kavishdevar.librepods.presentation.theme.DesignSystem
-import me.kavishdevar.librepods.presentation.theme.LocalDesignSystem
 
 
 @Composable
@@ -49,28 +47,8 @@ fun StyledInputField(
     inputState: TextFieldState,
     focusRequester: FocusRequester,
     placeholder: String = "",
-    singleLine: Boolean = true,
-    forceApple: Boolean = false
+    singleLine: Boolean = true
 ) {
-    val m3eEnabled = LocalDesignSystem.current == DesignSystem.Material && !forceApple
-
-    if(m3eEnabled) {
-        TextField(
-            state = inputState,
-            placeholder = {
-                Text(
-                    text = placeholder,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f)
-                )
-            },
-            lineLimits = if (singleLine) TextFieldLineLimits.SingleLine else TextFieldLineLimits.Default,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-        )
-    }
-    else {
         val isDarkTheme = isSystemInDarkTheme()
         val backgroundColor = if (isDarkTheme) Color(0xFF1C1C1E) else Color(0xFFFFFFFF)
         val textColor = if (isDarkTheme) Color.White else Color.Black
@@ -174,5 +152,4 @@ fun StyledInputField(
                 )
             }
         }
-    }
 }

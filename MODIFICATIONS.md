@@ -53,7 +53,34 @@ git diff upstream/main...HEAD
     `show_island_popup` prefs and their ViewModel setters).
   - Removed the "Display over other apps" onboarding permission card and the
     `SYSTEM_ALERT_WINDOW` manifest permission, since no overlay windows remain.
-- No UI or notification behaviour changes yet.
+- **Removed the "unlock advanced features" verification and all premium gating.** The FOSS flavour
+  has no purchase, sponsor or verification step any more:
+  - Deleted the whole `billing/` package (`BillingManager`, `BillingProvider`,
+    `BillingProviderFactory`, `FOSSBillingProvider`, `PlayBillingProvider`).
+  - Removed the `com.android.vending.BILLING` manifest permission, the billing library dependency,
+    the version-catalog entry and the application-level billing initialisation.
+  - `AirPodsViewModel.kt`, `AppSettingsViewModel.kt`: dropped `isPremium`, `observeBilling()`,
+    `timeUntilFOSSPremiumExpiry`, the `premium_expiry_time` / `foss_upgraded` countdown and the
+    migration logic. Premium-gated features (head gestures, conversation awareness, etc.) are now
+    always enabled.
+  - Deleted `PurchaseScreen.kt`, `PurchaseViewModel.kt` and the `Screen.Purchase` route.
+  - Removed the "Unlock advanced features" buttons and the Play-billing expiry banner from
+    `AirPodsSettingsScreen`, `AppSettingsScreen`, `AccessibilitySettingsScreen`,
+    `AdaptiveStrengthScreen`, `HeadTrackingScreen`, `HearingProtectionScreen` and
+    `PressAndHoldSettingsScreen`, along with their `navigateToPurchase` parameters.
+- **Removed the incomplete "Use Material 3 Expressive" appearance.** The fork now always uses the
+  finished Apple-style theme, and all Material-only code was deleted:
+  - `Theme.kt`: `LibrePodsTheme` no longer takes an `m3eEnabled` flag and always uses
+    `AppleTypography`; the dynamic-colour Material branch is gone.
+  - Deleted `presentation/theme/LocalDesignSystem.kt` (`DesignSystem`, `LocalDesignSystem`), the
+    `MaterialTypography` set and the `MaterialButtonStyle` enum/parameters. `forceApple` and the
+    remaining Apple/Material component branches were simplified to the Apple path only.
+  - Removed the appearance toggle from `AppSettingsScreen`, the `m3eEnabled` UI state and
+    `setm3eEnabled()` preference from `AppSettingsViewModel`, and the `m3e_enabled` listener in
+    `MainActivity`.
+  - Removed the Material previews, the Material predictive-back transition in `AppNavGraph`, and
+    the Material 3 Expressive item from the release notes (`Updates.kt`).
+- No notification behaviour changes yet.
 
 ## License notice
 

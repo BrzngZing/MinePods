@@ -67,8 +67,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import me.kavishdevar.librepods.R
-import me.kavishdevar.librepods.presentation.theme.DesignSystem
-import me.kavishdevar.librepods.presentation.theme.LocalDesignSystem
 import me.kavishdevar.librepods.presentation.theme.sectionHeader
 
 @Composable
@@ -84,18 +82,17 @@ fun StyledListItem(
     leadingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null
 ) {
-    val m3eEnabled = LocalDesignSystem.current == DesignSystem.Material
     Column {
         title?.let {
             Box(
                 modifier = Modifier
-                    .background(if (m3eEnabled) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer)
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
                     .padding(horizontal = 16.dp)
-                    .padding(top = 4.dp, bottom = if (m3eEnabled) 8.dp else 4.dp)
+                    .padding(top = 4.dp, bottom = 4.dp)
             ) {
                 Text(
                     text = it,
-                    color = if (m3eEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.sectionHeader,
+                    color = MaterialTheme.colorScheme.sectionHeader,
                     style = MaterialTheme.typography.labelSmallEmphasized
                 )
             }
@@ -105,10 +102,10 @@ fun StyledListItem(
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .background(
-                    if (m3eEnabled) Color.Transparent else MaterialTheme.colorScheme.surface,
-                    RoundedCornerShape(if (m3eEnabled) 16.dp else 28.dp)
+                    MaterialTheme.colorScheme.surface,
+                    RoundedCornerShape(28.dp)
                 )
-                .clip(RoundedCornerShape(if (m3eEnabled) 16.dp else 28.dp))
+                .clip(RoundedCornerShape(28.dp))
         ) {
             StyledListItemContent(
                 name = name,
@@ -184,8 +181,6 @@ private fun StyledListItemContent(
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
 
-    when (LocalDesignSystem.current) {
-        DesignSystem.Apple -> {
             val trailingContentDefault: @Composable () -> Unit = {
                 if (trailingContent == null) {
                     if (onClick != null) {
@@ -321,89 +316,4 @@ private fun StyledListItemContent(
                     )
                 }
             }
-        }
-
-        DesignSystem.Material -> {
-            val defaultShape = when {
-                count == 1 -> RoundedCornerShape(24.dp)
-
-                index == 0 -> RoundedCornerShape(
-                    topStart = 24.dp,
-                    topEnd = 24.dp,
-                    bottomStart = 8.dp,
-                    bottomEnd = 8.dp
-                )
-
-                index == count - 1 -> RoundedCornerShape(
-                    topStart = 8.dp,
-                    topEnd = 8.dp,
-                    bottomStart = 24.dp,
-                    bottomEnd = 24.dp
-                )
-
-                else -> RoundedCornerShape(8.dp)
-            }
-            Column {
-                SegmentedListItem(
-                    modifier = modifier.heightIn(min = 64.dp),
-                    shapes = ListItemDefaults.shapes().copy(
-                        shape = defaultShape,
-                        pressedShape = RoundedCornerShape(24.dp),
-                        selectedShape = RoundedCornerShape(24.dp),
-                        hoveredShape = RoundedCornerShape(24.dp),
-                    ),
-                    onClick = onClick ?: {},
-                    leadingContent = leadingContent,
-                    trailingContent = {
-                        if (trailingContent == null) {
-                            if (onClick != null) {
-                                if (selected == true) {
-                                    Icon(Icons.Default.Check, contentDescription = null)
-                                } else if (selected == null) {
-                                    Icon(
-                                        Icons.AutoMirrored.Default.KeyboardArrowRight,
-                                        contentDescription = null
-                                    )
-                                }
-                            }
-                        } else {
-                            trailingContent()
-                        }
-                    },
-                    supportingContent = {
-                        if (description != null) Text(
-                            description,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(bottom = 4.dp)
-                        )
-                    },
-                    content = {
-                        Text(
-                            text = name,
-                            style = MaterialTheme.typography.labelMediumEmphasized,
-                            modifier = Modifier.padding(
-                                top = 4.dp,
-                                bottom = if (description != null) 0.dp else 4.dp
-                            )
-                        )
-                    },
-                    verticalAlignment = Alignment.CenterVertically,
-                    colors = if (onClick == null) {
-                            ListItemDefaults.segmentedColors().run {
-                                copy(
-                                    disabledContentColor = contentColor,
-                                    disabledSupportingContentColor = supportingContentColor,
-                                    disabledTrailingContentColor = trailingContentColor
-                                )
-                            }
-                        } else ListItemDefaults.segmentedColors(),
-                    enabled = onClick != null && enabled,
-                    selected = selected ?: false
-                )
-                if (index+1 != count) {
-                    Spacer(modifier = Modifier.height(2.dp))
-                }
-            }
-        }
-    }
 }

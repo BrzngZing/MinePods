@@ -64,8 +64,6 @@ import com.kyant.backdrop.effects.lens
 import com.kyant.backdrop.effects.vibrancy
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import me.kavishdevar.librepods.R
-import me.kavishdevar.librepods.presentation.theme.DesignSystem
-import me.kavishdevar.librepods.presentation.theme.LocalDesignSystem
 
 @OptIn(ExperimentalMaterial3Api::class)
 @ExperimentalHazeMaterialsApi
@@ -85,49 +83,6 @@ fun ConfirmationDialog(
         enter = scaleIn(initialScale = 1.05f) + fadeIn(),
         exit = scaleOut(targetScale = 1.05f) + fadeOut()
     ) {
-        when (LocalDesignSystem.current) {
-            DesignSystem.Material -> {
-                BasicAlertDialog(
-                    onDismissRequest = onDismiss,
-                    properties = DialogProperties(
-                        dismissOnBackPress = true,
-                        dismissOnClickOutside = false
-                    )
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleMediumEmphasized
-                        )
-                        Text(
-                            text = message,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        Row(modifier = Modifier.align(Alignment.End)) {
-                            TextButton(
-                                onClick = onDismiss
-                            ) {
-                                Text(
-                                    text = dismissText,
-                                    style = MaterialTheme.typography.labelMedium
-                                )
-                            }
-                            TextButton(
-                                onClick = onConfirm
-                            ) {
-                                Text(
-                                    text = confirmText,
-                                    style = MaterialTheme.typography.labelMedium
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-            DesignSystem.Apple -> {
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
@@ -186,7 +141,6 @@ fun ConfirmationDialog(
                                         onClick = onDismiss,
                                         backdrop = innerBackdrop,
                                         modifier = Modifier.weight(1f),
-                                        materialButtonStyle = MaterialButtonStyle.Outlined,
                                     ) {
                                         Text(
                                             text = dismissText,
@@ -197,7 +151,6 @@ fun ConfirmationDialog(
                                         onClick = onConfirm,
                                         backdrop = innerBackdrop,
                                         modifier = Modifier.weight(1f),
-                                        materialButtonStyle = MaterialButtonStyle.Filled,
                                         surfaceColor = MaterialTheme.colorScheme.primary
                                     ) {
                                         Text(
@@ -212,7 +165,5 @@ fun ConfirmationDialog(
                         }
                     }
                 }
-            }
-        }
     }
 }

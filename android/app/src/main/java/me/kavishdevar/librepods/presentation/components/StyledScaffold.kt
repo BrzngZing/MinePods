@@ -78,8 +78,6 @@ import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import me.kavishdevar.librepods.R
-import me.kavishdevar.librepods.presentation.theme.DesignSystem
-import me.kavishdevar.librepods.presentation.theme.LocalDesignSystem
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -96,71 +94,6 @@ fun StyledScaffold(
     val isDarkTheme = isSystemInDarkTheme()
     val hazeState = rememberHazeState(blurEnabled = true)
 
-    when (LocalDesignSystem.current) {
-        DesignSystem.Material -> {
-            Scaffold(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                snackbarHost = { SnackbarHost(snackbarHostState) },
-                topBar = {
-                    AnimatedVisibility(
-                        visible = visible,
-                        enter = fadeIn() + slideInVertically(initialOffsetY = { -it }),
-                        exit = fadeOut() + slideOutVertically(targetOffsetY = { -it })
-                    ) {
-                        TopAppBar(
-                            navigationIcon = {
-                                if (showBackButton) {
-                                    Row {
-                                        Spacer(modifier = Modifier.width(12.dp))
-                                        FilledTonalIconButton(
-                                            onClick = onNavigateBack,
-                                            modifier = Modifier
-                                                .minimumInteractiveComponentSize()
-                                                .size(IconButtonDefaults.mediumContainerSize(IconButtonDefaults.IconButtonWidthOption.Narrow)),
-                                            shape = IconButtonDefaults.mediumRoundShape
-                                        ) {
-                                            Icon(
-                                                Icons.AutoMirrored.Default.ArrowBack,
-                                                contentDescription = "",
-                                                modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
-                                            )
-                                        }
-                                    }
-                                }
-                            },
-                            title = {
-                                Crossfade(targetState = title) {
-                                    Text(
-                                        text = it,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.padding(start = if (showBackButton) 8.dp else 12.dp, end = 12.dp),
-                                        style = MaterialTheme.typography.titleSmall
-                                    )
-                                }
-                            },
-                            actions = {
-                                actionButtons.forEach { actionButton ->
-                                    actionButton(rememberLayerBackdrop())
-                                }
-                                Spacer(modifier = Modifier.width(12.dp))
-                            },
-                            colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-                        )
-                    }
-                },
-            ) { paddingValues ->
-                Box(
-                    modifier = modifier
-                        .then(if (visible) Modifier.padding(paddingValues) else Modifier)
-                        .fillMaxSize()
-                        .hazeSource(hazeState)
-                ) {
-                    content()
-                }
-            }
-        }
-        DesignSystem.Apple -> {
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -290,6 +223,4 @@ fun StyledScaffold(
                     }
                 }
             }
-        }
-    }
 }

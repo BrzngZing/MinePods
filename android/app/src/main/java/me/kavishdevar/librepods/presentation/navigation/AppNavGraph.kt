@@ -31,7 +31,6 @@ import me.kavishdevar.librepods.presentation.screens.LoadingScreen
 import me.kavishdevar.librepods.presentation.screens.LongPress
 import me.kavishdevar.librepods.presentation.screens.MicrophoneSettingsRoute
 import me.kavishdevar.librepods.presentation.screens.OpenSourceLicensesScreen
-import me.kavishdevar.librepods.presentation.screens.PurchaseScreen
 import me.kavishdevar.librepods.presentation.screens.ReleaseNotesScreen
 import me.kavishdevar.librepods.presentation.screens.RenameScreen
 import me.kavishdevar.librepods.presentation.screens.TransparencySettingsScreen
@@ -39,11 +38,8 @@ import me.kavishdevar.librepods.presentation.screens.TroubleshootingScreen
 import me.kavishdevar.librepods.presentation.screens.UpdateHearingTestRoute
 import me.kavishdevar.librepods.presentation.screens.VersionScreen
 import me.kavishdevar.librepods.presentation.screens.onboarding.OnboardingScreen
-import me.kavishdevar.librepods.presentation.theme.DesignSystem
-import me.kavishdevar.librepods.presentation.theme.LocalDesignSystem
 import me.kavishdevar.librepods.presentation.viewmodel.AirPodsViewModel
 import me.kavishdevar.librepods.presentation.viewmodel.AppSettingsViewModel
-import me.kavishdevar.librepods.presentation.viewmodel.PurchaseViewModel
 
 @OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
@@ -58,12 +54,6 @@ fun AppNavGraph(
     val navigate: (Screen) -> Unit = { screen ->
         backStack.add(screen)
     }
-
-    fun navigateToPurchase() {
-        navigate(Screen.Purchase)
-    }
-
-    val m3eEnabled = LocalDesignSystem.current == DesignSystem.Material
 
     SharedTransitionLayout {
         NavDisplay(
@@ -102,7 +92,6 @@ fun AppNavGraph(
                                         Screen.LongPress("Right")
                                     )
                                 },
-                                navigateToPurchase = { navigate(Screen.Purchase) },
                                 navigateToAdaptiveStrength = { navigate(Screen.AdaptiveStrength) },
                                 navigateToEqualizer = { navigate(Screen.Equalizer) },
                                 navigateToHeadTracking = { navigate(Screen.HeadTracking) },
@@ -125,7 +114,6 @@ fun AppNavGraph(
                             val vm: AppSettingsViewModel = viewModel()
                             AppSettingsScreen(
                                 viewModel = vm,
-                                navigateToPurchase = ::navigateToPurchase,
                                 navigateToTroubleshooting = { navigate(Screen.Troubleshooting) },
                                 navigateToOpenSourceLicenses = { navigate(Screen.OpenSourceLicenses) },
                                 navigateToReleaseNotesScreen = { navigate(Screen.ReleaseNotes) }
@@ -140,7 +128,7 @@ fun AppNavGraph(
                     Screen.HeadTracking ->
                         NavEntry(screen) {
                             if (!airPodsViewModel.isReady) LoadingScreen()
-                            HeadTrackingScreen(airPodsViewModel, ::navigateToPurchase)
+                            HeadTrackingScreen(airPodsViewModel)
                         }
 
                     Screen.Accessibility ->
@@ -148,7 +136,6 @@ fun AppNavGraph(
                             if (!airPodsViewModel.isReady) LoadingScreen()
                             AccessibilitySettingsScreen(
                                 viewModel = airPodsViewModel,
-                                navigateToPurchase = ::navigateToPurchase,
                                 navigateToTransparencyCustomization = { navigate(Screen.TransparencyCustomization) }
                             )
                         }
@@ -178,7 +165,7 @@ fun AppNavGraph(
                     Screen.AdaptiveStrength ->
                         NavEntry(screen) {
                             if (!airPodsViewModel.isReady) LoadingScreen()
-                            AdaptiveStrengthScreen(airPodsViewModel, ::navigateToPurchase)
+                            AdaptiveStrengthScreen(airPodsViewModel)
                         }
 
 //                Screen.CameraControl ->
@@ -206,15 +193,8 @@ fun AppNavGraph(
                         NavEntry(screen) {
                             if (!airPodsViewModel.isReady) LoadingScreen()
                             HearingProtectionScreen(
-                                viewModel = airPodsViewModel,
-                                navigateToPurchase = ::navigateToPurchase
+                                viewModel = airPodsViewModel
                             )
-                        }
-
-                    Screen.Purchase ->
-                        NavEntry(screen) {
-                            val vm: PurchaseViewModel = viewModel()
-                            PurchaseScreen(vm, backStack)
                         }
 
                     Screen.Equalizer ->
@@ -228,8 +208,7 @@ fun AppNavGraph(
                             if (!airPodsViewModel.isReady) LoadingScreen()
                             LongPress(
                                 viewModel = airPodsViewModel,
-                                name = screen.bud,
-                                navigateToPurchase = ::navigateToPurchase
+                                name = screen.bud
                             )
                         }
 
@@ -281,43 +260,7 @@ fun AppNavGraph(
                 slideInHorizontally { -it / 4 } togetherWith slideOutHorizontally { it }
             },
             predictivePopTransitionSpec = { swipeEdge ->
-                if (m3eEnabled) {
-                    val enterOffset: (Int) -> Int =
-                        if (swipeEdge == EDGE_LEFT) {
-                            { -it / 6 }
-                        } else {
-                            { it / 6 }
-                        }
-
-                    val exitOffset: (Int) -> Int =
-                        if (swipeEdge == EDGE_LEFT) {
-                            { it / 8 }
-                        } else {
-                            { -it / 8 }
-                        }
-
-                    fadeIn(
-                        animationSpec = tween(250)
-                    ) +
-                        slideInHorizontally(
-                            initialOffsetX = enterOffset,
-                            animationSpec = tween(250)
-                        ) togetherWith
-                        fadeOut(
-                            targetAlpha = 0.75f,
-                            animationSpec = tween(250)
-                        ) +
-                        scaleOut(
-                            targetScale = 0.85f,
-                            animationSpec = tween(250)
-                        ) +
-                        slideOutHorizontally(
-                            targetOffsetX = exitOffset,
-                            animationSpec = tween(250)
-                        )
-                } else {
-                    slideInHorizontally { -it / 4 } togetherWith slideOutHorizontally { it }
-                }
+                slideInHorizontally { -it / 4 } togetherWith slideOutHorizontally { it }
             },
         )
     }

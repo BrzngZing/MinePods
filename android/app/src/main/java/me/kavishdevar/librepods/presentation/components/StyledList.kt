@@ -20,9 +20,7 @@ import androidx.compose.ui.tooling.preview.AndroidUiModes.UI_MODE_NIGHT_YES
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.Wallpapers.GREEN_DOMINATED_EXAMPLE
 import androidx.compose.ui.unit.dp
-import me.kavishdevar.librepods.presentation.theme.DesignSystem
 import me.kavishdevar.librepods.presentation.theme.LibrePodsTheme
-import me.kavishdevar.librepods.presentation.theme.LocalDesignSystem
 import me.kavishdevar.librepods.presentation.theme.sectionHeader
 
 @Composable
@@ -35,19 +33,17 @@ fun StyledList(
     val scope = StyledListScope()
     scope.content()
 
-    val m3eEnabled = LocalDesignSystem.current == DesignSystem.Material
-
     Column (modifier = modifier) {
         title?.let {
             Box(
                 modifier = Modifier
-                    .background(if (m3eEnabled) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer)
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
                     .padding(horizontal = 16.dp)
-                    .padding(top = 4.dp, bottom = if (m3eEnabled) 12.dp else 4.dp)
+                    .padding(top = 4.dp, bottom = 4.dp)
             ) {
                 Text(
                     text = it,
-                    color = if (m3eEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.sectionHeader,
+                    color = MaterialTheme.colorScheme.sectionHeader,
                     style = MaterialTheme.typography.labelSmallEmphasized
                 )
             }
@@ -55,25 +51,15 @@ fun StyledList(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(if (m3eEnabled) Color.Transparent else MaterialTheme.colorScheme.surface, RoundedCornerShape(if (m3eEnabled) 24.dp else 28.dp))
-                .clip(RoundedCornerShape(if (m3eEnabled) 24.dp else 28.dp))
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(28.dp))
+                .clip(RoundedCornerShape(28.dp))
         ) {
-            if (m3eEnabled && description != null) {
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onBackground.copy(0.8f),
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-            }
             scope.items.forEachIndexed { index, item ->
                 item(index, scope.items.size)
             }
-            Spacer(modifier = Modifier.height(if(m3eEnabled) 4.dp else 0.dp))
         }
     }
-    if (!m3eEnabled && description != null) {
+    if (description != null) {
         Text(
             text = description,
             style = MaterialTheme.typography.bodySmallEmphasized,
@@ -98,9 +84,7 @@ class StyledListScope {
 @Preview(showBackground = true, wallpaper = GREEN_DOMINATED_EXAMPLE, uiMode = UI_MODE_NIGHT_YES)
 @Composable
 fun StyledListDemo() {
-    LibrePodsTheme(
-        m3eEnabled = true
-    ) {
+    LibrePodsTheme() {
         val backgroundC = MaterialTheme.colorScheme.background
         StyledScaffold(
             title = "${backgroundC.red}, ${backgroundC.green}, ${backgroundC.blue}"

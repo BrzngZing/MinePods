@@ -68,9 +68,7 @@ import me.kavishdevar.librepods.bluetooth.ATTHandles
 import me.kavishdevar.librepods.data.HearingAidSettings
 import me.kavishdevar.librepods.data.parseHearingAidSettingsResponse
 import me.kavishdevar.librepods.data.sendHearingAidSettings
-import me.kavishdevar.librepods.presentation.theme.DesignSystem
 import me.kavishdevar.librepods.presentation.theme.LibrePodsTheme
-import me.kavishdevar.librepods.presentation.theme.LocalDesignSystem
 import me.kavishdevar.librepods.presentation.viewmodel.AirPodsUiState
 import me.kavishdevar.librepods.presentation.viewmodel.AirPodsViewModel
 import me.kavishdevar.librepods.presentation.viewmodel.demoState
@@ -80,9 +78,8 @@ private const val TAG = "UpdateHearingTestScreen"
 @Composable
 fun UpdateHearingTestRoute(viewModel: AirPodsViewModel) {
     val state by viewModel.uiState.collectAsState()
-    val m3eEnabled = LocalDesignSystem.current == DesignSystem.Material
-    val topPadding = if (m3eEnabled) 0.dp else WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 84.dp
-    val bottomPadding = if (m3eEnabled) 0.dp else WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 12.dp
+    val topPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 84.dp
+    val bottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 12.dp
 
     Box(
         modifier = Modifier
@@ -297,9 +294,7 @@ fun UpdateHearingTestScreen(
 @Preview(name = "Apple")
 @Composable
 fun UpdateHearingTestScreenPreviewApple() {
-    LibrePodsTheme(
-        m3eEnabled = false
-    ) {
+    LibrePodsTheme() {
         Box (
             modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
         ) {
@@ -310,23 +305,3 @@ fun UpdateHearingTestScreenPreviewApple() {
         }
     }
 }
-
-@Preview(name = "Material")
-@Composable
-fun UpdateHearingTestScreenPreviewMaterial() {
-    LibrePodsTheme(
-        m3eEnabled = true
-    ) {
-        Box (
-            modifier = Modifier
-                .wrapContentHeight()
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-        ) {
-            UpdateHearingTestScreen(
-                state = demoState,
-                setATTCharacteristicValue = { _, _ -> }
-            )
-        }
-    }
-}
-

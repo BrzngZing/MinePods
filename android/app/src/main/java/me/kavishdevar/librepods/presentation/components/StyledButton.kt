@@ -66,21 +66,12 @@ import com.kyant.backdrop.effects.lens
 import com.kyant.backdrop.effects.vibrancy
 import com.kyant.backdrop.highlight.Highlight
 import kotlinx.coroutines.launch
-import me.kavishdevar.librepods.presentation.theme.DesignSystem
-import me.kavishdevar.librepods.presentation.theme.LocalDesignSystem
 import me.kavishdevar.librepods.utils.inspectDragGestures
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.tanh
-
-enum class MaterialButtonStyle {
-    Tonal,
-    Normal,
-    Outlined,
-    Filled
-}
 
 @Composable
 fun StyledButton(
@@ -92,46 +83,8 @@ fun StyledButton(
     surfaceColor: Color = Color.Unspecified,
     maxScale: Float = 0.1f,
     enabled: Boolean = true,
-    materialButtonStyle: MaterialButtonStyle = MaterialButtonStyle.Tonal, // picking tonal because most usages assume a transparent/gray background, tonal will give a slightly less vibrant background
     content: @Composable RowScope.() -> Unit,
 ) {
-    when (LocalDesignSystem.current) {
-        DesignSystem.Material -> {
-            when (materialButtonStyle) {
-                MaterialButtonStyle.Filled -> {
-                    Button(
-                        modifier = modifier.height(48.dp),
-                        onClick = onClick,
-                        content = content
-                    )
-                }
-                MaterialButtonStyle.Tonal -> {
-                    FilledTonalButton(
-                        modifier = modifier.height(48.dp),
-                        onClick = onClick,
-                        content = content,
-                        colors = ButtonDefaults.filledTonalButtonColors(containerColor = surfaceColor)
-                    )
-                }
-
-                MaterialButtonStyle.Outlined -> {
-                    OutlinedButton(
-                        modifier = modifier.height(48.dp),
-                        onClick = onClick,
-                        content = content
-                    )
-                }
-
-                MaterialButtonStyle.Normal -> {
-                    TextButton(
-                        modifier = modifier.height(48.dp),
-                        onClick = onClick,
-                        content = content
-                    )
-                }
-            }
-        }
-        DesignSystem.Apple -> {
             val isInteractive = enabled && isInteractive
             val scope = rememberCoroutineScope()
             val haptics = LocalHapticFeedback.current
@@ -399,6 +352,4 @@ half4 main(float2 coord) {
                 verticalAlignment = Alignment.CenterVertically,
                 content = content
             )
-        }
-    }
 }

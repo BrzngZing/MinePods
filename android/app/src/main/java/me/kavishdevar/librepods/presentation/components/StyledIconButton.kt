@@ -85,8 +85,6 @@ import com.kyant.backdrop.highlight.Highlight
 import com.kyant.backdrop.shadow.InnerShadow
 import kotlinx.coroutines.launch
 import me.kavishdevar.librepods.R
-import me.kavishdevar.librepods.presentation.theme.DesignSystem
-import me.kavishdevar.librepods.presentation.theme.LocalDesignSystem
 import me.kavishdevar.librepods.utils.inspectDragGestures
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -102,75 +100,8 @@ fun StyledIconButton(
     surfaceColor: Color = Color.Unspecified,
     backdrop: LayerBackdrop = rememberLayerBackdrop(),
     onClick: () -> Unit,
-    enabled: Boolean = true,
-    materialButtonStyle: MaterialButtonStyle = MaterialButtonStyle.Normal
+    enabled: Boolean = true
 ) {
-    when (LocalDesignSystem.current) {
-        DesignSystem.Material -> {
-            when (materialButtonStyle) {
-                MaterialButtonStyle.Tonal -> {
-                    FilledTonalIconButton(
-                        onClick = onClick,
-                        enabled = enabled,
-                        modifier = Modifier.size(52.dp)
-                    ) {
-                        Text(
-                            text = icon,
-                            style = TextStyle(
-                                fontSize = 20.sp,
-                                fontFamily = FontFamily(Font(R.font.sf_pro))
-                            )
-                        )
-                    }
-                }
-                MaterialButtonStyle.Filled -> {
-                    FilledIconButton(
-                        onClick = onClick,
-                        enabled = enabled,
-                        modifier = Modifier.size(52.dp)
-                    ) {
-                        Text(
-                            text = icon,
-                            style = TextStyle(
-                                fontSize = 20.sp,
-                                fontFamily = FontFamily(Font(R.font.sf_pro))
-                            )
-                        )
-                    }
-                }
-                MaterialButtonStyle.Outlined -> {
-                    OutlinedIconButton(
-                        onClick = onClick,
-                        enabled = enabled,
-                        modifier = Modifier.size(52.dp)
-                    ) {
-                        Text(
-                            text = icon,
-                            style = TextStyle(
-                                fontSize = 20.sp,
-                                fontFamily = FontFamily(Font(R.font.sf_pro))
-                            )
-                        )
-                    }
-                }
-                MaterialButtonStyle.Normal -> {
-                    IconButton(
-                        onClick = onClick,
-                        enabled = enabled,
-                        modifier = Modifier.size(52.dp)
-                    ) {
-                        Text(
-                            text = icon,
-                            style = TextStyle(
-                                fontSize = 20.sp,
-                                fontFamily = FontFamily(Font(R.font.sf_pro))
-                            )
-                        )
-                    }
-                }
-            }
-        }
-        DesignSystem.Apple -> {
             val haptics = LocalHapticFeedback.current
             val darkMode = isSystemInDarkTheme()
             val scope = rememberCoroutineScope()
@@ -414,8 +345,6 @@ half4 main(float2 coord) {
                     )
                 )
             }
-        }
-    }
 }
 
 @Preview(uiMode = UI_MODE_NIGHT_NO, name = "Light")
