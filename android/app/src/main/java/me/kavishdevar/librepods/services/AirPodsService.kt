@@ -89,6 +89,7 @@ import me.kavishdevar.librepods.data.Battery
 import me.kavishdevar.librepods.data.BatteryComponent
 import me.kavishdevar.librepods.data.BatteryStatus
 import me.kavishdevar.librepods.data.Capability
+import me.kavishdevar.librepods.data.CaseBatteryStore
 import me.kavishdevar.librepods.data.CustomEq
 import me.kavishdevar.librepods.data.StemAction
 import me.kavishdevar.librepods.data.XposedRemotePrefProvider
@@ -229,6 +230,13 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         private const val NOTIFICATION_CHANNEL_ID = "airpods_connection_status"
     }
 
+    /**
+     * Classic Bluetooth address of the connected AirPods, used to key the last known
+     * case battery reading. Falls back to the saved MAC while no device is connected.
+     */
+    private fun currentAddress(): String? =
+        device?.address ?: sharedPreferences.getString("mac_address", null)
+
     private val bleStatusListener = object : BLEManager.AirPodsStatusListener {
         @SuppressLint("NewApi")
         override fun onDeviceStatusChanged(
@@ -247,20 +255,15 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             }
             Log.d(TAG, "Device status changed")
             if (BluetoothConnectionManager.aacpSocket?.isConnected == true) return
-            val leftLevel = bleManager.getMostRecentStatus()?.leftBattery ?: 0
-            val rightLevel = bleManager.getMostRecentStatus()?.rightBattery ?: 0
-            val caseLevel = bleManager.getMostRecentStatus()?.caseBattery ?: 0
-            val leftCharging = bleManager.getMostRecentStatus()?.isLeftCharging
-            val rightCharging = bleManager.getMostRecentStatus()?.isRightCharging
-            val caseCharging = bleManager.getMostRecentStatus()?.isCaseCharging
-
+            val status = bleManager.getMostRecentStatus()
             batteryNotification.setBatteryDirect(
-                leftLevel = leftLevel,
-                leftCharging = leftCharging == true,
-                rightLevel = rightLevel,
-                rightCharging = rightCharging == true,
-                caseLevel = caseLevel,
-                caseCharging = caseCharging == true
+                leftLevel = status?.leftBattery ?: 0,
+                leftCharging = status?.isLeftCharging == true,
+                rightLevel = status?.rightBattery ?: 0,
+                rightCharging = status?.isRightCharging == true,
+                caseLevel = status?.caseBattery,
+                caseCharging = status?.isCaseCharging,
+                address = currentAddress()
             )
             updateBattery()
         }
@@ -275,20 +278,15 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             if (lidOpen) {
                 Log.d(TAG, "Lid opened")
                 if (BluetoothConnectionManager.aacpSocket?.isConnected == true) return
-                val leftLevel = bleManager.getMostRecentStatus()?.leftBattery ?: 0
-                val rightLevel = bleManager.getMostRecentStatus()?.rightBattery ?: 0
-                val caseLevel = bleManager.getMostRecentStatus()?.caseBattery ?: 0
-                val leftCharging = bleManager.getMostRecentStatus()?.isLeftCharging
-                val rightCharging = bleManager.getMostRecentStatus()?.isRightCharging
-                val caseCharging = bleManager.getMostRecentStatus()?.isCaseCharging
-
+                val status = bleManager.getMostRecentStatus()
                 batteryNotification.setBatteryDirect(
-                    leftLevel = leftLevel,
-                    leftCharging = leftCharging == true,
-                    rightLevel = rightLevel,
-                    rightCharging = rightCharging == true,
-                    caseLevel = caseLevel,
-                    caseCharging = caseCharging == true
+                    leftLevel = status?.leftBattery ?: 0,
+                    leftCharging = status?.isLeftCharging == true,
+                    rightLevel = status?.rightBattery ?: 0,
+                    rightCharging = status?.isRightCharging == true,
+                    caseLevel = status?.caseBattery,
+                    caseCharging = status?.isCaseCharging,
+                    address = currentAddress()
                 )
                 sendBatteryBroadcast()
             } else {
@@ -309,20 +307,15 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
         override fun onBatteryChanged(device: BLEManager.AirPodsStatus) {
             if (BluetoothConnectionManager.aacpSocket?.isConnected == true) return
-            val leftLevel = bleManager.getMostRecentStatus()?.leftBattery ?: 0
-            val rightLevel = bleManager.getMostRecentStatus()?.rightBattery ?: 0
-            val caseLevel = bleManager.getMostRecentStatus()?.caseBattery ?: 0
-            val leftCharging = bleManager.getMostRecentStatus()?.isLeftCharging
-            val rightCharging = bleManager.getMostRecentStatus()?.isRightCharging
-            val caseCharging = bleManager.getMostRecentStatus()?.isCaseCharging
-
+            val status = bleManager.getMostRecentStatus()
             batteryNotification.setBatteryDirect(
-                leftLevel = leftLevel,
-                leftCharging = leftCharging == true,
-                rightLevel = rightLevel,
-                rightCharging = rightCharging == true,
-                caseLevel = caseLevel,
-                caseCharging = caseCharging == true
+                leftLevel = status?.leftBattery ?: 0,
+                leftCharging = status?.isLeftCharging == true,
+                rightLevel = status?.rightBattery ?: 0,
+                rightCharging = status?.isRightCharging == true,
+                caseLevel = status?.caseBattery,
+                caseCharging = status?.isCaseCharging,
+                address = currentAddress()
             )
             updateBattery()
             Log.d(TAG, "Battery changed")
@@ -361,6 +354,11 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
         sharedPreferences = getSharedPreferences("settings", MODE_PRIVATE)
         initializeConfig()
+
+        // Restore the last valid case battery so it is visible even before the next
+        // AACP battery packet arrives (the case stops reporting once the buds are out).
+        batteryNotification.attachCaseStore(CaseBatteryStore(sharedPreferences))
+        batteryNotification.setActiveAddress(sharedPreferences.getString("mac_address", null))
 
         aacpManager = AACPManager()
         initializeAACPManagerCallback()
@@ -779,7 +777,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         aacpManager.setPacketCallback(object : AACPManager.PacketCallback {
             @SuppressLint("MissingPermission")
             override fun onBatteryInfoReceived(batteryInfo: ByteArray) {
-                batteryNotification.setBattery(batteryInfo)
+                batteryNotification.setBattery(batteryInfo, currentAddress())
                 sendBroadcast(Intent(AirPodsNotifications.BATTERY_DATA).apply {
                     putParcelableArrayListExtra("data", ArrayList(batteryNotification.getBattery()))
                     setPackage(packageName)

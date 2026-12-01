@@ -45,7 +45,13 @@ object BatteryStatus {
 }
 
 @Parcelize
-data class Battery(val component: Int, val level: Int, val status: Int) : Parcelable {
+data class Battery(
+    val component: Int,
+    val level: Int,
+    val status: Int,
+    /** True when this value is the last known reading instead of a live one. */
+    val isEstimated: Boolean = false
+) : Parcelable {
     fun getComponentName(): String? {
         return when (component) {
             BatteryComponent.LEFT -> "LEFT"
@@ -140,38 +146,85 @@ class AirPodsNotifications {
         private var second: Battery = Battery(BatteryComponent.RIGHT, 0, BatteryStatus.DISCONNECTED)
         private var case: Battery = Battery(BatteryComponent.CASE, 0, BatteryStatus.DISCONNECTED)
 
+        private var activeAddress: String? = null
+        private var caseStore: CaseBatteryStore? = null
+
+        fun attachCaseStore(store: CaseBatteryStore) {
+            caseStore = store
+        }
+
+        fun setActiveAddress(address: String?) {
+            if (!address.isNullOrBlank()) activeAddress = address
+        }
+
         fun setBatteryDirect(
             leftLevel: Int,
             leftCharging: Boolean,
             rightLevel: Int,
             rightCharging: Boolean,
-            caseLevel: Int,
-            caseCharging: Boolean
+            caseLevel: Int?,
+            caseCharging: Boolean?,
+            address: String? = null
         ) {
+            setActiveAddress(address)
             first = Battery(BatteryComponent.LEFT, leftLevel, if (leftCharging) BatteryStatus.CHARGING else BatteryStatus.NOT_CHARGING)
             second = Battery(BatteryComponent.RIGHT, rightLevel, if (rightCharging) BatteryStatus.CHARGING else BatteryStatus.NOT_CHARGING)
-            case = Battery(BatteryComponent.CASE, caseLevel, if (caseCharging) BatteryStatus.CHARGING else BatteryStatus.NOT_CHARGING)
+            // Unknown case level is forwarded as null so it is not mistaken for a real 0%.
+            val caseStatus = if (caseCharging == true) BatteryStatus.CHARGING else BatteryStatus.NOT_CHARGING
+            applyCase(caseLevel, caseStatus)
         }
 
-        fun setBattery(data: ByteArray) {
+        fun setBattery(data: ByteArray, address: String? = null) {
             if (data.size != 22) {
                 return
             }
+            setActiveAddress(address)
             first = Battery(
-                data[7].toInt(), data[9].toInt(), data[10].toInt()
+                data[7].toInt() and 0xFF,
+                data[9].toInt() and 0xFF,
+                data[10].toInt() and 0xFF
             )
             second = Battery(
-                data[12].toInt(), data[14].toInt(), data[15].toInt()
+                data[12].toInt() and 0xFF,
+                data[14].toInt() and 0xFF,
+                data[15].toInt() and 0xFF
             )
-            case = Battery(
-                data[17].toInt(), data[19].toInt(), data[20].toInt()
-            )
+            val caseComponent = data[17].toInt() and 0xFF
+            val caseLevel = if (caseComponent == BatteryComponent.CASE) data[19].toInt() and 0xFF else null
+            val caseStatus = data[20].toInt() and 0xFF
+            applyCase(caseLevel, caseStatus)
         }
 
         fun getBattery(): List<Battery> {
             val left = if (first.component == BatteryComponent.LEFT) first else second
             val right = if (first.component == BatteryComponent.LEFT) second else first
-            return listOf(left, right, case)
+            // If the case is not reporting, fall back to the last valid reading.
+            val resolvedCase = if (case.status == BatteryStatus.DISCONNECTED) {
+                lastKnownCase() ?: case
+            } else {
+                case
+            }
+            return listOf(left, right, resolvedCase)
+        }
+
+        private fun applyCase(level: Int?, status: Int) {
+            if (isValidCaseBattery(level, status)) {
+                val validLevel = level!!
+                case = Battery(BatteryComponent.CASE, validLevel, status)
+                caseStore?.observe(activeAddress, validLevel, status)
+            } else {
+                case = lastKnownCase() ?: Battery(BatteryComponent.CASE, 0, BatteryStatus.DISCONNECTED)
+            }
+        }
+
+        private fun lastKnownCase(): Battery? {
+            val reading = caseStore?.last(activeAddress) ?: return null
+            return Battery(
+                BatteryComponent.CASE,
+                reading.level,
+                BatteryStatus.NOT_CHARGING,
+                isEstimated = true
+            )
         }
     }
 

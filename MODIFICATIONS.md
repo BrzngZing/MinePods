@@ -23,6 +23,20 @@ git diff upstream/main...HEAD
 
 ## Change log
 
+### 2026-12-01
+
+- **Last known case battery.** The charging case stops reporting its battery once the buds
+  are taken out of it, and the AACP packet then reports the case as disconnected, which
+  cleared the value from the main screen. The app now remembers the last valid case reading
+  per device (`CaseBatteryStore`, persisted in the `settings` preferences), replays it while
+  the case has nothing to report, and draws it with a grey ring so it can be told apart from
+  a live reading. A 0% reading is only accepted while charging. The notification summary and
+  the system Bluetooth battery metadata use the same value.
+- Bumped the version to 1.1.3.
+- Left and right earbud batteries are now always shown separately; the merged single
+  battery ring (used when both buds were within 3% and had the same status) was removed.
+  The build number is 2, so the version code is `101030302`.
+
 ### 2026-11-30
 
 - Added this `MODIFICATIONS.md`.

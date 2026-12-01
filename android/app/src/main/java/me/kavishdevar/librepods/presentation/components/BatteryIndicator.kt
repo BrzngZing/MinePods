@@ -66,11 +66,13 @@ fun BatteryIndicator(
     status: Int,
     prefix: String = "",
     previousCharging: Boolean = false,
+    estimated: Boolean = false,
 ) {
     val isDarkTheme = isSystemInDarkTheme()
     val batteryTextColor = if (isDarkTheme) Color.White else Color.Black
     val batteryFillColor =
-        if (batteryPercentage > 25) if (isDarkTheme) Color(0xFF2ED158) else Color(0xFF35C759)
+        if (estimated) if (isDarkTheme) Color(0xFF8E8E93) else Color(0xFF9A9AA0)
+        else if (batteryPercentage > 25) if (isDarkTheme) Color(0xFF2ED158) else Color(0xFF35C759)
         else if (isDarkTheme) Color(0xFFFC4244) else Color(0xFFfe373C)
 
     val initialScale = if (previousCharging) 1f else 0f

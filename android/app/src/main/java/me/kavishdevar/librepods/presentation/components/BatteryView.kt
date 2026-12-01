@@ -66,8 +66,6 @@ fun BatteryView(
     val rightLevel = right?.level ?: 0
     val caseLevel = case?.level ?: 0
 
-    val isSingleDisplay = left?.status == right?.status && (leftLevel - rightLevel) in -3..3
-
     Box(
         modifier = Modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center
@@ -103,35 +101,28 @@ fun BatteryView(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (isSingleDisplay) {
-                        BatteryIndicator(
-                            leftLevel.coerceAtMost(rightLevel),
-                            left?.status ?: BatteryStatus.NOT_CHARGING
-                        )
-                    } else {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            if (leftLevel > 0 || left?.status != BatteryStatus.DISCONNECTED) {
-                                BatteryIndicator(
-                                    leftLevel,
-                                    left?.status ?: BatteryStatus.NOT_CHARGING,
-                                    "\uDBC6\uDCE5"
-                                )
-                            }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        if (leftLevel > 0 || left?.status != BatteryStatus.DISCONNECTED) {
+                            BatteryIndicator(
+                                leftLevel,
+                                left?.status ?: BatteryStatus.NOT_CHARGING,
+                                "\uDBC6\uDCE5"
+                            )
+                        }
 
-                            if (leftLevel > 0 && rightLevel > 0) {
-                                Spacer(modifier = Modifier.width(16.dp))
-                            }
+                        if (leftLevel > 0 && rightLevel > 0) {
+                            Spacer(modifier = Modifier.width(16.dp))
+                        }
 
-                            if (rightLevel > 0 || right?.status != BatteryStatus.DISCONNECTED) {
-                                BatteryIndicator(
-                                    rightLevel,
-                                    right?.status ?: BatteryStatus.NOT_CHARGING,
-                                    "\uDBC6\uDCE8"
-                                )
-                            }
+                        if (rightLevel > 0 || right?.status != BatteryStatus.DISCONNECTED) {
+                            BatteryIndicator(
+                                rightLevel,
+                                right?.status ?: BatteryStatus.NOT_CHARGING,
+                                "\uDBC6\uDCE8"
+                            )
                         }
                     }
                 }
@@ -165,7 +156,8 @@ fun BatteryView(
                         BatteryIndicator(
                             caseLevel,
                             case?.status ?: BatteryStatus.NOT_CHARGING,
-                            prefix = if (!isSingleDisplay) "\uDBC3\uDE6C" else ""
+                            prefix = "\uDBC3\uDE6C",
+                            estimated = case?.isEstimated == true
                         )
                     }
                 }
