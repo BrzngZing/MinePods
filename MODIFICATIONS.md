@@ -77,15 +77,15 @@ git diff upstream/main...HEAD
 - **Plain buttons.** Action buttons no longer use the backdrop glass effect (blur, lens
   refraction, chromatic aberration and the highlight that follows the finger) or the press
   wobble. They are solid rounded buttons with the normal ripple and a short haptic tick.
-  Secondary actions use the page surface with accent text instead of the old blue-on-blue
-  `secondaryContainer` pair.
+  Secondary actions use the page surface with normal (black/grey) text instead of the old
+  blue-on-blue `secondaryContainer` pair.
 - **Plain switch.** The switch next to each setting no longer draws its thumb with the glass
   lens effect (which produced a green bubble with chromatic fringing); it is a normal track
   and white thumb again.
 - **Dead style cleanup.** Removed the backdrop layers that only existed for the old glass
   buttons (scaffold top bar, disconnected screen, head tracking screen, confirmation dialog),
   the now unused `DragUtils` helper, and stale imports.
-- Bumped the version to 1.1.5 (version code `101050307`).
+- Bumped the version to 1.1.5 (version code `101050308`).
 
 ### 2026-12-01
 

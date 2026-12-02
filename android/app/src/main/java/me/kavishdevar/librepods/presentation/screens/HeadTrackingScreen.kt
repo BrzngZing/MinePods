@@ -211,7 +211,6 @@ fun HeadTrackingScreen(viewModel: AirPodsViewModel) {
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
                     fontFamily = FontFamily(Font(R.font.sf_pro)),
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
                 ),
             )
         }

@@ -59,7 +59,8 @@ fun StyledButton(
     val containerColor =
         if (isAccent) surfaceColor else MaterialTheme.colorScheme.surface
     val contentColor =
-        if (isAccent) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
+        if (isAccent) MaterialTheme.colorScheme.onPrimary
+        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
 
     Button(
         onClick = {

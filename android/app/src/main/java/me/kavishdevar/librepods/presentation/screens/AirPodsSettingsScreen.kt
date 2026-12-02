@@ -359,7 +359,6 @@ fun AirPodsSettingsScreen(
                     Text(
                         text = stringResource(R.string.disconnect),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
                         textAlign = TextAlign.Start,
                         modifier = Modifier.fillMaxWidth()
                     )
