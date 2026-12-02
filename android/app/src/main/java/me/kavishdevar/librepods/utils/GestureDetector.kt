@@ -53,6 +53,9 @@ class GestureDetector(
         private const val MAX_REQUIRED_EXTREMES = 4
 
         private const val MAX_VALID_ORIENTATION_VALUE = 6000
+
+        // During a call the AirPods stream at roughly 5 Hz instead of 25 Hz.
+        private const val SLOW_SAMPLE_INTERVAL_MS = 100
     }
 
     val audio = GestureFeedback(ServiceManager.getService()?.baseContext!!)
@@ -91,6 +94,7 @@ class GestureDetector(
 
     private var significantMotion = false
     private var lastSignificantMotionTime = 0L
+    private var lastSampleAt = 0L
 
     init {
         while (horizontalAvgBuffer.size < 3) horizontalAvgBuffer.add(0.0)
@@ -180,8 +184,14 @@ fun startDetection(doNotStop: Boolean = false, onGestureDetected: (Boolean) -> U
         prevHorizontal = horizontal.toDouble()
         prevVertical = vertical.toDouble()
 
-        val smoothHorizontal = applySmoothing(horizontal.toDouble(), horizontalAvgBuffer)
-        val smoothVertical = applySmoothing(vertical.toDouble(), verticalAvgBuffer)
+        // During a call the AirPods send head tracking at ~5 Hz instead of ~25 Hz. At that rate
+        // consecutive samples land on opposite sides of a nod, and averaging three of them
+        // cancels the motion out, so no peak ever passes peakThreshold. Use raw values then.
+        val now = System.currentTimeMillis()
+        val slowSamples = lastSampleAt > 0 && now - lastSampleAt > SLOW_SAMPLE_INTERVAL_MS
+        lastSampleAt = now
+        val smoothHorizontal = if (slowSamples) horizontal.toDouble() else applySmoothing(horizontal.toDouble(), horizontalAvgBuffer)
+        val smoothVertical = if (slowSamples) vertical.toDouble() else applySmoothing(vertical.toDouble(), verticalAvgBuffer)
 
         synchronized(horizontalBuffer) {
             horizontalBuffer.add(smoothHorizontal)
@@ -365,35 +375,41 @@ fun startDetection(doNotStop: Boolean = false, onGestureDetected: (Boolean) -> U
 
     private fun detectGestures(): Boolean? {
         val requiredExtremes = getRequiredExtremes()
-        Log.d(TAG, "Current required extremes: $requiredExtremes")
 
-        if (verticalPeaks.size + verticalTroughs.size >= requiredExtremes) {
+        // Evaluate both axes and pick the stronger one. Checking vertical first made every
+        // sideways shake report as a nod, because vertical motion during a shake often clears
+        // the threshold before horizontal motion is ever considered.
+        val verticalConfidence = if (verticalPeaks.size + verticalTroughs.size >= requiredExtremes) {
             val allExtremes = (verticalPeaks + verticalTroughs).sortedBy { it.first }
+            calculateConfidenceScore(allExtremes, isVertical = true)
+        } else 0.0
 
-            val confidence = calculateConfidenceScore(allExtremes, isVertical = true)
-
-            Log.d(TAG, "Vertical motion confidence: $confidence (need $minConfidenceThreshold)")
-
-            if (confidence >= minConfidenceThreshold) {
-                Log.d(TAG, "\"Yes\" Gesture Detected (confidence: $confidence, extremes: ${allExtremes.size}/$requiredExtremes)")
-                return true
-            }
-        }
-
-        if (horizontalPeaks.size + horizontalTroughs.size >= requiredExtremes) {
+        val horizontalConfidence = if (horizontalPeaks.size + horizontalTroughs.size >= requiredExtremes) {
             val allExtremes = (horizontalPeaks + horizontalTroughs).sortedBy { it.first }
+            calculateConfidenceScore(allExtremes, isVertical = false)
+        } else 0.0
 
-            val confidence = calculateConfidenceScore(allExtremes, isVertical = false)
+        Log.d(
+            TAG,
+            "Confidence: vertical=$verticalConfidence horizontal=$horizontalConfidence (need $minConfidenceThreshold)"
+        )
 
-            Log.d(TAG, "Horizontal motion confidence: $confidence (need $minConfidenceThreshold)")
+        val maxConfidence = max(verticalConfidence, horizontalConfidence)
+        if (maxConfidence < minConfidenceThreshold) return null
 
-            if (confidence >= minConfidenceThreshold) {
-                Log.d(TAG, "\"No\" Gesture Detected (confidence: $confidence, extremes: ${allExtremes.size}/$requiredExtremes)")
-                return false
-            }
+        return if (verticalConfidence >= horizontalConfidence) {
+            Log.d(
+                TAG,
+                "\"Yes\" Gesture Detected (vertical=$verticalConfidence, horizontal=$horizontalConfidence)"
+            )
+            true
+        } else {
+            Log.d(
+                TAG,
+                "\"No\" Gesture Detected (vertical=$verticalConfidence, horizontal=$horizontalConfidence)"
+            )
+            false
         }
-
-        return null
     }
 
     private fun clearData() {
@@ -410,7 +426,10 @@ fun startDetection(doNotStop: Boolean = false, onGestureDetected: (Boolean) -> U
         lastPeakTime = 0
         significantMotion = false
         lastSignificantMotionTime = 0L
+        lastSampleAt = 0L
     }
+
+    fun isDetecting(): Boolean = isRunning
 
     private fun Double.pow(exponent: Int): Double = this.pow(exponent.toDouble())
 }

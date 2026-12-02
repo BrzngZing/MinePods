@@ -28,6 +28,7 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 @Composable
 fun AudioSettings(
     conversationAwarenessCapability: Boolean,
+    conversationAwarenessEnabled: Boolean,
     loudSoundReductionCapability: Boolean,
     customEqCapability: Boolean,
 
@@ -48,6 +49,11 @@ fun AudioSettings(
         if (conversationAwarenessCapability) {
             StyledListItem(
                 name = stringResource(R.string.conversation_awareness),
+                description = if (conversationAwarenessEnabled) {
+                    stringResource(R.string.on)
+                } else {
+                    stringResource(R.string.off)
+                },
                 onClick = navigateToConversationAwareness,
             )
         }
@@ -61,13 +67,6 @@ fun AudioSettings(
             )
         }
 
-        if (customEqCapability) {
-            StyledListItem(
-                name = stringResource(R.string.equalizer),
-                onClick = navigateToEqualizer,
-            )
-        }
-
         if (headGesturesCapability) {
             StyledListItem(
                 name = stringResource(R.string.head_gestures),
@@ -77,6 +76,13 @@ fun AudioSettings(
                     stringResource(R.string.off)
                 },
                 onClick = navigateToHeadTracking,
+            )
+        }
+
+        if (customEqCapability) {
+            StyledListItem(
+                name = stringResource(R.string.equalizer),
+                onClick = navigateToEqualizer,
             )
         }
     }

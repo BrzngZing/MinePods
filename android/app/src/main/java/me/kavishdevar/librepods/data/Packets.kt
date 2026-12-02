@@ -242,20 +242,32 @@ class AirPodsNotifications {
 }
 
 fun isHeadTrackingData(data: ByteArray): Boolean {
+    if (data.size < 12) return false
+
+    // All AAP data packets start with this header and use opcode 0x17 for head tracking.
+    if (data[0] != 0x04.toByte() || data[1] != 0x00.toByte() ||
+        data[2] != 0x04.toByte() || data[3] != 0x00.toByte() ||
+        data[4] != 0x17.toByte() || data[5] != 0x00.toByte()
+    ) return false
+
+    val descriptor =
+        (data[6].toInt() and 0xFF) or
+            ((data[7].toInt() and 0xFF) shl 8) or
+            ((data[8].toInt() and 0xFF) shl 16) or
+            ((data[9].toInt() and 0xFF) shl 24)
+
+    // RemoteHID Sensor channel (AirPods 3 and others), including its DeviceConnect
+    // announcements and the small motion input reports.
+    if (descriptor == 0x00000800) return true
+
+    // SensorDataWX channel: 80/81-byte protobuf motion reports.
+    if (descriptor != 0x00100000) return false
     if (data.size <= 60) return false
 
-    val prefixPattern = byteArrayOf(
-        0x04, 0x00, 0x04, 0x00, 0x17, 0x00, 0x00, 0x00,
-        0x10, 0x00
-    )
-
-    for (i in prefixPattern.indices) {
-        if (data[i] != prefixPattern[i]) return false
-    }
-
-    if (data[10] != 0x44.toByte() && data[10] != 0x45.toByte()) return false
-
-    if (data[11] != 0x00.toByte()) return false
-
-    return true
+    // The two bytes after the descriptor are the little-endian length of the protobuf body.
+    // Checking that is more robust than matching 0x44/0x45 only, because the body length
+    // changes with the varint size (80- and 81-byte forms, and future revisions).
+    val declaredLength =
+        (data[10].toInt() and 0xFF) or ((data[11].toInt() and 0xFF) shl 8)
+    return declaredLength == data.size - 12
 }

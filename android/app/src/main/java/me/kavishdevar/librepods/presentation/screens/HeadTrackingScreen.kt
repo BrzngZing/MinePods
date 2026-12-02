@@ -22,7 +22,12 @@
 
 package me.kavishdevar.librepods.presentation.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.graphics.Paint
+import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.core.tween
@@ -69,6 +74,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -77,18 +83,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.kyant.backdrop.backdrops.layerBackdrop
-import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import me.kavishdevar.librepods.BuildConfig
 import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.presentation.components.StyledButton
 import me.kavishdevar.librepods.presentation.components.StyledToggle
 import me.kavishdevar.librepods.presentation.viewmodel.AirPodsViewModel
 import me.kavishdevar.librepods.services.ServiceManager
 import me.kavishdevar.librepods.utils.HeadTracking
+import me.kavishdevar.librepods.utils.HeadTrackingDiagnostics
 import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.math.abs
 
@@ -107,12 +113,11 @@ fun HeadTrackingScreen(viewModel: AirPodsViewModel) {
     if (isDarkTheme) Color(0xFF1C1C1E) else Color(0xFFFFFFFF)
     val textColor = if (isDarkTheme) Color.White else Color.Black
 
-    val backdrop = rememberLayerBackdrop()
-
     val topPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 84.dp
     val bottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 12.dp
 
     var gestureText by remember { mutableStateOf("") }
+    var testing by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
 
     var lastClickTime by remember { mutableLongStateOf(0L) }
@@ -132,7 +137,6 @@ fun HeadTrackingScreen(viewModel: AirPodsViewModel) {
         Column (
             modifier = Modifier
                 .fillMaxWidth()
-                .layerBackdrop(backdrop)
                 .padding(top = 8.dp)
                 .padding(horizontal = 16.dp)
         ) {
@@ -160,6 +164,8 @@ fun HeadTrackingScreen(viewModel: AirPodsViewModel) {
             )
             Plot()
 
+            HeadTrackingNoDataHint()
+
             Spacer(modifier = Modifier.height(16.dp))
 
             LaunchedEffect(gestureText) {
@@ -175,22 +181,32 @@ fun HeadTrackingScreen(viewModel: AirPodsViewModel) {
         val gestureTextValue = stringResource(R.string.shake_your_head_or_nod)
         val yesGestureText = stringResource(R.string.gesture_yes_detected)
         val noGestureText = stringResource(R.string.gesture_no_detected)
+        val noDataText = stringResource(R.string.head_tracking_no_data)
+        val testingText = stringResource(R.string.head_tracking_testing)
         StyledButton(
             onClick = {
+                if (testing) return@StyledButton
+                testing = true
                 gestureText = gestureTextValue
                 coroutineScope.launch {
+                    val lastPacketAtBefore = HeadTracking.lastPacketAt.value
                     val accepted = ServiceManager.getService()?.testHeadGestures() ?: false
-                    gestureText = if (accepted) yesGestureText else noGestureText
+                    val receivedData = HeadTracking.lastPacketAt.value > lastPacketAtBefore
+                    gestureText = when {
+                        accepted -> yesGestureText
+                        receivedData -> noGestureText
+                        else -> noDataText
+                    }
+                    testing = false
                 }
             },
-            backdrop = backdrop,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp),
-            maxScale = 0.05f
+            enabled = !testing
         ) {
             Text(
-                stringResource(R.string.test_head_gestures),
+                if (testing) testingText else stringResource(R.string.test_head_gestures),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
@@ -252,6 +268,125 @@ fun HeadTrackingScreen(viewModel: AirPodsViewModel) {
 }
 
 @Composable
+private fun HeadTrackingNoDataHint() {
+    val packetCount by HeadTracking.packetCount.collectAsState()
+    val diagnostics by HeadTracking.diagnostics.collectAsState()
+    if (packetCount != 0L) return
+
+    val context = LocalContext.current
+    val descriptor = "0x" + diagnostics.lastDescriptor.toUInt().toString(16).padStart(8, '0')
+    val text = if (diagnostics.rawPacketCount == 0L) {
+        stringResource(R.string.head_tracking_no_data)
+    } else {
+        stringResource(
+            R.string.head_tracking_unparsed_data,
+            diagnostics.rawPacketCount,
+            descriptor
+        )
+    }
+
+    val packetDetail = stringResource(
+        R.string.head_tracking_packet_detail,
+        diagnostics.rawPacketCount,
+        diagnostics.metadataPacketCount,
+        diagnostics.ackPacketCount
+    )
+    val serviceDetail = when {
+        diagnostics.discoveredMotionService > 0 -> stringResource(
+            R.string.head_tracking_service_found,
+            diagnostics.discoveredMotionService.toString()
+        )
+
+        diagnostics.advertisedServices.isNotEmpty() -> stringResource(
+            R.string.head_tracking_services_advertised,
+            diagnostics.advertisedServices.joinToString(",")
+        )
+
+        else -> ""
+    }
+    val serviceText = listOf(packetDetail, serviceDetail)
+        .filter { it.isNotEmpty() }
+        .joinToString(" ")
+    val copyLabel = stringResource(R.string.head_tracking_copy_diagnostics)
+    val copiedLabel = stringResource(R.string.head_tracking_diagnostics_copied)
+
+    val copyText = buildString {
+        appendLine("MinePods head tracking diagnostics")
+        appendLine("version=${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+        appendLine(
+            "raw=${diagnostics.rawPacketCount} parsed=${diagnostics.parsedPacketCount} " +
+                "metadata=${diagnostics.metadataPacketCount} acks=${diagnostics.ackPacketCount}"
+        )
+        appendLine("descriptor=$descriptor lastSize=${diagnostics.lastPacketSize}")
+        appendLine(
+            "sizes=" + diagnostics.packetSizes.entries.sortedByDescending { it.value }
+                .joinToString(", ") { "${it.key}B x${it.value}" }
+        )
+        appendLine(
+            "advertised=${diagnostics.advertisedServices.joinToString(",")} " +
+                "discovered=${diagnostics.discoveredMotionService} " +
+                "lastAck=${diagnostics.lastAckService}"
+        )
+        diagnostics.rejectedFrames.forEach { appendLine(it) }
+        if (diagnostics.motionFrameHex.isNotEmpty()) {
+            appendLine("motionFrame: ${diagnostics.motionFrameHex}")
+        }
+    }
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    ) {
+        Text(
+            text = text,
+            style = TextStyle(
+                fontSize = 13.sp,
+                fontFamily = FontFamily(Font(R.font.sf_pro)),
+                textAlign = TextAlign.Center
+            ),
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
+        )
+        if (diagnostics.rawPacketCount != 0L) {
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = serviceText,
+                style = TextStyle(
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily(Font(R.font.sf_pro)),
+                    textAlign = TextAlign.Center
+                ),
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = copyLabel,
+                style = TextStyle(
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    fontFamily = FontFamily(Font(R.font.sf_pro))
+                ),
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .clickable {
+                        val clipboard =
+                            context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(
+                            ClipData.newPlainText(
+                                "MinePods head tracking diagnostics",
+                                copyText
+                            )
+                        )
+                        Toast.makeText(context, copiedLabel, Toast.LENGTH_SHORT).show()
+                    }
+                    .padding(8.dp)
+            )
+        }
+    }
+}
+
+@Composable
 private fun Plot() {
     val acceleration by HeadTracking.acceleration.collectAsState()
     val maxPoints = 100
@@ -260,7 +395,9 @@ private fun Plot() {
     val horizontalLabel = stringResource(R.string.horizontal)
     val verticalLabel = stringResource(R.string.vertical)
 
-    var maxAbs by remember { mutableFloatStateOf(1000f) }
+    // A low floor keeps small movements visible; the scale grows automatically when the
+    // AirPods report larger values, so this does not clip real movement.
+    var maxAbs by remember { mutableFloatStateOf(100f) }
 
     LaunchedEffect(acceleration) {
         points.add(Pair(acceleration.horizontal, acceleration.vertical))
@@ -269,7 +406,7 @@ private fun Plot() {
         }
 
         val currentMax = points.maxOf { maxOf(abs(it.first), abs(it.second)) }
-        maxAbs = maxOf(currentMax * 1.2f, 1000f)
+        maxAbs = maxOf(currentMax * 1.2f, 100f)
     }
 
     Card(

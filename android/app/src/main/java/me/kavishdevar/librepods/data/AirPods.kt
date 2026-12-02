@@ -112,7 +112,7 @@ class AirPods4ANC: AirPodsBase(
 )
 
 class AirPods5: AirPodsBase(
-    modelNumber = listOf("A3531", "A3532", "A3533"),
+    modelNumber = listOf("A3530", "A3531", "A3532", "A3533"),
     name = "AirPods 5",
     budsRes = R.drawable.airpods_5_buds,
     leftBudsRes = R.drawable.airpods_5_left,

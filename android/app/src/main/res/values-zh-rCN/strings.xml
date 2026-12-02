@@ -29,6 +29,14 @@
     <string name="test_head_gestures">测试头部动作</string>
     <string name="gesture_yes_detected">检测到「是」动作</string>
     <string name="gesture_no_detected">检测到「否」动作</string>
+    <string name="head_tracking_no_data">尚未收到耳机头部数据，请佩戴好两只耳机并轻轻移动头部。</string>
+    <string name="head_tracking_unparsed_data">已收到 %1$d 个头部数据包，但无法解析（描述符 %2$s）。请连同耳机型号一起反馈。</string>
+    <string name="head_tracking_packet_detail">已收到 %1$d 个包（元数据 %2$d，ACK %3$d）。</string>
+    <string name="head_tracking_service_found">已发现头部服务 %1$s</string>
+    <string name="head_tracking_services_advertised">广播服务 %1$s</string>
+    <string name="head_tracking_copy_diagnostics">复制诊断信息</string>
+    <string name="head_tracking_diagnostics_copied">已复制诊断信息</string>
+    <string name="head_tracking_testing">测试中…</string>
     <string name="left">左</string>
     <string name="right">右</string>
     <string name="left_ear">左耳</string>

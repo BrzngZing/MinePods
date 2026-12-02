@@ -74,15 +74,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import com.kyant.backdrop.backdrops.layerBackdrop
-import com.kyant.backdrop.backdrops.rememberLayerBackdrop
-import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import me.kavishdevar.librepods.R
 
-private val BarFadeHeight = 28.dp
+private val BarFadeHeight = 40.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -124,8 +121,6 @@ fun StyledScaffold(
                         .fillMaxSize()
                         .padding(start = startPadding, end = endPadding)
                 ) {
-                    val backdrop = rememberLayerBackdrop()
-                    val bgColor = MaterialTheme.colorScheme.surfaceContainer
                     AnimatedVisibility(
                         visible = showBackButton,
                         enter = fadeIn() + scaleIn(
@@ -161,31 +156,26 @@ fun StyledScaffold(
                             .zIndex(2f)
                             .height(64.dp + topPadding + BarFadeHeight)
                             .fillMaxWidth()
-                            .layerBackdrop(backdrop)
                     ){
                         val barBottomPx = with(density) { (64.dp + topPadding).toPx() }
                         val fadeEndPx = barBottomPx + with(density) { BarFadeHeight.toPx() }
+                        // Keep the blur fully opaque across the whole title bar (the area the old
+                        // rectangular blur covered) and only fade it out below that point.
+                        val solidFraction = (barBottomPx / fadeEndPx).coerceIn(0f, 1f)
                         Box(
                             modifier = Modifier.hazeEffect(
                                 state = hazeState,
                             ) {
-                                backgroundColor = bgColor
-                                tints = listOf(
-                                    HazeTint(
-                                        if (isDarkTheme) Color.Black.copy(0.55f) else Color(
-                                            0xFFF2F2F7
-                                        ).copy(alpha = 0.85f)
-                                    )
-                                )
                                 blurRadius = 6.dp
-                                // Keep the bar itself fully blurred and fade both the blur and the
-                                // tint out below it, so content does not meet a hard blurred edge.
+                                // No flat background/tint: the bar is a pure gradient blur that
+                                // stays solid behind the title and then fades out.
                                 mask = Brush.verticalGradient(
                                     colorStops = arrayOf(
                                         0f to Color.Black,
+                                        solidFraction to Color.Black,
                                         1f to Color.Transparent
                                     ),
-                                    startY = barBottomPx,
+                                    startY = 0f,
                                     endY = fadeEndPx
                                 )
                             }

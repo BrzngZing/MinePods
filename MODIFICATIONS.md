@@ -23,6 +23,70 @@ git diff upstream/main...HEAD
 
 ## Change log
 
+### 2026-12-02
+
+- **Head gestures and head tracking.** Motion reports are now decoded by locating the
+  SensorDataWX protobuf payload instead of reading fixed byte offsets, which fixes the
+  flat velocity graph on firmware that sends the 80-byte form (the old offsets were one
+  byte off) and keeps working for descriptors and acknowledgement packets. Acceleration is
+  published before the neutral pose finishes calibrating, so the graph and gesture detector
+  no longer stay at zero for the first ten reports. The service re-sends the start request
+  while tracking is active (alternating the normal/alternate packet until data arrives) so
+  firmware that stops streaming when the request is not repeated keeps reporting. The delayed
+  stop after connecting no longer tears down a stream that the head tracking screen or an
+  active gesture test is using. Models that stream head tracking over Apple RemoteHID
+  (descriptor `0x00000800`, e.g. AirPods 3) are now supported too: the app sends the
+  HostConnect and SetReport (100 Hz) requests, decodes the 58-byte motion input reports, and
+  targets the fused motion device announced by the accessory. The head tracking screen also
+  distinguishes "no packets" from "packets arrive but are not decodable" and shows the
+  descriptor it saw.
+- **Head tracking service discovery.** The RTBuddy service ID that streams `devmotion6` is not
+  stable: it is 6 on AirPods Max 2 and has been seen as 14 and 16 on other units, and some
+  firmware only answers an unknown ID with a short ACK. The app now parses the accessory's
+  metadata descriptors (`SensorDataWX` field 5: service + descriptor blob, matched against
+  `devmotion6`), sends `request_all_descriptors` when the stream is opened, and starts the
+  advertised service at 50 Hz. When no metadata is seen it rotates the known IDs (16/6/14),
+  stops rotating once samples arrive, uses a fresh request ID for every start (duplicate
+  sequence numbers can be ignored), and stops the service that was actually started. It also
+  accepts both the declared frame length and the two-bytes-shorter form the firmware uses when
+  `log_type` has bit 4 set, and no longer rejects larger frames.
+- **Head tracking diagnostics.** While no sample decodes, the screen keeps a packet-size
+  histogram, the advertised service list, the discovered motion service, the ACK services, and
+  one full hex dump per distinct frame size (up to 1 KiB), with a "复制诊断信息" action that
+  copies them to the clipboard.
+- **Gesture detection.** Ported the slow-sample handling (raw values at ~5 Hz during calls)
+  and the two-axis confidence comparison (a sideways shake is no longer reported as a nod).
+  The test now times out after 10 seconds and always clears the detector, and the screen
+  reports whether no data arrived at all.
+- **Info dot popup.** Removed the 10 dp drop shadow and replaced it with a hairline border.
+- **Adaptive audio slider.** The slider no longer resets to 50% when the AUTO_ANC_STRENGTH
+  value is missing or arrives late, ignores the echo of its own command for 1.5 seconds, and
+  persists the last user value in the `adaptive_strength` preference. When the earbuds report
+  no value at all, the saved value is pushed back to them once the control state has settled.
+- **Top title bar.** Removed the flat rectangular haze background and tint. The blur stays
+  fully opaque behind the title bar (covering the same area as the old rectangular blur) and
+  then fades out over a taller gradient, so there is no hard edge or uniform blurred block.
+- **Audio settings list.** Head gestures now appear before the equalizer, and conversation
+  awareness shows whether it is currently on or off next to its name, like head gestures.
+- **Adaptive audio strength.** The accessory resets `AUTO_ANC_STRENGTH` when the connection is
+  re-established, and the slider used to adopt that reset (and store it as its fallback), so it
+  jumped to an end after every disconnect. The value picked by the user is now kept in its own
+  preference (`adaptive_strength_user`) and pushed back after a reconnect; reports from the
+  earbuds are ignored for a short window so neither the reset nor the echo of our own command
+  can move the slider. A genuine later change (for example from another device) is still adopted.
+- **Plain buttons.** Action buttons no longer use the backdrop glass effect (blur, lens
+  refraction, chromatic aberration and the highlight that follows the finger) or the press
+  wobble. They are solid rounded buttons with the normal ripple and a short haptic tick.
+  Secondary actions use the page surface with accent text instead of the old blue-on-blue
+  `secondaryContainer` pair.
+- **Plain switch.** The switch next to each setting no longer draws its thumb with the glass
+  lens effect (which produced a green bubble with chromatic fringing); it is a normal track
+  and white thumb again.
+- **Dead style cleanup.** Removed the backdrop layers that only existed for the old glass
+  buttons (scaffold top bar, disconnected screen, head tracking screen, confirmation dialog),
+  the now unused `DragUtils` helper, and stale imports.
+- Bumped the version to 1.1.5 (version code `101050307`).
+
 ### 2026-12-01
 
 - **Last known case battery.** The charging case stops reporting its battery once the buds

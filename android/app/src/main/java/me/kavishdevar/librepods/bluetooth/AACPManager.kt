@@ -23,6 +23,7 @@ package me.kavishdevar.librepods.bluetooth
 import android.util.Log
 import me.kavishdevar.librepods.data.Capability
 import me.kavishdevar.librepods.data.CustomEq
+import me.kavishdevar.librepods.utils.HeadTracking
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.io.encoding.ExperimentalEncodingApi
@@ -34,7 +35,25 @@ import kotlin.io.encoding.ExperimentalEncodingApi
  */
 class AACPManager {
     private val TAG = "AACPManager[${System.identityHashCode(this)}]"
+
+    // Apple RemoteHID ("Sensor") channel, used by AirPods 3 and some other models for head
+    // tracking instead of SensorDataWX. Protocol reference: starman-tech/mousepods
+    // docs/REMOTEHID-PROTOCOL.md (CC BY 4.0).
+    private var remoteHidGeneration = 0
+
+    // Monotonic request ID for SensorDataWX ServiceSetting frames. The accessory echoes it in
+    // the ACK (field 1), and treating every request as new avoids the firmware ignoring a
+    // repeated start with an identical sequence number.
+    private var headTrackingSequence = 0x9F
+
     companion object {
+        const val REMOTE_HID_DESCRIPTOR = 0x00000800
+        const val REMOTE_HID_DEFAULT_INTERVAL_US = 10_000
+        private const val REMOTE_HID_KIND_HOST_CONNECT = 0
+        private const val REMOTE_HID_KIND_SET_REPORT = 3
+        private const val REMOTE_HID_REPORT_TYPE_FEATURE: Byte = 0x02
+        private const val REMOTE_HID_FEATURE_REPORT_INTERVAL: Byte = 0x01
+
         @Suppress("unused")
         object Opcodes {
             const val SET_FEATURE_FLAGS: Byte = 0x4D
@@ -483,15 +502,19 @@ class AACPManager {
             }
 
             Opcodes.HEADTRACKING -> {
-                if (packet.size < 70) {
-                    Log.w(
-                        TAG, "Received HEADTRACKING packet too short: ${
-                        packet.joinToString(" ") {
-                            "%02X".format(it)
-                        }
-                    }")
+                // Motion reports are 80/81 bytes on current firmware, but the parser already
+                // validates the frame structure. Keep the gate low enough that shorter reports
+                // from other firmware are not silently dropped before they can be decoded.
+                if (packet.size < 12) {
+                    Log.w(TAG, "Received HEADTRACKING packet too short: ${packet.size} bytes")
                     return
                 }
+                if (packet.size < 70) {
+                    Log.d(TAG, "Received short HEADTRACKING packet: ${packet.size} bytes")
+                }
+                // Learn the advertised devmotion6 service ID even while the head tracking screen
+                // is closed, because the metadata burst happens once per connection.
+                HeadTracking.observeMetadata(packet)
                 callback?.onHeadTrackingReceived(packet)
             }
 
@@ -654,62 +677,79 @@ class AACPManager {
         return sendDataPacket(createStartHeadTrackingPacket())
     }
 
-    fun createStartHeadTrackingPacket(): ByteArray {
-        val opcode = byteArrayOf(Opcodes.HEADTRACKING, 0x00)
-        val data = byteArrayOf(
-            0x00,
-            0x00,
-            0x10,
-            0x00,
-            0x10,
-            0x00,
-            0x08,
-            0xA1.toByte(),
-            0x02,
-            0x42,
-            0x0B,
-            0x08,
-            0x0E,
-            0x10,
-            0x02,
-            0x1A,
-            0x05,
-            0x01,
-            0x40,
-            0x9C.toByte(),
-            0x00,
-            0x00,
-        )
-        return opcode + data
+    /**
+     * Builds a SensorDataWX `ServiceSetting` start/stop request for an arbitrary RTBuddy
+     * service. Firmware assigns the `devmotion6` service ID dynamically (6 on AirPods Max 2,
+     * 14 or 16 on other models), so the ID must come from the accessory's metadata frames.
+     */
+    fun createHeadTrackingStartPacket(serviceId: Int, intervalUs: Int = 20_000): ByteArray {
+        val configuration = ByteArray(5)
+        configuration[0] = 0x01
+        ByteBuffer.wrap(configuration, 1, 4).order(ByteOrder.LITTLE_ENDIAN).putInt(intervalUs)
+
+        // ServiceSetting { service = 1; two = 2; configuration = 3 { 01 + u32 interval } }
+        val setting = ArrayList<Byte>(16)
+        setting.add(0x08)
+        addVarint(setting, serviceId)
+        setting.add(0x10)
+        setting.add(0x02)
+        setting.add(0x1A)
+        addVarint(setting, configuration.size)
+        configuration.forEach { setting.add(it) }
+
+        // SensorDataWX { seq = 1; service_settings = 8 }
+        val body = ArrayList<Byte>(setting.size + 8)
+        body.add(0x08)
+        addVarint(body, nextHeadTrackingSequence())
+        body.add(0x42)
+        addVarint(body, setting.size)
+        body.addAll(setting)
+
+        val packet = ByteArray(2 + 4 + 2 + body.size)
+        packet[0] = Opcodes.HEADTRACKING
+        packet[1] = 0x00
+        packet[2] = 0x00
+        packet[3] = 0x00
+        packet[4] = 0x10
+        packet[5] = 0x00
+        packet[6] = (body.size and 0xFF).toByte()
+        packet[7] = ((body.size shr 8) and 0xFF).toByte()
+        body.forEachIndexed { index, byte -> packet[8 + index] = byte }
+        return packet
     }
 
-    fun createAlternateStartHeadTrackingPacket(): ByteArray {
-        val opcode = byteArrayOf(Opcodes.HEADTRACKING, 0x00)
-        val data = byteArrayOf(
-            0x00,
-            0x00,
-            0x10,
-            0x00,
-            0x0F,
-            0x00,
-            0x08,
-            0x73,
-            0x42,
-            0x0B,
-            0x08,
-            0x10,
-            0x10,
-            0x02,
-            0x1A,
-            0x05,
-            0x01,
-            0x40,
-            0x9C.toByte(),
-            0x00,
-            0x00
+    /**
+     * Asks the accessory to re-advertise its RTBuddy service descriptors.
+     * SensorDataWX { request_all_descriptors = 4 } (empty message: tag 0x22, length 0).
+     */
+    fun sendAllDescriptorsRequest(): Boolean {
+        val packet = byteArrayOf(
+            0x17, 0x00,
+            0x00, 0x00, 0x10, 0x00,
+            0x02, 0x00,
+            0x22, 0x00,
         )
-        return opcode + data
+        return sendDataPacket(packet)
     }
+
+    private fun nextHeadTrackingSequence(): Int {
+        headTrackingSequence = if (headTrackingSequence >= 0x3FFE) 0xA0 else headTrackingSequence + 1
+        return headTrackingSequence
+    }
+
+    private fun addVarint(target: MutableList<Byte>, value: Int) {
+        var remaining = value
+        while (remaining and 0x7F.inv() != 0) {
+            target.add(((remaining and 0x7F) or 0x80).toByte())
+            remaining = remaining ushr 7
+        }
+        target.add(remaining.toByte())
+    }
+
+    fun createStartHeadTrackingPacket(): ByteArray = createHeadTrackingStartPacket(14, 40_000)
+
+    fun createAlternateStartHeadTrackingPacket(): ByteArray =
+        createHeadTrackingStartPacket(16, 40_000)
 
     fun sendStopHeadTracking(): Boolean {
         return sendDataPacket(createStopHeadTrackingPacket())
@@ -771,6 +811,71 @@ class AACPManager {
             0x00
         )
         return opcode + data
+    }
+
+    // --- Apple RemoteHID (descriptor 0x00000800) ---
+    // Byte-exact frames verified against AirPods 3 (product ID 0x2013). AACP header
+    // 04 00 04 00 is prepended by sendDataPacket:
+    //   opcode 17 00 | descriptor 00 08 00 00 | body length u16 | body
+    private fun nextRemoteHidGeneration(): Int {
+        remoteHidGeneration = (remoteHidGeneration + 1) and 0xFF
+        return remoteHidGeneration
+    }
+
+    fun sendRemoteHidHostConnect(): Boolean {
+        return sendDataPacket(createRemoteHidHostConnectPacket())
+    }
+
+    fun createRemoteHidHostConnectPacket(): ByteArray {
+        return createRemoteHidPacket(
+            nextRemoteHidGeneration(),
+            createRemoteHidSubPacket(0, REMOTE_HID_KIND_HOST_CONNECT, ByteArray(0))
+        )
+    }
+
+    fun sendRemoteHidStart(intervalUs: Int = REMOTE_HID_DEFAULT_INTERVAL_US): Boolean {
+        val deviceId = HeadTracking.remoteHidMotionDeviceId
+        val payload = ByteBuffer.allocate(6).order(ByteOrder.LITTLE_ENDIAN)
+            .put(REMOTE_HID_REPORT_TYPE_FEATURE)
+            .put(REMOTE_HID_FEATURE_REPORT_INTERVAL)
+            .putInt(intervalUs)
+            .array()
+        return sendDataPacket(
+            createRemoteHidPacket(
+                nextRemoteHidGeneration(),
+                createRemoteHidSubPacket(deviceId, REMOTE_HID_KIND_SET_REPORT, payload)
+            )
+        )
+    }
+
+    fun sendRemoteHidStop(): Boolean = sendRemoteHidStart(intervalUs = 0)
+
+    private fun createRemoteHidPacket(generation: Int, subPacket: ByteArray): ByteArray {
+        val body = ByteBuffer.allocate(4 + subPacket.size).order(ByteOrder.LITTLE_ENDIAN)
+            .put(0x00) // transport version
+            .put((generation and 0xFF).toByte())
+            .put(0x00)
+            .put(0x00) // side flags
+            .put(subPacket)
+            .array()
+        return ByteBuffer.allocate(8 + body.size).order(ByteOrder.LITTLE_ENDIAN)
+            .put(Opcodes.HEADTRACKING)
+            .put(0x00)
+            .putInt(REMOTE_HID_DESCRIPTOR)
+            .putShort((body.size and 0xFFFF).toShort())
+            .put(body)
+            .array()
+    }
+
+    private fun createRemoteHidSubPacket(deviceId: Int, kind: Int, payload: ByteArray): ByteArray {
+        val length = 4 + payload.size
+        val header = (deviceId and 0x7F) or
+            ((length and 0x3FF) shl 7) or
+            ((kind and 0x07) shl 17)
+        return ByteBuffer.allocate(4 + payload.size).order(ByteOrder.LITTLE_ENDIAN)
+            .putInt(header)
+            .put(payload)
+            .array()
     }
 
     fun sendRename(name: String): Boolean {
@@ -1234,6 +1339,8 @@ class AACPManager {
         oldConnectedDevices = listOf()
         connectedDevices = listOf()
         audioSource = null
+        // Service IDs are assigned per connection, so a new session must rediscover them.
+        HeadTracking.resetDiscovery()
     }
 
     fun parseInformationPacket(packet: ByteArray): AirPodsInformation {

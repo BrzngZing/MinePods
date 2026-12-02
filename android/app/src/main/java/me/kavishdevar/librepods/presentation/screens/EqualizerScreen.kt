@@ -218,9 +218,7 @@ fun EqualizerScreen(
                         offsets[1].floatValue = 0f
                         offsets[2].floatValue = 0f
                     },
-                    backdrop = rememberLayerBackdrop(),
                     modifier = Modifier.fillMaxWidth(),
-                    isInteractive = false,
                     enabled = resetButtonEnabled.value
                 ) {
                     Text(

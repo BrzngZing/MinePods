@@ -87,9 +87,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.graphics.shapes.Morph
-import com.kyant.backdrop.backdrops.rememberLayerBackdrop
-import com.kyant.backdrop.drawBackdrop
-import com.kyant.backdrop.highlight.Highlight
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import kotlinx.coroutines.delay
 import me.kavishdevar.librepods.BuildConfig
@@ -310,6 +307,9 @@ fun AirPodsSettingsScreen(
 
                 AudioSettings(
                     conversationAwarenessCapability = conversationAwarenessCapability,
+                    conversationAwarenessEnabled =
+                        state.controlStates[AACPManager.Companion.ControlCommandIdentifiers.CONVERSATION_DETECT_CONFIG]
+                            ?.getOrNull(0) == 0x01.toByte(),
                     loudSoundReductionCapability = loudSoundReductionCapability,
                     customEqCapability = true,
                     navigateToConversationAwareness = navigateToConversationAwareness,
@@ -352,8 +352,6 @@ fun AirPodsSettingsScreen(
             item(key = "disconnect_button") {
                 StyledButton(
                     onClick = disconnect,
-                    backdrop = rememberLayerBackdrop(),
-                    isInteractive = false,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 56.dp)
@@ -372,18 +370,8 @@ fun AirPodsSettingsScreen(
             item(key = "bottom_padding") { Spacer(modifier = Modifier.height(bottomPadding)) }
         }
     } else {
-        val backdrop = rememberLayerBackdrop()
         Box(
             modifier = Modifier
-                .drawBackdrop(
-                    backdrop = rememberLayerBackdrop(),
-                    exportedBackdrop = backdrop,
-                    shape = { RoundedCornerShape(0.dp) },
-                    highlight = {
-                        Highlight.Ambient.copy(alpha = 0f)
-                    },
-                    effects = {}
-                )
                 .fillMaxSize()
                 .padding(start = 8.dp, end = 8.dp, bottom = bottomPadding),
             contentAlignment = Alignment.Center
@@ -443,7 +431,6 @@ fun AirPodsSettingsScreen(
                         if (state.connectionSuccessful) {
                             StyledButton(
                                 onClick = { reconnectFromSavedMac(); reconnecting = true },
-                                backdrop = backdrop,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(16.dp)
@@ -461,7 +448,6 @@ fun AirPodsSettingsScreen(
                     if (!BuildConfig.PLAY_BUILD) {
                         StyledButton(
                             onClick = navigateToTroubleshooting,
-                            backdrop = backdrop,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .align(Alignment.BottomCenter)

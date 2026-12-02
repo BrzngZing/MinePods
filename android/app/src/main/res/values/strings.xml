@@ -30,6 +30,14 @@
     <string name="test_head_gestures">Test Head Gestures</string>
     <string name="gesture_yes_detected">&quot;Yes&quot; gesture detected.</string>
     <string name="gesture_no_detected">&quot;No&quot; gesture detected.</string>
+    <string name="head_tracking_no_data">No head-tracking data from the earbuds yet. Wear both earbuds and move your head.</string>
+    <string name="head_tracking_unparsed_data">Received %1$d head-tracking packets but could not decode them (descriptor %2$s). Please report this together with your AirPods model.</string>
+    <string name="head_tracking_packet_detail">Received %1$d packets (metadata %2$d, ACK %3$d).</string>
+    <string name="head_tracking_service_found">Motion service found: %1$s</string>
+    <string name="head_tracking_services_advertised">Advertised services: %1$s</string>
+    <string name="head_tracking_copy_diagnostics">Copy diagnostics</string>
+    <string name="head_tracking_diagnostics_copied">Diagnostics copied</string>
+    <string name="head_tracking_testing">Testing…</string>
     <string name="left">Left</string>
     <string name="right">Right</string>
     <string name="left_ear">Left Ear</string>

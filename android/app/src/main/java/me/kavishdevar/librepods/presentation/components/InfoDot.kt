@@ -18,6 +18,7 @@
 
 package me.kavishdevar.librepods.presentation.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -83,10 +84,15 @@ fun InfoDot(
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(20.dp),
             containerColor = MaterialTheme.colorScheme.surface,
             tonalElevation = 0.dp,
-            shadowElevation = 10.dp,
+            // Flat, like the rest of the app: no drop shadow, just a hairline outline.
+            shadowElevation = 0.dp,
+            border = BorderStroke(
+                width = 0.5.dp,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+            ),
         ) {
             Text(
                 text = description,

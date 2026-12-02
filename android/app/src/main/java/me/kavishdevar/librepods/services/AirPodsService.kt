@@ -65,13 +65,16 @@ import androidx.core.content.edit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import me.kavishdevar.librepods.BuildConfig
 import me.kavishdevar.librepods.MainActivity
 import me.kavishdevar.librepods.R
@@ -116,13 +119,20 @@ import me.kavishdevar.librepods.utils.SystemApisUtils.METADATA_UNTETHERED_RIGHT_
 import me.kavishdevar.librepods.utils.SystemApisUtils.METADATA_UNTETHERED_RIGHT_CHARGING
 import me.kavishdevar.librepods.utils.SystemApisUtils.METADATA_UNTETHERED_RIGHT_ICON
 import me.kavishdevar.librepods.utils.SystemApisUtils.METADATA_UNTETHERED_RIGHT_LOW_BATTERY_THRESHOLD
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val TAG = "AirPodsService"
+
+private const val HEAD_GESTURE_TEST_TIMEOUT_MS = 10_000L
+private const val HEAD_TRACKING_KEEP_ALIVE_INTERVAL_MS = 2_000L
+private const val HEAD_TRACKING_SILENCE_BEFORE_RESEND_MS = 2_000L
+private const val HEAD_TRACKING_INTERVAL_US = 20_000
+
+// Service IDs used by different AirPods firmwares for devmotion6. The accessory's metadata
+// normally advertises the real one; these are only tried when no metadata has been seen.
+private val HEAD_TRACKING_FALLBACK_SERVICES = intArrayOf(16, 6, 14)
 
 object ServiceManager {
     private var service: AirPodsService? = null
@@ -955,10 +965,16 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
             @SuppressLint("NewApi")
             override fun onHeadTrackingReceived(headTracking: ByteArray) {
-                if (isHeadTrackingActive) {
-                    HeadTracking.processPacket(headTracking)
-                    processHeadTrackingData(headTracking)
-                }
+                if (!isHeadTrackingActive) return
+                if (!HeadTracking.processPacket(headTracking)) return
+
+                // HeadTracking now owns packet parsing, so read the already-decoded
+                // acceleration instead of parsing the same bytes at a second set of offsets.
+                val acceleration = HeadTracking.acceleration.value
+                gestureDetector?.processHeadOrientation(
+                    acceleration.horizontal.toInt(),
+                    acceleration.vertical.toInt()
+                )
             }
 
             override fun onProximityKeysReceived(proximityKeys: ByteArray) {
@@ -1791,15 +1807,23 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
     @OptIn(ExperimentalCoroutinesApi::class)
     suspend fun testHeadGestures(): Boolean {
-        return suspendCancellableCoroutine { continuation ->
-            gestureDetector?.startDetection(doNotStop = true) { accepted ->
-                if (continuation.isActive) {
-                    continuation.resume(accepted) { _, _, _ ->
-                        gestureDetector?.stopDetection()
+        val detector = gestureDetector ?: return false
+
+        // Clear a detector that was left running by an earlier interrupted test.
+        if (detector.isDetecting()) detector.stopDetection(doNotStop = true)
+
+        return withTimeoutOrNull(HEAD_GESTURE_TEST_TIMEOUT_MS) {
+            suspendCancellableCoroutine { continuation ->
+                continuation.invokeOnCancellation { detector.stopDetection() }
+                detector.startDetection(doNotStop = true) { accepted ->
+                    if (continuation.isActive) {
+                        continuation.resume(accepted) { _, _, _ ->
+                            detector.stopDetection()
+                        }
                     }
                 }
             }
-        }
+        } ?: false
     }
 
     private fun answerCall() {
@@ -1854,17 +1878,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     fun sendToast(message: String) {
         Handler(Looper.getMainLooper()).post {
             Toast.makeText(applicationContext, message, Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    @RequiresApi(Build.VERSION_CODES.R)
-    fun processHeadTrackingData(data: ByteArray) {
-        val horizontal = ByteBuffer.wrap(data, 51, 2).order(ByteOrder.LITTLE_ENDIAN).short.toInt()
-        val vertical = ByteBuffer.wrap(data, 53, 2).order(ByteOrder.LITTLE_ENDIAN).short.toInt()
-        try {
-            gestureDetector?.processHeadOrientation(horizontal, vertical)
-        } catch (e: Exception) {
-            Log.w(TAG, "gesture detector on ${data.toHexString()}: ${e.message}")
         }
     }
 
@@ -2413,7 +2426,10 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                         aacpManager.sendSetFeatureFlagsPacket()
                         aacpManager.sendNotificationRequest()
                         aacpManager.sendRequestProximityKeys(AACPManager.Companion.ProximityKeyType.IRK.value)
-                        if (!handleIncomingCallOnceConnected) stopHeadTracking()
+                        if (!handleIncomingCallOnceConnected &&
+                            !headTrackingUiActive &&
+                            gestureDetector?.isDetecting() != true
+                        ) stopHeadTracking()
                     }, 5000)
 
                     sendBroadcast(
@@ -2426,7 +2442,9 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
                     while (socket.isConnected) {
                         try {
-                            val buffer = ByteArray(1024)
+                            // Large enough for the RemoteHID DeviceConnect descriptors (up to ~900
+                            // bytes) so they are not split across reads.
+                            val buffer = ByteArray(4096)
                             val bytesRead = it.inputStream.read(buffer)
                             var data: ByteArray
                             if (bytesRead > 0) {
@@ -2714,6 +2732,8 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
     @SuppressLint("MissingPermission")
     override fun onDestroy() {
+        headTrackingKeepAliveJob?.cancel()
+        headTrackingKeepAliveJob = null
         clearPacketLogs()
         Log.d(TAG, "Service stopped is being destroyed for some reason!")
 
@@ -2750,12 +2770,30 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         super.onDestroy()
     }
 
+    @Volatile
     var isHeadTrackingActive = false
 
+    // True while the head tracking screen is open. The delayed stop after connecting must not
+    // tear down a stream the user is actively looking at.
+    @Volatile
+    var headTrackingUiActive = false
+
+    private var headTrackingKeepAliveJob: Job? = null
+
+    fun startHeadTrackingFromUi() {
+        headTrackingUiActive = true
+        startHeadTracking()
+    }
+
+    fun stopHeadTrackingFromUi() {
+        headTrackingUiActive = false
+        stopHeadTracking(force = true)
+    }
+
     fun startHeadTracking() {
+        val wasActive = isHeadTrackingActive
         isHeadTrackingActive = true
-        val useAlternatePackets =
-            sharedPreferences.getBoolean("use_alternate_head_tracking_packets", true)
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && aacpManager.getControlCommandStatus(
                 AACPManager.Companion.ControlCommandIdentifiers.OWNS_CONNECTION
             )?.value?.get(0)?.toInt() != 1
@@ -2765,24 +2803,141 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         } else {
             Log.w(TAG, "Will not be taking over for head tracking, might not work.")
         }
-        if (useAlternatePackets) {
-            aacpManager.sendDataPacket(aacpManager.createAlternateStartHeadTrackingPacket())
-        } else {
-            aacpManager.sendStartHeadTracking()
-        }
-        HeadTracking.reset()
+
+        // Ask for the RTBuddy service metadata first. The metadata burst names the service that
+        // streams devmotion6, and that ID is not stable across models/firmware (6, 14 or 16 on
+        // units seen so far). Starting the wrong ID only produces an ACK and no samples.
+        aacpManager.sendAllDescriptorsRequest()
+        sendHeadTrackingStartPacket()
+
+        // Open the Apple RemoteHID sensor channel as well. AirPods 3 (and possibly other
+        // models) stream head tracking there instead of on SensorDataWX; the extra packets
+        // are ignored by models that use SensorDataWX.
+        aacpManager.sendRemoteHidHostConnect()
+        aacpManager.sendRemoteHidStart()
+
+        // Re-opening the stream while it is already running (e.g. tapping the test button
+        // from the head tracking screen) should not throw away the calibration and counters.
+        if (!wasActive) HeadTracking.reset()
+        startHeadTrackingKeepAlive()
     }
 
-    fun stopHeadTracking() {
-        val useAlternatePackets =
-            sharedPreferences.getBoolean("use_alternate_head_tracking_packets", true)
-        if (useAlternatePackets) {
-            aacpManager.sendDataPacket(aacpManager.createAlternateStopHeadTrackingPacket())
-        } else {
-            aacpManager.sendStopHeadTracking()
+    fun stopHeadTracking(force: Boolean = false) {
+        if (!force && (headTrackingUiActive || gestureDetector?.isDetecting() == true)) {
+            Log.d(
+                TAG,
+                "Keeping head tracking active (ui=$headTrackingUiActive, detecting=${gestureDetector?.isDetecting()})"
+            )
+            return
         }
+
+        headTrackingKeepAliveJob?.cancel()
+        headTrackingKeepAliveJob = null
+
+        // Stop the service that was actually started. With the metadata path the ID can be 6,
+        // 14 or 16, so sending only the old hardcoded stop packet could leave the stream running.
+        val advertised = HeadTracking.motionServiceId
+        val services = if (advertised > 0) listOf(advertised) else HEAD_TRACKING_FALLBACK_SERVICES.toList()
+        services.forEach { service ->
+            aacpManager.sendDataPacket(
+                aacpManager.createHeadTrackingStartPacket(service, intervalUs = 0)
+            )
+        }
+        aacpManager.sendRemoteHidStop()
         isHeadTrackingActive = false
-        gestureDetector?.stopDetection()
+        gestureDetector?.stopDetection(doNotStop = true)
+    }
+
+    private fun sendHeadTrackingStartPacket() {
+        val advertised = HeadTracking.motionServiceId
+        val service = if (advertised > 0) advertised else HEAD_TRACKING_FALLBACK_SERVICES.first()
+        Log.d(TAG, "Starting head tracking on RTBuddy service $service")
+        aacpManager.sendDataPacket(
+            aacpManager.createHeadTrackingStartPacket(service, HEAD_TRACKING_INTERVAL_US)
+        )
+    }
+
+    /**
+     * Firmware disables the sensor stream while the head is still and cancels it when the primary
+     * bud changes, so the start request is re-sent while tracking is active. The service ID is
+     * taken from the accessory metadata whenever it is available; otherwise the known IDs are
+     * rotated until samples arrive.
+     */
+    private fun startHeadTrackingKeepAlive() {
+        headTrackingKeepAliveJob?.cancel()
+        headTrackingKeepAliveJob = CoroutineScope(Dispatchers.IO).launch {
+            val preferAlternate =
+                sharedPreferences.getBoolean("use_alternate_head_tracking_packets", true)
+            val fallbacks = if (preferAlternate) {
+                HEAD_TRACKING_FALLBACK_SERVICES
+            } else {
+                intArrayOf(14, 16, 6)
+            }
+            var fallbackIndex = 0
+            var receivedAny = false
+            var lastCount = HeadTracking.packetCount.value
+            var attempts = 0
+            var lastService = -1
+            var workingService = -1
+            var requestedDescriptorsWithoutMetadata = 0
+
+            while (isHeadTrackingActive && isActive) {
+                delay(HEAD_TRACKING_KEEP_ALIVE_INTERVAL_MS)
+                if (!isHeadTrackingActive) break
+
+                val count = HeadTracking.packetCount.value
+                if (count > lastCount) {
+                    lastCount = count
+                    receivedAny = true
+                    if (lastService > 0) workingService = lastService
+                }
+
+                val lastPacketAt = HeadTracking.lastPacketAt.value
+                val silentFor = if (lastPacketAt == 0L) Long.MAX_VALUE
+                else System.currentTimeMillis() - lastPacketAt
+                if (silentFor < HEAD_TRACKING_SILENCE_BEFORE_RESEND_MS) continue
+
+                val advertised = HeadTracking.motionServiceId
+                if (advertised <= 0 &&
+                    requestedDescriptorsWithoutMetadata < 5 && attempts % 2 == 0
+                ) {
+                    // Metadata was missed; ask again, but do not flood the accessory.
+                    aacpManager.sendAllDescriptorsRequest()
+                    requestedDescriptorsWithoutMetadata++
+                }
+
+                val service = when {
+                    workingService > 0 -> workingService
+                    advertised > 0 -> {
+                        // Prefer the advertised service, but still probe the known IDs once in a
+                        // while in case the metadata names a different sensor (e.g. activity).
+                        if (fallbackIndex % 8 < 4) {
+                            advertised
+                        } else {
+                            fallbacks[(fallbackIndex / 8 + fallbackIndex) % fallbacks.size]
+                        }.also { fallbackIndex++ }
+                    }
+
+                    else -> fallbacks[fallbackIndex % fallbacks.size].also { fallbackIndex++ }
+                }
+
+                if (service != lastService) {
+                    Log.d(
+                        TAG,
+                        "Head tracking start -> service $service " +
+                            "(advertised=$advertised, receivedAny=$receivedAny)"
+                    )
+                    lastService = service
+                }
+                aacpManager.sendDataPacket(
+                    aacpManager.createHeadTrackingStartPacket(service, HEAD_TRACKING_INTERVAL_US)
+                )
+                // Re-arm the RemoteHID interval request too; the accessory cancels the stream
+                // whenever it re-announces its devices (for example after a primary-bud switch).
+                aacpManager.sendRemoteHidStart()
+                attempts++
+            }
+        }
     }
 
     @SuppressLint("MissingPermission")

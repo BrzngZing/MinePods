@@ -569,12 +569,12 @@ class AirPodsViewModel(
     }
 
     fun startHeadTracking() {
-        service.startHeadTracking()
+        service.startHeadTrackingFromUi()
         _uiState.update { it.copy(headTrackingActive = true) }
     }
 
     fun stopHeadTracking() {
-        service.stopHeadTracking()
+        service.stopHeadTrackingFromUi()
         _uiState.update { it.copy(headTrackingActive = false) }
     }
 

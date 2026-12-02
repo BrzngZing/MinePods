@@ -58,7 +58,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import com.kyant.backdrop.backdrops.LayerBackdrop
-import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.effects.lens
@@ -88,7 +87,6 @@ fun ConfirmationDialog(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    val innerBackdrop = rememberLayerBackdrop()
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -103,7 +101,6 @@ fun ConfirmationDialog(
                                 .clip(RoundedCornerShape(48.dp))
                                 .drawBackdrop(
                                     backdrop = backdrop,
-                                    exportedBackdrop = innerBackdrop,
                                     shape = { RoundedCornerShape(48.dp) },
                                     effects = {
                                         vibrancy()
@@ -140,7 +137,6 @@ fun ConfirmationDialog(
                                 ) {
                                     StyledButton(
                                         onClick = onDismiss,
-                                        backdrop = innerBackdrop,
                                         modifier = Modifier.weight(1f),
                                     ) {
                                         Text(
@@ -150,7 +146,6 @@ fun ConfirmationDialog(
                                     }
                                     StyledButton(
                                         onClick = onConfirm,
-                                        backdrop = innerBackdrop,
                                         modifier = Modifier.weight(1f),
                                         surfaceColor = MaterialTheme.colorScheme.primary
                                     ) {
