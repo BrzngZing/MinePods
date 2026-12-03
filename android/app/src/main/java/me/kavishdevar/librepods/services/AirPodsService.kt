@@ -237,7 +237,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         }
 
         private const val NOTIFICATION_ID = 1
-        private const val NOTIFICATION_CHANNEL_ID = "airpods_connection_status"
+        private const val NOTIFICATION_CHANNEL_ID = "airpods_connection_status_v2"
     }
 
     /**
@@ -450,10 +450,17 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                 if (!contains("loud_sound_reduction")) putBoolean("loud_sound_reduction", true)
                 if (!contains("long_press_off")) putBoolean("long_press_off", false)
                 if (!contains("volume_control")) putBoolean("volume_control", true)
-                if (!contains("head_gestures")) putBoolean("head_gestures", true)
+                if (!contains("head_gestures")) putBoolean("head_gestures", false)
                 if (!contains("disconnect_when_not_wearing")) putBoolean(
                     "disconnect_when_not_wearing", false
                 )
+
+                // 1.1.6: head tracking is opt-in. Apply the new default once so installs that
+                // already stored the old value also get it.
+                if (!contains("head_gestures_default_off_applied")) {
+                    putBoolean("head_gestures", false)
+                    putBoolean("head_gestures_default_off_applied", true)
+                }
 
                 // AirPods state-based takeover
                 if (!contains("takeover_when_disconnected")) putBoolean(
@@ -548,7 +555,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                             "Cycling ANC mode from $currentMode to $nextMode"
                         )
                     }
-                } else  if (intent?.action == "me.kavishdevar.librepods.CONVO_DETECT") {
+                } else if (intent?.action == "me.kavishdevar.librepods.CONVO_DETECT") {
                     if (intent.hasExtra("enabled")) {
                         val enabled = intent.getBooleanExtra("enabled", false)
                         aacpManager.sendControlCommand(
@@ -1236,7 +1243,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             relativeConversationAwarenessVolume = sharedPreferences.getBoolean(
                 "relative_conversation_awareness_volume", true
             ),
-            headGestures = sharedPreferences.getBoolean("head_gestures", true),
+            headGestures = sharedPreferences.getBoolean("head_gestures", false),
             disconnectWhenNotWearing = sharedPreferences.getBoolean(
                 "disconnect_when_not_wearing", false
             ),
@@ -1359,7 +1366,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             "relative_conversation_awareness_volume" -> config.relativeConversationAwarenessVolume =
                 preferences.getBoolean(key, true)
 
-            "head_gestures" -> config.headGestures = preferences.getBoolean(key, true)
+            "head_gestures" -> config.headGestures = preferences.getBoolean(key, false)
             "disconnect_when_not_wearing" -> config.disconnectWhenNotWearing =
                 preferences.getBoolean(key, false)
 
@@ -1540,8 +1547,14 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         val connectedNotificationChannel = NotificationChannel(
             NOTIFICATION_CHANNEL_ID,
             getString(R.string.notification_channel_airpods_status),
-            NotificationManager.IMPORTANCE_LOW,
-        )
+            NotificationManager.IMPORTANCE_HIGH,
+        ).apply {
+            setSound(null, null)
+            enableVibration(false)
+            enableLights(false)
+            setShowBadge(false)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        }
 
         val socketFailureChannel = NotificationChannel(
             "socket_connection_failure",
@@ -1560,6 +1573,9 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         // The old separate "Background Service Running" notification is gone; the AirPods
         // status notification is now the foreground-service notification.
         notificationManager.deleteNotificationChannel("background_service_status")
+        // The v1 channel is stuck at low importance (importance can't be changed after
+        // creation), which made HyperOS hide the notification under "More notifications".
+        notificationManager.deleteNotificationChannel("airpods_connection_status")
 
         val persistent = getSharedPreferences("settings", MODE_PRIVATE)
             .getBoolean("persistent_notification", true)

@@ -23,6 +23,22 @@ git diff upstream/main...HEAD
 
 ## Change log
 
+### 2026-12-03
+
+- **Adaptive audio slider stability.** Rewrote the slider so the value picked by the user is the
+  only source of truth: it is saved as soon as the thumb moves and pushed back to the accessory
+  when the screen opens. The restore window, echo-grace timer and retry counters are gone, so a
+  transient or reconnect report can no longer initialise the thumb at an end while the saved value
+  says otherwise. Device reports are only followed until the user has picked a value for the first
+  time.
+- **Notification channel for the status card.** The AirPods status notification now uses a new
+  high-importance channel. The old channel was created at low importance, which HyperOS filed
+  under "More notifications"; channel importance cannot be changed after creation, so the old
+  channel is deleted and replaced.
+- **Head tracking is off by default.** `head_gestures` now defaults to off for new installs, so
+  head tracking is not started unless the user enables it.
+- Bumped the version to 1.1.6 build 4 (version code `101060304`).
+
 ### 2026-12-02
 
 - **Head gestures and head tracking.** Motion reports are now decoded by locating the
