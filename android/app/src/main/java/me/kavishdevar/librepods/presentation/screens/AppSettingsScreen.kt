@@ -57,6 +57,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -90,8 +91,16 @@ import me.kavishdevar.librepods.presentation.components.StyledListItem
 import me.kavishdevar.librepods.presentation.components.StyledToggle
 import me.kavishdevar.librepods.presentation.viewmodel.AppSettingsViewModel
 import me.kavishdevar.librepods.presentation.viewmodel.AirPodsViewModel
+import me.kavishdevar.librepods.utils.SpatialAudioMode
+import me.kavishdevar.librepods.utils.XiaomiFusionSupport
 import me.kavishdevar.librepods.utils.XposedState
 import java.util.concurrent.TimeUnit
+
+private enum class LsposedFeature {
+    APPLE_IDENTITY,
+    ATT_SOCKET,
+    AUTO_TAKEOVER
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -116,6 +125,20 @@ fun AppSettingsScreen(
     val descriptionState = remember { TextFieldState() }
     val subjectFocusRequester = remember { FocusRequester() }
     val descriptionFocusRequester = remember { FocusRequester() }
+
+    val xiaomiFusionSupport = remember { XiaomiFusionSupport.detect(context) }
+    var pendingLsposedFeature by remember { mutableStateOf<LsposedFeature?>(null) }
+    val restartBluetoothText = stringResource(R.string.found_offset_restart_bluetooth)
+    fun applyLsposedFeature(feature: LsposedFeature, enabled: Boolean) {
+        when (feature) {
+            LsposedFeature.APPLE_IDENTITY -> {
+                Toast.makeText(context, restartBluetoothText, Toast.LENGTH_SHORT).show()
+                viewModel.setVendorIdHook(enabled)
+            }
+            LsposedFeature.ATT_SOCKET -> viewModel.setVendorAttSocket(enabled)
+            LsposedFeature.AUTO_TAKEOVER -> viewModel.setSmartRoutingAutoTakeover(enabled)
+        }
+    }
 
     val topPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 84.dp
     val bottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 12.dp
@@ -201,6 +224,49 @@ fun AppSettingsScreen(
                 )
             }
 
+            val spatialAudioControlsEnabled = state.spatialAudioCapabilityChecked &&
+                state.spatializerAvailable && !state.spatialAudioBusy
+            StyledList(
+                title = stringResource(R.string.spatial_audio),
+                description = when {
+                    state.spatialAudioBusy || !state.spatialAudioCapabilityChecked ->
+                        stringResource(R.string.spatial_audio_checking)
+                    !state.spatializerAvailable ->
+                        stringResource(R.string.spatial_audio_platform_unavailable)
+                    state.spatialAudioError != null -> state.spatialAudioError
+                    else -> stringResource(R.string.spatial_audio_mode_description)
+                }
+            ) {
+                StyledListItem(
+                    name = stringResource(R.string.spatial_audio_off),
+                    description = stringResource(R.string.spatial_audio_off_description),
+                    selected = state.spatialAudioMode == SpatialAudioMode.OFF,
+                    onClick = { viewModel.setSpatialAudioMode(SpatialAudioMode.OFF) },
+                    enabled = spatialAudioControlsEnabled
+                )
+                StyledListItem(
+                    name = stringResource(R.string.spatial_audio_fixed),
+                    description = stringResource(R.string.spatial_audio_fixed_description),
+                    selected = state.spatialAudioMode == SpatialAudioMode.FIXED,
+                    onClick = { viewModel.setSpatialAudioMode(SpatialAudioMode.FIXED) },
+                    enabled = spatialAudioControlsEnabled
+                )
+                StyledListItem(
+                    name = stringResource(R.string.spatial_audio_head_tracking),
+                    description = if (state.spatialAudioHelperAvailable) {
+                        stringResource(R.string.spatial_audio_description)
+                    } else {
+                        stringResource(R.string.spatial_audio_helper_unavailable)
+                    },
+                    selected = state.spatialAudioMode == SpatialAudioMode.HEAD_TRACKED,
+                    onClick = {
+                        viewModel.setSpatialAudioMode(SpatialAudioMode.HEAD_TRACKED)
+                    },
+                    enabled = spatialAudioControlsEnabled &&
+                        state.spatialAudioHelperAvailable
+                )
+            }
+
             StyledToggle(
                 title = stringResource(R.string.advanced_options), // shouldn't be here, but okay
                 label = stringResource(R.string.use_alternate_head_tracking_packets),
@@ -234,7 +300,43 @@ fun AppSettingsScreen(
         }
 
         if (XposedState.isAvailable && XposedState.bluetoothScopeEnabled) {
-            val restartBluetoothText = stringResource(R.string.found_offset_restart_bluetooth)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        MaterialTheme.colorScheme.surface,
+                        RoundedCornerShape(28.dp)
+                    )
+                    .padding(16.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = stringResource(R.string.lsposed_experimental_warning_title),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = stringResource(R.string.lsposed_experimental_warning),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    if (xiaomiFusionSupport.supportsAirPodsInFusion) {
+                        Text(
+                            text = stringResource(R.string.xiaomi_fusion_contention_warning),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                    if (xiaomiFusionSupport.isXiaomiDevice) {
+                        Text(
+                            text = stringResource(R.string.lsposed_xiaomi_fix_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                        )
+                    }
+                }
+            }
             StyledToggle(
                 label = stringResource(R.string.act_as_an_apple_device) + " (${
                     stringResource(
@@ -244,11 +346,42 @@ fun AppSettingsScreen(
                 description = stringResource(R.string.act_as_an_apple_device_description),
                 checked = state.vendorIdHook,
                 onCheckedChange = { enabled ->
-                    Toast.makeText(context, restartBluetoothText, Toast.LENGTH_SHORT).show()
-                    viewModel.setVendorIdHook(enabled)
+                    if (enabled) {
+                        pendingLsposedFeature = LsposedFeature.APPLE_IDENTITY
+                    } else {
+                        applyLsposedFeature(LsposedFeature.APPLE_IDENTITY, false)
+                    }
                 },
                 verticalPadding = 0.dp
             )
+            if (state.vendorIdHook) {
+                StyledToggle(
+                    label = stringResource(R.string.vendor_att_socket),
+                    description = stringResource(R.string.vendor_att_socket_description),
+                    checked = state.vendorAttSocket,
+                    onCheckedChange = { enabled ->
+                        if (enabled) {
+                            pendingLsposedFeature = LsposedFeature.ATT_SOCKET
+                        } else {
+                            applyLsposedFeature(LsposedFeature.ATT_SOCKET, false)
+                        }
+                    },
+                    verticalPadding = 0.dp
+                )
+                StyledToggle(
+                    label = stringResource(R.string.smart_routing_auto_takeover),
+                    description = stringResource(R.string.smart_routing_auto_takeover_description),
+                    checked = state.smartRoutingAutoTakeover,
+                    onCheckedChange = { enabled ->
+                        if (enabled) {
+                            pendingLsposedFeature = LsposedFeature.AUTO_TAKEOVER
+                        } else {
+                            applyLsposedFeature(LsposedFeature.AUTO_TAKEOVER, false)
+                        }
+                    },
+                    verticalPadding = 0.dp
+                )
+            }
         }
 
         if (!BuildConfig.PLAY_BUILD) {
@@ -382,6 +515,55 @@ fun AppSettingsScreen(
                     )
                 }
             })
+        }
+
+        pendingLsposedFeature?.let { feature ->
+            val baseDialogMessage = stringResource(R.string.lsposed_experimental_dialog_message)
+            val appleIdentityWarning = stringResource(R.string.act_as_an_apple_device_warning)
+            val contentionWarning = stringResource(R.string.xiaomi_fusion_contention_warning)
+            val message = baseDialogMessage +
+                (if (feature == LsposedFeature.APPLE_IDENTITY) "\n\n$appleIdentityWarning" else "") +
+                (if (xiaomiFusionSupport.supportsAirPodsInFusion) "\n\n$contentionWarning" else "")
+            AlertDialog(
+                onDismissRequest = { pendingLsposedFeature = null },
+                title = {
+                    Text(
+                        stringResource(R.string.lsposed_experimental_warning_title),
+                        fontFamily = FontFamily(Font(R.font.sf_pro)),
+                        fontWeight = FontWeight.Medium
+                    )
+                },
+                text = {
+                    Text(
+                        message,
+                        fontFamily = FontFamily(Font(R.font.sf_pro))
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            val pending = pendingLsposedFeature
+                            pendingLsposedFeature = null
+                            if (pending != null) applyLsposedFeature(pending, true)
+                        }
+                    ) {
+                        Text(
+                            stringResource(R.string.proceed),
+                            fontFamily = FontFamily(Font(R.font.sf_pro)),
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { pendingLsposedFeature = null }) {
+                        Text(
+                            stringResource(R.string.cancel),
+                            fontFamily = FontFamily(Font(R.font.sf_pro)),
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
+            )
         }
     }
 

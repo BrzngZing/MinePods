@@ -1,7 +1,7 @@
 id=minepods
 name=MinePods
-version=v1.1.6
-versionCode=101060304
+version=vBeta.1.0.7
+versionCode=100070101
 author=BrzngZing
-description=Personal fork of LibrePods. Installs MinePods as a system app to grant BLUETOOTH_PRIVILEGED and MODIFY_PHONE_STATE for better integration with Android.
+description=Personal fork of LibrePods. Installs MinePods as a system app to grant BLUETOOTH_PRIVILEGED and MODIFY_PHONE_STATE, and provides the root head-tracker helper used for Android spatial audio integration.
 updateJson=https://raw.githubusercontent.com/BrzngZing/MinePods/main/extras/update_nonpatch.json

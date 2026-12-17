@@ -11,6 +11,11 @@ MinePods 是 [LibrePods](https://github.com/librepods-org/librepods) 的非官�
 > - 本仓库：<https://github.com/BrzngZing/MinePods>
 > - 许可证：[GPL-3.0](./LICENSE)，修改记录见 [MODIFICATIONS.md](./MODIFICATIONS.md)
 
+> [!WARNING]
+> 当前 **Beta.1.0.7** 为测试版，包含尚未在真机充分验证的实验性功能，**不建议下载用于日常使用**。
+> 该版本移植了 [beidaoc/librepods](https://github.com/beidaoc/librepods) `v1.0.10`（`21c3ec0`）的 XiaomiFix 稳定性修复、空间音频与头部追踪输入，并加入 LSPosed 实验性提示。
+> 详细修改内容与安装注意事项见 [extras/CHANGELOG.md](./extras/CHANGELOG.md)。
+
 ## 功能
 
 - 切换聆听模式：降噪、通透、自适应

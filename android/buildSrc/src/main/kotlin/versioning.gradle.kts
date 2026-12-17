@@ -24,8 +24,12 @@ require(patch in 0..99)
 require(stage in stageCodes)
 require(buildNumber in 1..99)
 
-val appVersionName = "$major.$minor.$patch" +
+val generatedVersionName = "$major.$minor.$patch" +
     if (stage == "stable") "" else "-$stage.$buildNumber"
+val appVersionName = props.getProperty("versionName")
+    ?.trim()
+    ?.takeIf { it.isNotEmpty() }
+    ?: generatedVersionName
 
 // [M][mm][pp][s][bb]
 val appVersionCode = (

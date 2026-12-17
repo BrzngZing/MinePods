@@ -27,6 +27,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.bluetooth.BluetoothA2dp
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothHeadset
@@ -66,6 +67,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -73,6 +76,9 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import me.kavishdevar.librepods.BuildConfig
@@ -100,6 +106,9 @@ import me.kavishdevar.librepods.data.isHeadTrackingData
 import me.kavishdevar.librepods.utils.GestureDetector
 import me.kavishdevar.librepods.utils.HeadTracking
 import me.kavishdevar.librepods.utils.MediaController
+import me.kavishdevar.librepods.utils.RootHeadTrackerBridge
+import me.kavishdevar.librepods.utils.RootSpatialAudioController
+import me.kavishdevar.librepods.utils.SpatialAudioMode
 import me.kavishdevar.librepods.utils.SystemApisUtils
 import me.kavishdevar.librepods.utils.SystemApisUtils.DEVICE_TYPE_UNTETHERED_HEADSET
 import me.kavishdevar.librepods.utils.SystemApisUtils.METADATA_COMPANION_APP
@@ -157,6 +166,14 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     var cameraActive = false
     private var disconnectedBecauseReversed = false
     private var otherDeviceTookOver = false
+    private val spatialHeadTrackerBridge = RootHeadTrackerBridge()
+    private val spatialAudioController by lazy { RootSpatialAudioController(this) }
+    private val audioFeatureScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var isAirPodsA2dpPlaying = false
+    @Volatile
+    private var spatialAudioSessionActive = false
+    private var spatialAudioTransitionId = 0
+    private val spatialAudioTransitionMutex = Mutex()
 
     data class ServiceConfig(
         var deviceName: String = "AirPods",
@@ -374,6 +391,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         initializeAACPManagerCallback()
 
         attManager = ATTManagerv2()
+        HeadTracking.poseListener = { pose -> spatialHeadTrackerBridge.submit(pose) }
 
         sharedPreferences.registerOnSharedPreferenceChangeListener(this)
 
@@ -668,10 +686,13 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                     }
 
                 } else if (intent?.action == AirPodsNotifications.AIRPODS_DISCONNECTED) {
+                    isAirPodsA2dpPlaying = false
+                    updateSpatialAudioTracking("AACP disconnected")
                     device = null
                     updateNotificationContent(false)
                     aacpManager.disconnected()
                     BluetoothConnectionManager.aacpSocket = null
+                    attManager.disconnected()
                     BluetoothConnectionManager.attSocket = null
                 }
             }
@@ -690,6 +711,8 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             )
             registerReceiver(bluetoothReceiver, serviceIntentFilter)
         }
+
+        refreshCurrentA2dpPlaybackState("service startup")
 
         val bluetoothAdapter = getSystemService(BluetoothManager::class.java).adapter
 
@@ -1342,6 +1365,13 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         if (preferences == null || key == null) return
 
         when (key) {
+            "vendor_att_socket" -> if (!preferences.getBoolean(key, false)) {
+                attManager.disconnected()
+                BluetoothConnectionManager.attSocket = null
+            }
+            "spatial_audio_enabled", SpatialAudioMode.PREFERENCE_KEY -> {
+                updateSpatialAudioTracking("setting changed")
+            }
             "name" -> {
                 config.deviceName = preferences.getString(key, "AirPods") ?: "AirPods"
                 if (BluetoothConnectionManager.aacpSocket?.isConnected == true) {
@@ -2129,6 +2159,43 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                             )
                         }
                     }
+                } else if (BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED == action) {
+                    val service = ServiceManager.getService() ?: return
+                    val state = intent.getIntExtra(
+                        BluetoothProfile.EXTRA_STATE,
+                        BluetoothProfile.STATE_DISCONNECTED
+                    )
+                    val airPodsMac = service.device?.address ?: service.macAddress
+                    val isCurrentAirPods = airPodsMac.isNotEmpty() &&
+                        bluetoothDevice.address.equals(airPodsMac, ignoreCase = true)
+                    if (isCurrentAirPods && state == BluetoothProfile.STATE_CONNECTED) {
+                        service.refreshCurrentA2dpPlaybackState("AirPods A2DP connected")
+                    } else if (isCurrentAirPods && state == BluetoothProfile.STATE_DISCONNECTED) {
+                        service.isAirPodsA2dpPlaying = false
+                        service.updateSpatialAudioTracking("AirPods A2DP disconnected")
+                    }
+                } else if (BluetoothA2dp.ACTION_PLAYING_STATE_CHANGED == action) {
+                    val service = ServiceManager.getService() ?: return
+                    val state = intent.getIntExtra(
+                        BluetoothProfile.EXTRA_STATE, BluetoothA2dp.STATE_NOT_PLAYING
+                    )
+                    val airPodsMac = service.device?.address ?: service.macAddress
+                    val isCurrentAirPods = airPodsMac.isNotEmpty() &&
+                        bluetoothDevice.address.equals(airPodsMac, ignoreCase = true)
+                    if (isCurrentAirPods && state == BluetoothA2dp.STATE_PLAYING) {
+                        service.isAirPodsA2dpPlaying = true
+                        if (SpatialAudioMode.fromPreferences(
+                                service.getSharedPreferences("settings", MODE_PRIVATE)
+                            ) == SpatialAudioMode.HEAD_TRACKED
+                        ) {
+                            Handler(Looper.getMainLooper()).postDelayed({
+                                service.updateSpatialAudioTracking("A2DP playback started")
+                            }, 300)
+                        }
+                    } else if (isCurrentAirPods && state == BluetoothA2dp.STATE_NOT_PLAYING) {
+                        service.isAirPodsA2dpPlaying = false
+                        service.updateSpatialAudioTracking("A2DP playback stopped")
+                    }
                 } /* else if ("android.bluetooth.device.action.UUID" == action) {
                     val savedMac = context?.getSharedPreferences("settings", MODE_PRIVATE)
                         ?.getString("mac_address", "") ?: ""
@@ -2172,6 +2239,19 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         manualTakeOverAfterReversed: Boolean = false,
         startHeadTrackingAgain: Boolean = false
     ) {
+        // Acting as an Apple device adds an explicit opt-in gate for automatic Smart
+        // Routing takeover. Manual "move back to this device" requests always work,
+        // and non-Apple-identity (non-root) setups keep their existing behaviour.
+        val appleIdentityEnabled = XposedRemotePrefProvider.create()
+            .getBoolean("vendor_id_hook", false)
+        val manualTakeover = takingOverFor == "reverse" || manualTakeOverAfterReversed
+        val automaticTakeoverEnabled = sharedPreferences.getBoolean(
+            "smart_routing_auto_takeover", false
+        )
+        if (appleIdentityEnabled && !manualTakeover && !automaticTakeoverEnabled) {
+            Log.d(TAG, "Not taking over: automatic Smart Routing takeover is disabled")
+            return
+        }
         if (takingOverFor == "reverse") {
             aacpManager.sendControlCommand(
                 AACPManager.Companion.ControlCommandIdentifiers.OWNS_CONNECTION.value, 1
@@ -2338,7 +2418,14 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                         socket.connect()
                         this@AirPodsService.device = device
                         val xposedRemotePref = XposedRemotePrefProvider.create()
-                        val attSocket = if (xposedRemotePref.getBoolean("vendor_id_hook", false)) {
+                        val useVendorAttSocket = xposedRemotePref.getBoolean(
+                            "vendor_id_hook", false
+                        ) && sharedPreferences.getBoolean("vendor_att_socket", false)
+                        if (!useVendorAttSocket) {
+                            attManager.disconnected()
+                            BluetoothConnectionManager.attSocket = null
+                        }
+                        val attSocket = if (useVendorAttSocket) {
                             createBluetoothSocket(
                                 adapter,
                                 device,
@@ -2348,15 +2435,15 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                         } else null
                         attSocket?.connect()
 
+                        BluetoothConnectionManager.aacpSocket = socket
+                        BluetoothConnectionManager.attSocket = attSocket
+
                         if (attSocket != null) {
                             attManager.startReader()
                             attManager.readCharacteristic(ATTHandles.LOUD_SOUND_REDUCTION)
                             attManager.readCharacteristic(ATTHandles.TRANSPARENCY)
                             attManager.readCharacteristic(ATTHandles.HEARING_AID)
                         }
-
-                        BluetoothConnectionManager.aacpSocket = socket
-                        BluetoothConnectionManager.attSocket = attSocket
 
                         // Create AirPodsInstance from stored config if available
                         if (airpodsInstance == null && config.airpodsModelNumber.isNotEmpty()) {
@@ -2436,7 +2523,19 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                     aacpManager.sendSomePacketIDontKnowWhatItIs()
                     delay(200)
                     aacpManager.sendRequestProximityKeys((AACPManager.Companion.ProximityKeyType.IRK.value + AACPManager.Companion.ProximityKeyType.ENC_KEY.value).toByte())
-                    if (!handleIncomingCallOnceConnected) startHeadTracking() else handleIncomingCall()
+                    if (!handleIncomingCallOnceConnected) {
+                        if (SpatialAudioMode.fromPreferences(sharedPreferences) ==
+                            SpatialAudioMode.HEAD_TRACKED
+                        ) {
+                            // The PLAYING broadcast may have happened while the
+                            // service was stopped, so query again once AACP is usable.
+                            refreshCurrentA2dpPlaybackState("AACP connected")
+                        } else {
+                            startHeadTracking()
+                        }
+                    } else {
+                        handleIncomingCall()
+                    }
                     Handler(Looper.getMainLooper()).postDelayed({
                         aacpManager.sendPacket(aacpManager.createHandshakePacket())
                         aacpManager.sendSetFeatureFlagsPacket()
@@ -2783,6 +2882,9 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         if (checkSelfPermission("android.permission.READ_PHONE_STATE") == PackageManager.PERMISSION_GRANTED) {
             telephonyManager.unregisterTelephonyCallback(phoneStateListener)
         }
+        audioFeatureScope.cancel()
+        spatialHeadTrackerBridge.stop()
+        HeadTracking.poseListener = null
         super.onDestroy()
     }
 
@@ -2836,9 +2938,25 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         // from the head tracking screen) should not throw away the calibration and counters.
         if (!wasActive) HeadTracking.reset()
         startHeadTrackingKeepAlive()
+
+        if (shouldRunSpatialAudio()) {
+            val trackerMac = device?.address
+                ?: macAddress.takeIf { it.isNotBlank() }
+                ?: sharedPreferences.getString("mac_address", null)
+            if (trackerMac == null) {
+                Log.e(TAG, "Cannot start spatial head tracker: no AirPods Bluetooth address")
+            } else {
+                Log.d(TAG, "Starting spatial head tracker for $trackerMac")
+                spatialHeadTrackerBridge.start(trackerMac)
+            }
+        }
     }
 
     fun stopHeadTracking(force: Boolean = false) {
+        if (shouldRunSpatialAudio()) {
+            Log.d(TAG, "Keeping head tracking active for spatial audio")
+            return
+        }
         if (!force && (headTrackingUiActive || gestureDetector?.isDetecting() == true)) {
             Log.d(
                 TAG,
@@ -2861,6 +2979,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         }
         aacpManager.sendRemoteHidStop()
         isHeadTrackingActive = false
+        spatialHeadTrackerBridge.stop()
         gestureDetector?.stopDetection(doNotStop = true)
     }
 
@@ -2952,6 +3071,182 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                 // whenever it re-announces its devices (for example after a primary-bud switch).
                 aacpManager.sendRemoteHidStart()
                 attempts++
+            }
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun refreshCurrentA2dpPlaybackState(reason: String) {
+        Log.d(TAG, "Querying current AirPods A2DP playback state: $reason")
+        val savedMac = macAddress.takeIf { it.isNotBlank() }
+            ?: sharedPreferences.getString("mac_address", null)
+        if (savedMac.isNullOrBlank()) {
+            isAirPodsA2dpPlaying = false
+            updateSpatialAudioTracking("$reason; no saved AirPods")
+            return
+        }
+
+        val bluetoothAdapter = getSystemService(BluetoothManager::class.java)?.adapter
+        if (bluetoothAdapter == null) {
+            isAirPodsA2dpPlaying = false
+            updateSpatialAudioTracking("$reason; Bluetooth adapter unavailable")
+            return
+        }
+        val target = try {
+            bluetoothAdapter.getRemoteDevice(savedMac)
+        } catch (error: IllegalArgumentException) {
+            Log.w(TAG, "Cannot query A2DP playback for invalid address $savedMac", error)
+            isAirPodsA2dpPlaying = false
+            updateSpatialAudioTracking("$reason; invalid AirPods address")
+            return
+        }
+        val listener = object : BluetoothProfile.ServiceListener {
+            override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
+                if (profile != BluetoothProfile.A2DP) return
+                val a2dp = proxy as BluetoothA2dp
+                val reflectedPlaying = try {
+                    val method = BluetoothA2dp::class.java.getDeclaredMethod(
+                        "isA2dpPlaying",
+                        BluetoothDevice::class.java
+                    )
+                    method.isAccessible = true
+                    method.invoke(a2dp, target) as? Boolean
+                } catch (error: Exception) {
+                    Log.w(TAG, "BluetoothA2dp.isA2dpPlaying unavailable", error)
+                    null
+                }
+                val targetConnected = a2dp.getConnectionState(target) ==
+                    BluetoothProfile.STATE_CONNECTED
+                val audioManager = getSystemService(AUDIO_SERVICE) as AudioManager
+                val playing = reflectedPlaying
+                    ?: (targetConnected && audioManager.isMusicActive)
+                bluetoothAdapter.closeProfileProxy(profile, proxy)
+
+                Handler(Looper.getMainLooper()).post {
+                    isAirPodsA2dpPlaying = playing
+                    Log.i(
+                        TAG,
+                        "Current AirPods A2DP playing=$playing " +
+                            "(connected=$targetConnected): $reason"
+                    )
+                    updateSpatialAudioTracking(reason)
+                }
+            }
+
+            override fun onServiceDisconnected(profile: Int) = Unit
+        }
+
+        if (!bluetoothAdapter.getProfileProxy(this, listener, BluetoothProfile.A2DP)) {
+            Log.w(TAG, "Could not obtain A2DP profile proxy: $reason")
+            isAirPodsA2dpPlaying = false
+            updateSpatialAudioTracking("$reason; A2DP proxy unavailable")
+        }
+    }
+
+    private fun shouldRunSpatialAudio(): Boolean {
+        return SpatialAudioMode.fromPreferences(sharedPreferences) ==
+            SpatialAudioMode.HEAD_TRACKED &&
+            isAirPodsA2dpPlaying &&
+            BluetoothConnectionManager.aacpSocket?.isConnected == true
+    }
+
+    private fun updateSpatialAudioTracking(reason: String) {
+        val selectedMode = SpatialAudioMode.fromPreferences(sharedPreferences)
+        val shouldRun = shouldRunSpatialAudio()
+        val transitionId = ++spatialAudioTransitionId
+        if (shouldRun) {
+            spatialAudioSessionActive = true
+            Log.i(TAG, "Starting spatial tracking: $reason")
+            // Android can select a head-tracking mode only after the matching
+            // dynamic sensor exists, so create UHID before changing the mode.
+            startHeadTracking()
+            audioFeatureScope.launch(Dispatchers.IO) {
+                spatialAudioTransitionMutex.withLock {
+                    if (transitionId != spatialAudioTransitionId) return@withLock
+                    var state = spatialAudioController.setMode(SpatialAudioMode.HEAD_TRACKED)
+                    if (state.error == null && state.actualMode != 1 &&
+                        transitionId == spatialAudioTransitionId && shouldRunSpatialAudio()
+                    ) {
+                        // HyperOS can keep a previously registered dynamic
+                        // head tracker stuck in DISABLED even though it reports
+                        // available. Recreating the UHID device makes the native
+                        // Spatializer bind the new sensor handle and apply the
+                        // already-requested RELATIVE_WORLD mode.
+                        Log.w(
+                            TAG,
+                            "Spatializer actual mode stayed ${state.actualMode}; " +
+                                "recreating the head tracker"
+                        )
+                        withContext(Dispatchers.Main) {
+                            spatialHeadTrackerBridge.stop()
+                            HeadTracking.reset()
+                        }
+                        // DynamicSensorManager removes UHID sensors
+                        // asynchronously. Starting the replacement too soon
+                        // can make it overlap the old device with the same UUID.
+                        delay(1500)
+                        if (transitionId != spatialAudioTransitionId ||
+                            !shouldRunSpatialAudio()
+                        ) {
+                            return@withLock
+                        }
+                        withContext(Dispatchers.Main) {
+                            startHeadTracking()
+                        }
+                        // Give the HID raw sensor service time to publish the
+                        // replacement handle before asking AudioService again.
+                        delay(2500)
+                        if (transitionId != spatialAudioTransitionId ||
+                            !shouldRunSpatialAudio()
+                        ) {
+                            return@withLock
+                        }
+                        state = spatialAudioController.setMode(SpatialAudioMode.HEAD_TRACKED)
+                    }
+                    Log.i(
+                        TAG,
+                        "Spatializer mode for '$reason': desired=${state.desiredMode}, " +
+                            "actual=${state.actualMode}, error=${state.error}"
+                    )
+                }
+            }
+        } else {
+            // Non-root users and users who never selected spatial audio must not
+            // trigger a root shell just because a Bluetooth event happened.
+            val needsRootSync = spatialAudioSessionActive ||
+                selectedMode == SpatialAudioMode.HEAD_TRACKED
+            if (!needsRootSync) {
+                Log.d(TAG, "Spatial tracking idle: $reason")
+                return
+            }
+            Log.i(TAG, "Stopping spatial tracking: $reason")
+            // Keep UHID alive until AudioService confirms the disabled mode;
+            // otherwise some vendor implementations retain a stale actual=1.
+            audioFeatureScope.launch(Dispatchers.IO) {
+                spatialAudioTransitionMutex.withLock {
+                    if (transitionId != spatialAudioTransitionId) return@withLock
+                    val inactiveMode = if (selectedMode == SpatialAudioMode.OFF) {
+                        SpatialAudioMode.OFF
+                    } else {
+                        SpatialAudioMode.FIXED
+                    }
+                    val state = spatialAudioController.setMode(inactiveMode)
+                    spatialAudioSessionActive = false
+                    Log.i(
+                        TAG,
+                        "Spatializer mode=$inactiveMode for '$reason': " +
+                            "enabled=${state.spatializerEnabled}, desired=${state.desiredMode}, " +
+                            "actual=${state.actualMode}, error=${state.error}"
+                    )
+                    withContext(Dispatchers.Main) {
+                        if (transitionId == spatialAudioTransitionId && !shouldRunSpatialAudio()) {
+                            spatialHeadTrackerBridge.stop()
+                            if (!headTrackingUiActive && gestureDetector?.isDetecting() != true) {
+                                stopHeadTracking(force = true)
+                            }
+                        }
+                    }
+                }
             }
         }
     }

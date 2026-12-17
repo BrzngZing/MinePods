@@ -25,6 +25,15 @@ import kotlin.math.roundToInt
 
 data class Orientation(val pitch: Float = 0f, val yaw: Float = 0f)
 data class Acceleration(val vertical: Float = 0f, val horizontal: Float = 0f)
+data class HeadPose(
+    val rx: Float,
+    val ry: Float,
+    val rz: Float,
+    val vx: Float = 0f,
+    val vy: Float = 0f,
+    val vz: Float = 0f,
+    val discontinuityCounter: Int = 0
+)
 
 /**
  * Raw counters for the head tracking channel, used by the head tracking screen to tell
@@ -90,6 +99,15 @@ object HeadTracking {
 
     /** Raw counters that survive even when no report can be decoded. */
     val diagnostics = _diagnostics.asStateFlow()
+
+    private val poseProcessor = SpatialHeadPoseProcessor()
+
+    /**
+     * Receives the root-UHID-ready pose for every decoded motion report. Set by the
+     * service while it is running so poses can be streamed to the spatial head tracker.
+     */
+    @Volatile
+    var poseListener: ((HeadPose) -> Unit)? = null
 
     private val calibrationSamples = mutableListOf<Triple<Int, Int, Int>>()
     private var rejectedPacketLogs = 0
@@ -244,6 +262,17 @@ object HeadTracking {
             vertical = sample.verticalAccel.toFloat(),
             horizontal = sample.horizontalAccel.toFloat(),
         )
+
+        // Feed the spatial head-pose filter from the same decoded quaternion raw
+        // components. It keeps its own startup calibration independent of the
+        // orientation calibration above so the root head tracker can start as
+        // soon as the user enables spatial audio.
+        poseProcessor.processRawComponents(
+            sample.o1,
+            sample.o2,
+            sample.o3,
+            System.nanoTime()
+        )?.pose?.let { pose -> poseListener?.invoke(pose) }
 
         if (!isCalibrated) {
             calibrationSamples.add(Triple(sample.o1, sample.o2, sample.o3))
@@ -715,6 +744,7 @@ object HeadTracking {
             ((data[offset + 3].toInt() and 0xFF) shl 24)
 
     fun reset() {
+        poseProcessor.reset()
         calibrationSamples.clear()
         rejectedPacketLogs = 0
         isCalibrated = false

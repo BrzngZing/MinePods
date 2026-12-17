@@ -23,6 +23,42 @@ git diff upstream/main...HEAD
 
 ## Change log
 
+### 2026-12-17
+
+- **Ported from beidaoc/librepods v1.0.10 (`21c3ec0`).** The following additions are derived from
+  that fork (GPL-3.0) and adapted for MinePods:
+  - **Xiaomi Bluetooth stability fix.** Added `xiaomifix/XiaomiFixModule.java` and its
+    `xiaomifix/resolve/` helpers (DexKit `org.luckypray:dexkit:2.2.0`, with R8 keep rules), plus
+    the `com.xiaomi.bluetooth` scope and `java_init.list` entry. When the Xposed scope is enabled
+    it blocks Xiaomi's built-in AirPods fast-connect, scan-result, Activity popup and AirCore
+    transport hooks for AirPods/Beats devices, and preserves the helper's self-check logging.
+  - **Spatial audio and root head tracking.** Added `SpatialAudioMode`, `RootSpatialAudioController`,
+    `SpatializerRootCommand`, `RootHeadTrackerBridge`, `SpatialHeadPoseProcessor` (with JVM unit
+    tests) and the `tools/headtracker-uhid` UHID helper. The root module zip now builds and ships
+    `system/bin/minepods-headtracker` (with `customize.sh` permissions); helper paths use the
+    `minepods` module id. `HeadTracking` feeds the pose processor from its decoded quaternion
+    samples without changing the existing diagnostics/orientation decoder, and `AirPodsService`
+    streams poses to the helper only while head-tracked spatial audio should run (head-tracked
+    mode, local AirPods A2DP playing, AACP connected). A2DP connection/playback broadcasts and
+    preference changes update tracking, including the HyperOS UHID recreation workaround.
+  - **Settings UI.** Added the three spatial-audio modes (Off/Fixed/Head tracking) with
+    availability reasons; non-root or unsupported devices see the section disabled and no root
+    command is launched unless the user has selected a root spatial mode.
+  - **LSPosed options UI alignment.** Updated the "Act as an Apple device" description and added
+    the `Enable PSM 31 accessibility channel` (`vendor_att_socket`) and
+    `Allow automatic Smart Routing takeover` (`smart_routing_auto_takeover`) sub-toggles shown
+    while Apple identity is enabled. ATT socket creation now requires both preferences, and the
+    automatic Smart Routing gate only applies while Apple identity is enabled so non-root
+    takeover behaviour is unchanged.
+  - **Experimental warnings and Xiaomi contention notice.** The LSPosed section now shows a
+    persistent experimental/unverified/bugs notice and asks for confirmation before enabling any
+    LSPosed feature. When the device is detected as Xiaomi HyperOS/MIUI with Fusion Device Center
+    (MiLink) AirPods support, the warning and confirmation dialog additionally explain 抢控
+    (control contention) with Xiaomi's built-in AirPods integration.
+- Bumped the version to Beta.1.0.7 (version code `100070101`) as a test build. `versioning.gradle.kts`
+  now accepts an optional `versionName` override in `version.properties` while keeping the numeric
+  version code derived from `major`/`minor`/`patch`/`stage`/`build`.
+
 ### 2026-12-03
 
 - **Adaptive audio slider stability.** Rewrote the slider so the value picked by the user is the

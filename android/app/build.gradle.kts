@@ -1,3 +1,4 @@
+import java.io.File
 import java.util.Properties
 
 val appVersionName = rootProject.extra["appVersionName"] as String
@@ -152,6 +153,8 @@ dependencies {
 //    implementation(libs.hilt.compiler)
     compileOnly(libs.libxposed.api)
     implementation(libs.libxposed.service)
+    implementation(libs.dexkit)
+    testImplementation("junit:junit:4.13.2")
     implementation(libs.play.review)
     implementation(libs.play.review.ktx)
     implementation(libs.androidx.navigation3.ui)
@@ -170,6 +173,49 @@ aboutLibraries {
 
 val rootModuleDir = rootProject.file("../root-module-manual")
 val releaseDir = rootProject.file("../release")
+val headTrackerSource = rootProject.file("tools/headtracker-uhid/headtracker_uhid.cpp")
+val headTrackerOutput = layout.buildDirectory.file(
+    "outputs/headtracker/arm64-v8a/minepods-headtracker"
+)
+
+val ndkHostTag = when {
+    System.getProperty("os.name").startsWith("Mac", ignoreCase = true) -> "darwin-x86_64"
+    System.getProperty("os.name").startsWith("Windows", ignoreCase = true) -> "windows-x86_64"
+    else -> "linux-x86_64"
+}
+
+val buildHeadTrackerHelper = tasks.register<Exec>("buildHeadTrackerHelper") {
+    val compilerBase = androidComponents.sdkComponents.ndkDirectory.get().asFile.resolve(
+        "toolchains/llvm/prebuilt/$ndkHostTag/bin/aarch64-linux-android33-clang++"
+    )
+    val compiler = if (System.getProperty("os.name").startsWith("Windows", ignoreCase = true)) {
+        val cmdWrapper = File("${compilerBase}.cmd")
+        if (cmdWrapper.exists()) cmdWrapper else compilerBase
+    } else {
+        compilerBase
+    }
+
+    inputs.file(headTrackerSource)
+    inputs.file(compiler)
+    outputs.file(headTrackerOutput)
+
+    headTrackerOutput.get().asFile.parentFile.mkdirs()
+
+    commandLine(
+        compiler,
+        "-std=c++20",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-static-libstdc++",
+        "-Wl,--gc-sections",
+        "-Wl,--strip-all",
+        headTrackerSource,
+        "-o",
+        headTrackerOutput.get().asFile
+    )
+}
 
 fun cap(s: String) = s.replaceFirstChar { it.uppercase() }
 
@@ -180,7 +226,7 @@ fun registerRootModuleZipTask(
 ) = tasks.register<Zip>(name) {
 
     val variantTask = "assemble${cap(flavor)}${cap(buildType)}"
-    dependsOn(variantTask)
+    dependsOn(variantTask, buildHeadTrackerHelper)
 
     val apkPath = "outputs/apk/$flavor/$buildType/app-$flavor-$buildType.apk"
 
@@ -191,6 +237,13 @@ fun registerRootModuleZipTask(
     from(layout.buildDirectory.file(apkPath)) {
         into("system/priv-app/MinePods")
         rename { "MinePods.apk" }
+    }
+
+    from(headTrackerOutput) {
+        into("system/bin")
+        filePermissions {
+            unix("rwxr-xr-x")
+        }
     }
 
     delete(layout.buildDirectory.dir("outputs/rootModuleZips"))
